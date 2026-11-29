@@ -2,11 +2,19 @@
 <html lang="zh-Hant" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#080c14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="世磊知識庫" />
   <title>世磊實業｜產品知識庫與維修排查查詢系統</title>
-  <!-- Tailwind CSS -->
+
+  <!-- 動態產生 PWA Manifest 支援手機加入主畫面 -->
+  <link id="pwaManifestLink" rel="manifest" />
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
+  <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Inter + Noto Sans TC 字體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -69,16 +77,14 @@
         </div>
       </button>
 
-      <!-- 右側角色切換與管理員登入 -->
+      <!-- 右側角色快速切換與管理員登入 -->
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <!-- 桌面版頂部角色快速切換 -->
         <div id="headerRoleIndicator" class="hidden md:flex items-center gap-1 bg-slate-900/95 p-1 rounded-xl border border-slate-800">
           <button type="button" data-role-pill="sales" onclick="selectRole('sales')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">業務</button>
           <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">助理</button>
           <button type="button" data-role-pill="tech" onclick="selectRole('tech')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">技術</button>
         </div>
 
-        <!-- 低調的管理員入口按鈕 -->
         <button
           id="adminActionBtn"
           type="button"
@@ -92,35 +98,57 @@
     </div>
   </header>
 
-  <!-- 管理員專屬工具列（僅在已登入管理員後顯示，一般人完全看不到） -->
-  <section id="adminToolbar" class="hidden bg-indigo-950/60 border-b border-indigo-500/30">
+  <!-- 管理員專屬工具列（僅在已登入管理員後顯示） -->
+  <section id="adminToolbar" class="hidden bg-indigo-950/70 border-b border-indigo-500/30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2 text-xs sm:text-sm text-indigo-200">
         <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 shrink-0">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
         </span>
-        <span><strong>管理員編輯模式</strong>：所有變更與照片上傳將即時同步給所有線上使用者。</span>
+        <span><strong>管理員編輯模式</strong>：新增產品、分類調整或更改密碼皆會即時同步給所有線上裝置。</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="openProductEditor(null)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition min-h-[38px]">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>新增產品</span>
         </button>
-        <button type="button" onclick="openChangePasswordModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow transition min-h-[38px]">
+        <button type="button" onclick="openCategoryManagerModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition min-h-[38px]">
+          <i data-lucide="folder-tree" class="w-4 h-4"></i>
+          <span>分類管理</span>
+        </button>
+        <button type="button" onclick="syncMissingSeileiProducts()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-200 text-xs sm:text-sm font-semibold border border-indigo-400/30 transition min-h-[38px]">
+          <i data-lucide="database-zap" class="w-4 h-4"></i>
+          <span>匯入世磊型號</span>
+        </button>
+        <button type="button" onclick="openChangePasswordModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow transition min-h-[38px]">
           <i data-lucide="key-round" class="w-4 h-4"></i>
-          <span>修改密碼</span>
+          <span>更改密碼</span>
         </button>
         <button type="button" onclick="exportJsonBackup()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition min-h-[38px]">
           <i data-lucide="download" class="w-4 h-4"></i>
           <span>匯出備份</span>
         </button>
-        <button type="button" onclick="openDeployGuideModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs sm:text-sm font-medium border border-sky-500/30 transition min-h-[38px]">
-          <i data-lucide="globe" class="w-4 h-4"></i>
-          <span>外部部署說明</span>
-        </button>
+        <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition cursor-pointer min-h-[38px]">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>匯入備份</span>
+          <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
       </div>
     </div>
   </section>
+
+  <!-- 雲端連線異常提醒橫幅（僅在雲端連線受限時顯示具體提示） -->
+  <div id="cloudErrorBanner" class="hidden bg-rose-950/75 border-b border-rose-500/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-200">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+        <span id="cloudErrorDetailText">目前與 Firebase 雲端資料庫連線受限，系統已自動切換為本機備援資料。</span>
+      </div>
+      <button type="button" onclick="retryCloudConnection()" class="px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 font-semibold border border-rose-400/30 transition shrink-0">
+        重新連線
+      </button>
+    </div>
+  </div>
 
   <!-- 主內容區 -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -243,7 +271,7 @@
         </div>
       </div>
 
-      <!-- 搜尋列與兩層分類篩選 -->
+      <!-- 搜尋列與動態兩層分類篩選 -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="relative">
           <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -265,20 +293,10 @@
           </button>
         </div>
 
-        <!-- 大分類 Tabs -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" data-main-cat="ALL" onclick="selectMainCategory('ALL')" class="main-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition min-h-[40px]">
-            全部產品
-          </button>
-          <button type="button" data-main-cat="淨水器" onclick="selectMainCategory('淨水器')" class="main-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition min-h-[40px]">
-            淨水器
-          </button>
-          <button type="button" data-main-cat="廚房家電" onclick="selectMainCategory('廚房家電')" class="main-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition min-h-[40px]">
-            廚房家電
-          </button>
-        </div>
+        <!-- 動態大分類 Tabs -->
+        <div id="mainCategoryBar" class="flex flex-wrap items-center gap-2"></div>
 
-        <!-- 子分類 Chips -->
+        <!-- 動態子分類 Chips -->
         <div id="subCategoryBar" class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-2"></div>
       </div>
 
@@ -313,7 +331,6 @@
 
     <!-- 視圖三：產品詳情頁 -->
     <section id="productDetailView" class="hidden space-y-6">
-      <!-- 頂部返回與管理員專屬操作（一般人員完全隱藏） -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
@@ -344,7 +361,6 @@
         </div>
       </div>
 
-      <!-- 詳情主體容器 -->
       <div id="productDetailContent" class="space-y-6"></div>
     </section>
 
@@ -370,7 +386,7 @@
           </div>
           <div>
             <h3 class="text-base font-bold text-white">管理員登入</h3>
-            <p class="text-xs text-slate-400">驗證密碼以啟用編輯與照片上傳權限</p>
+            <p class="text-xs text-slate-400">驗證密碼以啟用編輯、分類管理與照片上傳</p>
           </div>
         </div>
         <button type="button" onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-white p-1">
@@ -402,7 +418,7 @@
     </div>
   </div>
 
-  <!-- 2. 修改管理員密碼 Modal（管理者專屬，即時寫入 Firestore） -->
+  <!-- 2. 修改管理員密碼 Modal -->
   <div id="changePasswordModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
@@ -466,7 +482,100 @@
     </div>
   </div>
 
-  <!-- 3. 新增 / 編輯產品 Modal（含管理者專屬實體照片上傳與 1MB 容量指示） -->
+  <!-- 3. 大分類與子分類管理 Modal（新增功能） -->
+  <div id="categoryManagerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full mx-auto my-6 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/30 flex items-center justify-center">
+            <i data-lucide="folder-tree" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white">大分類與子分類管理</h3>
+            <p class="text-xs text-slate-400">修改後自動儲存至雲端，所有使用者與產品表單即時更新</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCategoryManagerModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <!-- 新增大分類表單 -->
+        <form onsubmit="handleAddMainCategory(event)" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <label for="newMainCategoryInput" class="block text-xs font-bold text-sky-300">＋ 新增大分類</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="newMainCategoryInput"
+              type="text"
+              placeholder="輸入新大分類名稱（例如：衛浴設備、熱水器、商用設備）"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-sky-500 text-sm text-white outline-none"
+            />
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition shrink-0"
+            >
+              新增大分類
+            </button>
+          </div>
+        </form>
+
+        <!-- 現有大分類與子分類卡片列表 -->
+        <div id="categoryManagerList" class="space-y-4"></div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <button
+            type="button"
+            onclick="confirmResetDefaultCategories()"
+            class="text-xs text-slate-400 hover:text-amber-300 underline underline-offset-4 transition"
+          >
+            還原為預設分類（淨水器 / 廚房家電）
+          </button>
+          <button
+            type="button"
+            onclick="closeCategoryManagerModal()"
+            class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold"
+          >
+            完成關閉
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 重新命名大分類 Modal -->
+  <div id="renameMainCategoryModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">重新命名大分類</h3>
+        <button type="button" onclick="closeRenameMainCategoryModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="submitRenameMainCategory(event)" class="space-y-4">
+        <input type="hidden" id="renameOldMainCat" />
+        <div>
+          <label for="renameNewMainCatInput" class="block text-xs text-slate-300 mb-1.5">新大分類名稱（所屬產品將一併自動更新）</label>
+          <input
+            id="renameNewMainCatInput"
+            type="text"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 text-sm text-white outline-none"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closeRenameMainCategoryModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm">
+            取消
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm">
+            確定修改
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. 新增 / 編輯產品 Modal（含多張照片上限 5 張、設為主圖、即時容量顯示） -->
   <div id="productEditorModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full mx-auto my-4 shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between">
@@ -482,14 +591,11 @@
       <form id="productEditorForm" onsubmit="saveProductForm(event)" class="p-6 space-y-6">
         <input type="hidden" id="editProductId" />
 
-        <!-- 基本分類與型號 -->
+        <!-- 動態大分類與子分類連動下拉選單 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1.5">大分類 *</label>
-            <select id="editMainCategory" onchange="handleMainCategoryChange()" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-sky-500">
-              <option value="淨水器">淨水器</option>
-              <option value="廚房家電">廚房家電</option>
-            </select>
+            <select id="editMainCategory" onchange="handleMainCategoryChange()" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-sky-500"></select>
           </div>
 
           <div>
@@ -508,26 +614,25 @@
           </div>
         </div>
 
-        <!-- 產品實體照片區塊（管理者專屬） -->
+        <!-- 產品實體照片區塊（最多 5 張，自動壓縮 900px / JPEG 0.78） -->
         <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 class="text-sm font-bold text-white flex items-center gap-2">
                 <i data-lucide="camera" class="w-4 h-4 text-sky-400"></i>
-                <span>產品實體照片（管理者專屬）</span>
+                <span>產品實體照片（管理者專屬・最多 5 張）</span>
               </h4>
               <p class="text-xs text-slate-400 mt-0.5">
-                支援手機拍照或選取多張照片（自動壓縮優化以符合雲端單筆 1MB 上限），或貼上圖片網址。
+                支援手機拍照或選取照片（自動等比例壓縮至 900px / JPEG 0.78），第一張為列表主圖。
               </p>
             </div>
             <label class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer transition">
               <i data-lucide="image-plus" class="w-4 h-4"></i>
-              <span>上傳 / 拍攝照片</span>
+              <span>上傳 / 拍攝實機照片</span>
               <input type="file" accept="image/*" multiple onchange="handlePhotoFileSelect(event)" class="hidden" />
             </label>
           </div>
 
-          <!-- 貼上圖片網址列 -->
           <div class="flex flex-col sm:flex-row gap-2">
             <input
               id="photoUrlInput"
@@ -544,7 +649,7 @@
             </button>
           </div>
 
-          <!-- 雲端文件容量進度條 -->
+          <!-- 雲端文件容量指示 -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
               <span class="text-slate-400">單筆產品資料總容量（上限 950 KB，確保雲端穩定寫入）</span>
@@ -555,8 +660,8 @@
             </div>
           </div>
 
-          <!-- 已新增照片預覽列表 -->
-          <div id="editorPhotoList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          <!-- 照片縮圖列表 -->
+          <div id="editorPhotoList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
         </div>
 
         <!-- 業務視角欄位 -->
@@ -582,7 +687,6 @@
             <span>助理資訊（簡易線上故障排除 & 產品常見問題 FAQ）</span>
           </h4>
 
-          <!-- 簡易線上故障排除動態列表 -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-slate-300">簡易線上故障排除（引導客戶遠端自檢）</span>
@@ -593,7 +697,6 @@
             <div id="editorQuickCheckContainer" class="space-y-2.5"></div>
           </div>
 
-          <!-- FAQ 動態列表 -->
           <div class="space-y-2.5 pt-2 border-t border-slate-800/80">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-slate-300">產品常見問題（FAQ）</span>
@@ -640,7 +743,7 @@
     </div>
   </div>
 
-  <!-- 4. 產品照片全螢幕燈箱 Modal -->
+  <!-- 6. 產品照片全螢幕燈箱 Modal -->
   <div id="photoLightboxModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6">
     <div class="flex items-center justify-between text-white">
       <div id="lightboxCaption" class="text-xs sm:text-sm font-medium text-slate-300"></div>
@@ -679,48 +782,11 @@
     <div id="lightboxThumbStrip" class="flex items-center justify-center gap-2 overflow-x-auto pb-1"></div>
   </div>
 
-  <!-- 5. 外部獨立部署與雲端設定說明 Modal -->
-  <div id="deployGuideModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-white flex items-center gap-2">
-          <i data-lucide="globe" class="w-5 h-5 text-sky-400"></i>
-          <span>外部網站獨立部署與雲端設定說明</span>
-        </h3>
-        <button type="button" onclick="closeDeployGuideModal()" class="text-slate-400 hover:text-white p-1">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-          <p class="font-bold text-emerald-300">1. 目前環境已自動啟用即時雲端同步</p>
-          <p class="text-slate-400">
-            在目前環境中，系統已自動讀取內建雲端設定並建立即時連線。管理者新增、修改產品或更改密碼後，所有開啟同一個分享連結的手機與電腦都會<strong>毫秒級自動更新</strong>，無需重發連結。
-          </p>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-          <p class="font-bold text-sky-300">2. 若未來要自行部署到 GitHub Pages / Vercel / Netlify</p>
-          <p class="text-slate-400">
-            請至 Firebase Console 建立免費專案並啟用 <strong>Firestore Database</strong> 與 <strong>Authentication（匿名登入）</strong>，將專案的 <code>firebaseConfig</code> 貼入本 HTML 程式碼中的 <code>EXTERNAL_FIREBASE_CONFIG</code> 區塊，再把這支單一 <code>index.html</code> 上傳至託管平台，即可擁有永久固定網址並維持全體即時同步。
-          </p>
-        </div>
-      </div>
-
-      <div class="flex justify-end pt-2">
-        <button type="button" onclick="closeDeployGuideModal()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm">
-          了解
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 6. 自訂確認對話框 Modal -->
+  <!-- 7. 自訂確認對話框 Modal -->
   <div id="confirmDialogModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
       <h3 id="confirmDialogTitle" class="text-base font-bold text-white">請確認操作</h3>
-      <p id="confirmDialogMessage" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+      <p id="confirmDialogMessage" class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line"></p>
       <div class="flex items-center justify-end gap-2 pt-2">
         <button type="button" onclick="closeConfirmDialog()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium">
           取消
@@ -735,7 +801,7 @@
   <!-- 右下角 Toast 提示訊息 -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Firebase Modular SDK 與核心應用邏輯 -->
+  <!-- Firebase Modular SDK v11 與核心應用邏輯 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -751,7 +817,31 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // 1. 外部獨立部署時的自訂 Firebase 設定（若未在協作環境中則使用此區塊）
+    // 1. 動態生成 PWA Manifest（支援手機加到主畫面）
+    // =========================================================================
+    (function setupPwaManifest() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0ea5e9"/><text x="96" y="118" font-size="84" font-family="sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">世磊</text></svg>`;
+        const iconDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: "世磊實業｜產品知識庫與維修排查查詢系統",
+          short_name: "世磊知識庫",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#080c14",
+          theme_color: "#080c14",
+          icons: [{ src: iconDataUrl, sizes: "192x192", type: "image/svg+xml" }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.getElementById("pwaManifestLink");
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (e) {
+        console.warn("PWA Manifest 初始化略過:", e);
+      }
+    })();
+
+    // =========================================================================
+    // 2. Firebase 設定與路徑定義
     // =========================================================================
     const EXTERNAL_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBiAupWNQEcyQ-Bk6hDnAfAvrKvgA3dIuI",
@@ -763,26 +853,20 @@
       measurementId: "G-F52QSD139G"
     };
 
-    const appId = typeof __app_id !== "undefined" ? __app_id : "seilei-kb-default";
+    const appId = typeof __app_id !== "undefined" ? __app_id : "shihlei-kb";
     let firebaseConfig = EXTERNAL_FIREBASE_CONFIG;
     if (typeof __firebase_config !== "undefined" && __firebase_config) {
       try {
-        const parsedEnvConfig = JSON.parse(__firebase_config);
-        if (parsedEnvConfig && parsedEnvConfig.projectId) {
-          firebaseConfig = parsedEnvConfig;
+        const parsedEnv = JSON.parse(__firebase_config);
+        if (parsedEnv && parsedEnv.projectId) {
+          firebaseConfig = parsedEnv;
         }
       } catch (e) {
-        console.error("解析 __firebase_config 失敗，改用內建 shihlei 設定:", e);
+        console.warn("環境變數 __firebase_config 解析失敗，使用內建 shihlei 設定");
       }
     }
-    if (!firebaseConfig && EXTERNAL_FIREBASE_CONFIG.apiKey && EXTERNAL_FIREBASE_CONFIG.projectId) {
-      firebaseConfig = EXTERNAL_FIREBASE_CONFIG;
-    }
 
-    // =========================================================================
-    // 2. 分類架構與角色定義
-    // =========================================================================
-    const CATEGORY_MAP = {
+    const DEFAULT_CATEGORIES = {
       "淨水器": ["一般淨水器", "RO機"],
       "廚房家電": ["瓦斯爐", "抽油煙機", "烤箱", "洗碗機", "電器櫃", "蒸烤爐", "微波爐", "IH爐", "電陶爐"]
     };
@@ -806,10 +890,13 @@
     };
 
     const DEFAULT_ADMIN_PASSWORD = "1234";
-    const MAX_DOC_BYTES = 950 * 1024; // 950 KB 安全上限（低於 Firestore 1MB 限制）
+    const MAX_PHOTOS_PER_PRODUCT = 5;
+    const MAX_DOC_BYTES = 950 * 1024;
+    const LOCAL_PRODUCTS_KEY = "shihlei_kb_products_v2";
+    const LOCAL_CONFIG_KEY = "shihlei_kb_config_v2";
 
     // =========================================================================
-    // 3. 世磊實業完整兩層分類與型號預設初始化資料
+    // 3. 內建世磊實業產品資料庫（完整型號清單）
     // =========================================================================
     function createSeileiInitialProducts() {
       return [
@@ -848,7 +935,7 @@
               solution: "重新插緊管線或更換老化 O 型環／快接頭零件。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000001
         },
         {
           id: "seilei-wf-72501p",
@@ -884,7 +971,7 @@
               solution: "清理龍頭出水嘴並更換堵塞之濾芯（建議備齊該系列專用濾芯組）。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000002
         },
         {
           id: "seilei-ch-101",
@@ -920,7 +1007,7 @@
               solution: "重新插緊訊號線或復歸／更換過熱保護器、加熱管或觸控龍頭組件。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000003
         },
         {
           id: "seilei-ch-8001",
@@ -956,7 +1043,7 @@
               solution: "排除滲漏並擦乾感測器，必要時清潔水位探針或更換加熱器／控制板。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000004
         },
         {
           id: "seilei-ch-8020",
@@ -992,7 +1079,7 @@
               solution: "清潔散熱器並改善櫃體通風，若風扇或溫控元件故障則更換對應零件。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000005
         },
         {
           id: "seilei-ch-120",
@@ -1028,7 +1115,7 @@
               solution: "進行熱缸除垢保養，必要時更換加熱管、進水電磁閥或溫控零件。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000006
         },
         {
           id: "seilei-uvc110",
@@ -1064,7 +1151,7 @@
               solution: "更換全新原廠 UVC 燈管或鎮流器電源模組。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000007
         },
 
         // --- 淨水器 -> RO機 ---
@@ -1102,7 +1189,7 @@
               solution: "更換堵塞濾芯／RO 膜，或更換進水電磁閥、單向閥與高壓開關。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000008
         },
         {
           id: "seilei-ro120",
@@ -1138,7 +1225,7 @@
               solution: "調校進水壓力、更換堵塞濾芯或更換單向閥／高壓開關／增壓泵浦。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000009
         },
         {
           id: "seilei-wh600",
@@ -1174,7 +1261,7 @@
               solution: "排除水路流量限制，或更換故障之流量計、NTC 感測器或即熱加熱模組。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000010
         },
 
         // --- 廚房家電 -> 瓦斯爐 ---
@@ -1212,7 +1299,7 @@
               solution: "清潔爐頭與感應針，必要時更換微動開關、熱電偶、點火器或電磁閥。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000011
         },
 
         // --- 廚房家電 -> 抽油煙機 ---
@@ -1250,7 +1337,7 @@
               solution: "清洗風葉油垢、重新固定排煙管，若為馬達或電容老化則更換對應零件。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000012
         },
         {
           id: "seilei-g3173",
@@ -1286,7 +1373,7 @@
               solution: "清潔乾燥接點並重新插緊排線，若晶片受損則更換觸控顯示板或主控板。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000013
         },
         {
           id: "seilei-g-3111",
@@ -1322,7 +1409,7 @@
               solution: "更換故障之控制模組、LED 燈組或馬達組件。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000014
         },
         {
           id: "seilei-ck2500",
@@ -1358,7 +1445,7 @@
               solution: "調整／更換微動開關，並加強機身固定與防震處理。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000015
         },
 
         // --- 廚房家電 -> 電器櫃 ---
@@ -1396,7 +1483,7 @@
               solution: "重新調校五金力矩並鎖緊螺絲，若撐桿失壓則成對更換上掀五金。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000016
         },
         {
           id: "seilei-g932503",
@@ -1432,7 +1519,7 @@
               solution: "重新校準門片鉸鏈或更換受損滑軌組件。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000017
         },
         {
           id: "seilei-g931703",
@@ -1468,7 +1555,7 @@
               solution: "鎖固加強五金或更換故障之插座／過載保護開關。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000018
         },
         {
           id: "seilei-g941703",
@@ -1504,7 +1591,7 @@
               solution: "重新校準並鎖緊重型鉸鏈／撐桿五金。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000019
         },
         {
           id: "seilei-g931003",
@@ -1540,7 +1627,7 @@
               solution: "重新安裝定位或更換同規格緩衝滑軌組。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000020
         },
         {
           id: "seilei-g941003",
@@ -1576,7 +1663,7 @@
               solution: "清潔潤滑或更換緩衝滑軌組件。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000021
         },
         {
           id: "seilei-g9365",
@@ -1612,7 +1699,7 @@
               solution: "加固螺絲孔位並重新校準下開支撐五金。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000022
         },
 
         // --- 廚房家電 -> 蒸烤爐 ---
@@ -1650,7 +1737,7 @@
               solution: "進行蒸發系統除垢或更換故障之水泵、加熱管、感測器或控制板。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000023
         },
         {
           id: "seilei-so-865",
@@ -1686,7 +1773,7 @@
               solution: "更換門封條、清潔水垢或更換故障之風扇馬達／蒸氣模組。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000024
         },
 
         // --- 廚房家電 -> 微波爐 ---
@@ -1724,7 +1811,7 @@
               solution: "成組校準更換門微動開關，或更換熔斷之高壓保險絲／磁控管組件。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000025
         },
 
         // --- 廚房家電 -> IH爐 ---
@@ -1762,7 +1849,7 @@
               solution: "改善櫃體散熱通風、清理或更換散熱風扇，必要時更換功率驅動板。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000026
         },
         {
           id: "seilei-ih2860",
@@ -1798,7 +1885,7 @@
               solution: "緊固電源端子或更換故障之功率板／觸控顯示模組。"
             }
           ],
-          updatedAt: Date.now()
+          updatedAt: 1700000027
         }
       ];
     }
@@ -1811,14 +1898,15 @@
       auth: null,
       user: null,
       cloudConnected: false,
-      currentRole: null,          // 'sales' | 'assistant' | 'tech' | null
-      currentView: "home",        // 'home' | 'catalog' | 'detail'
-      selectedMainCat: "ALL",     // 'ALL' | '淨水器' | '廚房家電'
-      selectedSubCat: "ALL",      // 'ALL' | 子分類名稱
+      currentRole: null,
+      currentView: "home",
+      selectedMainCat: "ALL",
+      selectedSubCat: "ALL",
       searchQuery: "",
       selectedProductId: null,
       isAdmin: false,
       adminPassword: DEFAULT_ADMIN_PASSWORD,
+      categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
       products: [],
       editorPhotos: [],
       lightboxProductId: null,
@@ -1827,23 +1915,61 @@
     };
 
     // =========================================================================
-    // 5. Firebase 雲端即時同步初始化（Unique Single Source of Truth）
+    // 5. 本機備援讀寫工具（離線或連線受限時自動維持可用）
+    // =========================================================================
+    function loadLocalFallback() {
+      try {
+        const rawConfig = localStorage.getItem(LOCAL_CONFIG_KEY);
+        if (rawConfig) {
+          const parsedCfg = JSON.parse(rawConfig);
+          if (parsedCfg.adminPassword) state.adminPassword = String(parsedCfg.adminPassword);
+          if (parsedCfg.categories && typeof parsedCfg.categories === "object") {
+            state.categories = parsedCfg.categories;
+          }
+        }
+        const rawProds = localStorage.getItem(LOCAL_PRODUCTS_KEY);
+        if (rawProds) {
+          const parsedProds = JSON.parse(rawProds);
+          if (Array.isArray(parsedProds) && parsedProds.length > 0) {
+            state.products = parsedProds;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("讀取本機備援資料失敗:", e);
+      }
+      state.products = createSeileiInitialProducts();
+      saveLocalFallback();
+    }
+
+    function saveLocalFallback() {
+      try {
+        localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify({
+          adminPassword: state.adminPassword,
+          categories: state.categories
+        }));
+        localStorage.setItem(LOCAL_PRODUCTS_KEY, JSON.stringify(state.products));
+      } catch (e) {
+        console.warn("寫入本機備援資料失敗:", e);
+      }
+    }
+
+    // =========================================================================
+    // 6. Firebase 雲端即時同步初始化
     // =========================================================================
     async function initCloudSystem() {
+      setSyncBadge("connecting", "雲端連線中...");
+      hideCloudErrorBanner();
+
       try {
-        if (!firebaseConfig) {
-          setSyncBadge("offline", "未設定雲端（離線預覽）");
-          state.products = createSeileiInitialProducts();
-          renderAll();
-          lucide.createIcons();
-          return;
+        if (!firebaseConfig || !firebaseConfig.projectId) {
+          throw new Error("找不到有效的 Firebase 專案設定");
         }
 
         const app = initializeApp(firebaseConfig);
         state.auth = getAuth(app);
         state.db = getFirestore(app);
 
-        // 步驟 1：先完成身份驗證（遵循 Auth Before Queries 規範）
         if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
           await signInWithCustomToken(state.auth, __initial_auth_token);
         } else {
@@ -1852,43 +1978,54 @@
         state.user = state.auth.currentUser;
 
         if (!state.user) {
-          throw new Error("匿名驗證未取得使用者憑證");
+          throw new Error("匿名驗證未取得憑證（請確認 Firebase Authentication 已啟用 Anonymous 登入）");
         }
 
-        // 步驟 2：監聽管理員設定文件 artifacts/${appId}/public/data/settings/admin
-        const adminSettingsRef = doc(state.db, "artifacts", appId, "public", "data", "settings", "admin");
-        const adminSnap = await getDoc(adminSettingsRef);
-        if (!adminSnap.exists()) {
-          await setDoc(adminSettingsRef, {
-            password: DEFAULT_ADMIN_PASSWORD,
+        // 監聽系統設定文件：artifacts/shihlei-kb/public/data/settings/config
+        const configDocRef = doc(state.db, "artifacts", appId, "public", "data", "settings", "config");
+        const configSnap = await getDoc(configDocRef);
+        if (!configSnap.exists()) {
+          await setDoc(configDocRef, {
+            adminPassword: DEFAULT_ADMIN_PASSWORD,
+            categories: DEFAULT_CATEGORIES,
             updatedAt: Date.now()
           });
         }
 
         onSnapshot(
-          adminSettingsRef,
+          configDocRef,
           (docSnap) => {
-            if (docSnap.exists() && docSnap.data().password) {
-              state.adminPassword = String(docSnap.data().password);
+            if (docSnap.exists()) {
+              const data = docSnap.data();
+              if (data.adminPassword) {
+                state.adminPassword = String(data.adminPassword);
+              }
+              if (data.categories && typeof data.categories === "object" && Object.keys(data.categories).length > 0) {
+                state.categories = data.categories;
+              }
+              saveLocalFallback();
+              syncDynamicCategoryViews();
             }
           },
           (err) => {
-            console.error("監聽管理員設定錯誤:", err);
+            console.error("監聽 settings/config 失敗:", err);
+            handleCloudFallbackError(`設定同步失敗（${err.code || err.message}）`);
           }
         );
 
-        // 步驟 3：監聽產品集合 artifacts/${appId}/public/data/products
+        // 監聽產品集合：artifacts/shihlei-kb/public/data/products
         const productsColRef = collection(state.db, "artifacts", appId, "public", "data", "products");
-        let initializedSeed = false;
+        let seededInitial = false;
 
         onSnapshot(
           productsColRef,
           async (snapshot) => {
             state.cloudConnected = true;
-            setSyncBadge("online", "雲端即時同步中");
+            setSyncBadge("online", "雲端已即時連線");
+            hideCloudErrorBanner();
 
-            if (snapshot.empty && !initializedSeed) {
-              initializedSeed = true;
+            if (snapshot.empty && !seededInitial) {
+              seededInitial = true;
               const initialList = createSeileiInitialProducts();
               const batch = writeBatch(state.db);
               initialList.forEach((item) => {
@@ -1903,12 +2040,10 @@
             snapshot.forEach((d) => {
               list.push({ id: d.id, ...d.data() });
             });
-
-            // 依更新時間或預設順序排序
             list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
             state.products = list;
+            saveLocalFallback();
 
-            // 即時刷新目前正在檢視的畫面（無需重整或重傳連結）
             if (state.currentView === "catalog") {
               renderCategoryFilters();
               renderProductGrid();
@@ -1919,19 +2054,27 @@
             }
           },
           (err) => {
-            console.error("監聽產品資料錯誤:", err);
-            setSyncBadge("error", "雲端同步中斷");
-            showToast("雲端資料監聽異常，請檢查網路連線", "error");
+            console.error("監聽 products 集合失敗:", err);
+            handleCloudFallbackError(`產品資料同步受限（${err.code || err.message}）`);
           }
         );
       } catch (err) {
-        console.error("初始化雲端系統失敗:", err);
-        setSyncBadge("error", "雲端連線受限（顯示預設資料）");
-        state.products = createSeileiInitialProducts();
-        showToast("無法連線或讀取 shihlei 雲端資料庫，請檢查 Firebase 規則與網路；目前已載入預設型號供檢視。", "error");
-        renderAll();
-        lucide.createIcons();
+        console.error("Firebase 初始化錯誤:", err);
+        handleCloudFallbackError(err.message || "無法連線至 Firebase 伺服器");
       }
+    }
+
+    function handleCloudFallbackError(reason) {
+      state.cloudConnected = false;
+      setSyncBadge("error", "雲端連線受限");
+      loadLocalFallback();
+      showCloudErrorBanner(`雲端連線受限：${reason}。目前顯示本機備援資料（請確認 Firebase Firestore 規則與匿名登入已開啟）。`);
+      renderAll();
+      lucide.createIcons();
+    }
+
+    function retryCloudConnection() {
+      initCloudSystem();
     }
 
     function setSyncBadge(status, text) {
@@ -1945,12 +2088,64 @@
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>${escapeHtml(text)}`;
       } else {
         badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${escapeHtml(text)}`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>${escapeHtml(text)}`;
       }
     }
 
+    function showCloudErrorBanner(msg) {
+      const banner = document.getElementById("cloudErrorBanner");
+      const textEl = document.getElementById("cloudErrorDetailText");
+      if (textEl) textEl.textContent = msg;
+      if (banner) banner.classList.remove("hidden");
+    }
+
+    function hideCloudErrorBanner() {
+      const banner = document.getElementById("cloudErrorBanner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    async function persistConfigToCloud() {
+      saveLocalFallback();
+      if (state.db && state.user) {
+        const configDocRef = doc(state.db, "artifacts", appId, "public", "data", "settings", "config");
+        await setDoc(configDocRef, {
+          adminPassword: state.adminPassword,
+          categories: state.categories,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+    }
+
+    // 當分類結構更新時，立即同步所有畫面上的分類選單與篩選器
+    function syncDynamicCategoryViews() {
+      const mainCats = Object.keys(state.categories);
+      if (state.selectedMainCat !== "ALL" && !mainCats.includes(state.selectedMainCat)) {
+        state.selectedMainCat = "ALL";
+        state.selectedSubCat = "ALL";
+      } else if (state.selectedMainCat !== "ALL" && state.selectedSubCat !== "ALL") {
+        const subs = state.categories[state.selectedMainCat] || [];
+        if (!subs.includes(state.selectedSubCat)) {
+          state.selectedSubCat = "ALL";
+        }
+      }
+
+      if (state.currentView === "catalog") {
+        renderCategoryFilters();
+        renderProductGrid();
+      }
+      if (!document.getElementById("categoryManagerModal").classList.contains("hidden")) {
+        renderCategoryManagerList();
+      }
+      if (!document.getElementById("productEditorModal").classList.contains("hidden")) {
+        const currentMain = document.getElementById("editMainCategory").value;
+        const currentSub = document.getElementById("editSubCategory").value;
+        populateMainCategorySelect(currentMain, currentSub);
+      }
+      lucide.createIcons();
+    }
+
     // =========================================================================
-    // 6. 角色與畫面切換控制
+    // 7. 角色與畫面切換控制
     // =========================================================================
     function selectRole(role) {
       if (!ROLE_META[role]) return;
@@ -2021,17 +2216,20 @@
     }
 
     // =========================================================================
-    // 7. 管理員登入與修改密碼（寫入雲端 settings/admin）
+    // 8. 管理員登入與修改密碼
     // =========================================================================
     function handleAdminClick() {
       if (state.isAdmin) {
         state.isAdmin = false;
         updateAdminUi();
-        if (state.currentView === "detail") {
+        if (state.currentView === "catalog") {
+          renderProductGrid();
+          lucide.createIcons();
+        } else if (state.currentView === "detail") {
           renderProductDetail();
           lucide.createIcons();
         }
-        showToast("已登出管理員模式，目前已切回一般檢視模式", "info");
+        showToast("已登出管理員模式，切回一般查詢檢視", "info");
       } else {
         document.getElementById("adminPasswordInput").value = "";
         document.getElementById("adminLoginError").classList.add("hidden");
@@ -2051,11 +2249,14 @@
         state.isAdmin = true;
         closeAdminLoginModal();
         updateAdminUi();
-        if (state.currentView === "detail") {
+        if (state.currentView === "catalog") {
+          renderProductGrid();
+          lucide.createIcons();
+        } else if (state.currentView === "detail") {
           renderProductDetail();
           lucide.createIcons();
         }
-        showToast("管理員已登入，可隨時新增／修改產品或更改密碼", "success");
+        showToast("管理員已登入，可進行產品、分類與密碼管理", "success");
       } else {
         document.getElementById("adminLoginError").classList.remove("hidden");
       }
@@ -2079,7 +2280,7 @@
 
     function requireAdmin() {
       if (!state.isAdmin) {
-        showToast("一般使用者僅供查詢檢視，請先登入管理員", "error");
+        showToast("一般人員僅供查詢檢視，請先登入管理員", "error");
         return false;
       }
       return true;
@@ -2130,19 +2331,13 @@
       saveBtn.textContent = "儲存中...";
 
       try {
-        if (state.db && state.user) {
-          const adminSettingsRef = doc(state.db, "artifacts", appId, "public", "data", "settings", "admin");
-          await setDoc(adminSettingsRef, {
-            password: newPass,
-            updatedAt: Date.now()
-          });
-        }
         state.adminPassword = newPass;
+        await persistConfigToCloud();
         closeChangePasswordModal();
         showToast("管理員密碼已成功更新並同步至雲端！", "success");
       } catch (err) {
         console.error("更新密碼失敗:", err);
-        errEl.textContent = "雲端儲存失敗，請稍後再試。";
+        errEl.textContent = "雲端儲存失敗，請檢查網路連線。";
         errEl.classList.remove("hidden");
       } finally {
         saveBtn.disabled = false;
@@ -2151,7 +2346,297 @@
     }
 
     // =========================================================================
-    // 8. 兩層分類篩選、即時搜尋與產品卡片渲染
+    // 9. 管理員「大分類與子分類管理」功能
+    // =========================================================================
+    function openCategoryManagerModal() {
+      if (!requireAdmin()) return;
+      document.getElementById("newMainCategoryInput").value = "";
+      renderCategoryManagerList();
+      document.getElementById("categoryManagerModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeCategoryManagerModal() {
+      document.getElementById("categoryManagerModal").classList.add("hidden");
+    }
+
+    function renderCategoryManagerList() {
+      const container = document.getElementById("categoryManagerList");
+      const mainCats = Object.keys(state.categories);
+
+      if (mainCats.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">目前尚無任何分類，請從上方新增大分類。</p>`;
+        return;
+      }
+
+      container.innerHTML = mainCats.map((mainCat) => {
+        const subs = state.categories[mainCat] || [];
+        const productCount = state.products.filter((p) => p.mainCategory === mainCat).length;
+
+        const subChipsHtml = subs.length > 0
+          ? subs.map((sub) => {
+              const subProdCount = state.products.filter((p) => p.mainCategory === mainCat && p.subCategory === sub).length;
+              return `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-200">
+                  <span>${escapeHtml(sub)}</span>
+                  <span class="text-[10px] text-slate-400">(${subProdCount})</span>
+                  <button
+                    type="button"
+                    onclick="confirmDeleteSubCategory('${escapeAttr(mainCat)}', '${escapeAttr(sub)}')"
+                    class="ml-0.5 text-slate-400 hover:text-rose-400 transition focus:outline-none"
+                    title="刪除子分類「${escapeAttr(sub)}」"
+                  >
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </span>
+              `;
+            }).join("")
+          : `<span class="text-xs text-slate-500">尚無子分類，請從下方輸入新增</span>`;
+
+        return `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-sm font-bold">
+                  ${escapeHtml(mainCat)}
+                </span>
+                <span class="text-xs text-slate-400">共 ${subs.length} 個子分類・${productCount} 項產品</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="openRenameMainCategoryModal('${escapeAttr(mainCat)}')"
+                  class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition"
+                >
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>重新命名</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="confirmDeleteMainCategory('${escapeAttr(mainCat)}')"
+                  class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-medium border border-rose-500/30 transition"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>刪除大分類</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 子分類標籤區 -->
+            <div class="flex flex-wrap items-center gap-2">
+              ${subChipsHtml}
+            </div>
+
+            <!-- 新增子分類輸入列 -->
+            <form onsubmit="handleAddSubCategory(event, '${escapeAttr(mainCat)}')" class="flex gap-2 pt-2 border-t border-slate-800/80">
+              <input
+                type="text"
+                placeholder="在「${escapeAttr(mainCat)}」下新增子分類名稱..."
+                class="sub-cat-input flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-sky-500 text-xs sm:text-sm text-white outline-none"
+              />
+              <button
+                type="submit"
+                class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-bold transition shrink-0"
+              >
+                ＋ 新增子分類
+              </button>
+            </form>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function handleAddMainCategory(event) {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+
+      const input = document.getElementById("newMainCategoryInput");
+      const name = input.value.trim();
+      if (!name) {
+        showToast("請輸入新大分類名稱", "error");
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(state.categories, name)) {
+        showToast(`大分類「${name}」已經存在`, "error");
+        return;
+      }
+
+      state.categories[name] = ["一般款式"];
+      input.value = "";
+      try {
+        await persistConfigToCloud();
+        syncDynamicCategoryViews();
+        showToast(`已新增大分類「${name}」並同步至雲端`, "success");
+      } catch (err) {
+        console.error("新增大分類失敗:", err);
+        showToast("雲端同步失敗，請稍後再試", "error");
+      }
+    }
+
+    function openRenameMainCategoryModal(oldName) {
+      if (!requireAdmin()) return;
+      document.getElementById("renameOldMainCat").value = oldName;
+      document.getElementById("renameNewMainCatInput").value = oldName;
+      document.getElementById("renameMainCategoryModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("renameNewMainCatInput").focus(), 50);
+    }
+
+    function closeRenameMainCategoryModal() {
+      document.getElementById("renameMainCategoryModal").classList.add("hidden");
+    }
+
+    async function submitRenameMainCategory(event) {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+
+      const oldName = document.getElementById("renameOldMainCat").value;
+      const newName = document.getElementById("renameNewMainCatInput").value.trim();
+
+      if (!newName) return;
+      if (newName === oldName) {
+        closeRenameMainCategoryModal();
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(state.categories, newName)) {
+        showToast(`大分類「${newName}」已存在，請使用其他名稱`, "error");
+        return;
+      }
+
+      // 保持順序重建 categories 物件
+      const rebuilt = {};
+      Object.keys(state.categories).forEach((key) => {
+        rebuilt[key === oldName ? newName : key] = state.categories[key];
+      });
+      state.categories = rebuilt;
+
+      // 同步更新所有屬於該大分類的產品
+      const affectedProducts = state.products.filter((p) => p.mainCategory === oldName);
+      affectedProducts.forEach((p) => {
+        p.mainCategory = newName;
+        p.updatedAt = Date.now();
+      });
+
+      closeRenameMainCategoryModal();
+      try {
+        await persistConfigToCloud();
+        if (state.db && state.user && affectedProducts.length > 0) {
+          const batch = writeBatch(state.db);
+          affectedProducts.forEach((p) => {
+            const ref = doc(state.db, "artifacts", appId, "public", "data", "products", p.id);
+            batch.set(ref, p);
+          });
+          await batch.commit();
+        }
+        syncDynamicCategoryViews();
+        showToast(`已將大分類重新命名為「${newName}」（同步更新 ${affectedProducts.length} 項產品）`, "success");
+      } catch (err) {
+        console.error("重新命名大分類失敗:", err);
+        showToast("雲端更新失敗，請稍後再試", "error");
+      }
+    }
+
+    function confirmDeleteMainCategory(mainCat) {
+      if (!requireAdmin()) return;
+      const mainKeys = Object.keys(state.categories);
+      if (mainKeys.length <= 1) {
+        showToast("系統至少需保留一個大分類，無法全部刪除", "error");
+        return;
+      }
+
+      const affectedCount = state.products.filter((p) => p.mainCategory === mainCat).length;
+      const warningText = affectedCount > 0
+        ? `警告：目前仍有 ${affectedCount} 項產品屬於「${mainCat}」！\n刪除後，這些產品將保留原有資料，但不會出現在此分類標籤下（您可於編輯產品時重新指派分類）。\n\n確定要刪除大分類「${mainCat}」嗎？`
+        : `確定要刪除大分類「${mainCat}」及其所有子分類嗎？`;
+
+      openConfirmDialog("刪除大分類確認", warningText, async () => {
+        delete state.categories[mainCat];
+        try {
+          await persistConfigToCloud();
+          syncDynamicCategoryViews();
+          showToast(`已刪除大分類「${mainCat}」`, "success");
+        } catch (err) {
+          console.error("刪除大分類失敗:", err);
+          showToast("雲端同步失敗", "error");
+        }
+      });
+    }
+
+    async function handleAddSubCategory(event, mainCat) {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+
+      const form = event.target;
+      const input = form.querySelector(".sub-cat-input");
+      const subName = input.value.trim();
+
+      if (!subName) {
+        showToast("請輸入新子分類名稱", "error");
+        return;
+      }
+      const subs = state.categories[mainCat] || [];
+      if (subs.includes(subName)) {
+        showToast(`「${mainCat}」下已經有子分類「${subName}」`, "error");
+        return;
+      }
+
+      state.categories[mainCat] = [...subs, subName];
+      input.value = "";
+      try {
+        await persistConfigToCloud();
+        syncDynamicCategoryViews();
+        showToast(`已在「${mainCat}」新增子分類「${subName}」`, "success");
+      } catch (err) {
+        console.error("新增子分類失敗:", err);
+        showToast("雲端同步失敗", "error");
+      }
+    }
+
+    function confirmDeleteSubCategory(mainCat, subCat) {
+      if (!requireAdmin()) return;
+      const subs = state.categories[mainCat] || [];
+      if (subs.length <= 1) {
+        showToast(`「${mainCat}」至少需保留一個子分類`, "error");
+        return;
+      }
+
+      const affectedCount = state.products.filter((p) => p.mainCategory === mainCat && p.subCategory === subCat).length;
+      const msg = affectedCount > 0
+        ? `目前有 ${affectedCount} 項產品屬於「${mainCat} > ${subCat}」。刪除後這些產品資料仍會保留，您可至編輯畫面重新選擇子分類。\n\n確定要刪除子分類「${subCat}」嗎？`
+        : `確定要刪除「${mainCat}」底下的子分類「${subCat}」嗎？`;
+
+      openConfirmDialog("刪除子分類確認", msg, async () => {
+        state.categories[mainCat] = subs.filter((s) => s !== subCat);
+        try {
+          await persistConfigToCloud();
+          syncDynamicCategoryViews();
+          showToast(`已刪除子分類「${subCat}」`, "success");
+        } catch (err) {
+          console.error("刪除子分類失敗:", err);
+          showToast("雲端同步失敗", "error");
+        }
+      });
+    }
+
+    function confirmResetDefaultCategories() {
+      if (!requireAdmin()) return;
+      openConfirmDialog(
+        "還原預設分類",
+        "確定要將大分類與子分類還原為系統預設值（淨水器、廚房家電）嗎？現有產品資料不會被刪除。",
+        async () => {
+          state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+          try {
+            await persistConfigToCloud();
+            syncDynamicCategoryViews();
+            showToast("已還原為預設分類架構", "success");
+          } catch (err) {
+            showToast("雲端同步失敗", "error");
+          }
+        }
+      );
+    }
+
+    // =========================================================================
+    // 10. 動態兩層分類篩選、即時搜尋與產品卡片渲染
     // =========================================================================
     function renderCatalogHeader() {
       const roleInfo = ROLE_META[state.currentRole] || ROLE_META.sales;
@@ -2210,20 +2695,38 @@
     }
 
     function renderCategoryFilters() {
-      document.querySelectorAll(".main-cat-btn").forEach((btn) => {
-        const cat = btn.getAttribute("data-main-cat");
-        if (cat === state.selectedMainCat) {
-          btn.className = "main-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border bg-sky-500 text-slate-950 border-sky-400 shadow transition min-h-[40px]";
-        } else {
-          btn.className = "main-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-slate-950/70 hover:bg-slate-800 text-slate-300 border-slate-800 transition min-h-[40px]";
-        }
-      });
+      const mainBar = document.getElementById("mainCategoryBar");
+      const mainCats = Object.keys(state.categories);
 
+      const allMainBtnClass = state.selectedMainCat === "ALL"
+        ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border bg-sky-500 text-slate-950 border-sky-400 shadow transition min-h-[40px]"
+        : "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-slate-950/70 hover:bg-slate-800 text-slate-300 border-slate-800 transition min-h-[40px]";
+
+      const mainBtnsHtml = mainCats.map((cat) => {
+        const active = state.selectedMainCat === cat;
+        const cls = active
+          ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border bg-sky-500 text-slate-950 border-sky-400 shadow transition min-h-[40px]"
+          : "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-slate-950/70 hover:bg-slate-800 text-slate-300 border-slate-800 transition min-h-[40px]";
+        return `<button type="button" onclick="selectMainCategory('${escapeAttr(cat)}')" class="${cls}">${escapeHtml(cat)}</button>`;
+      }).join("");
+
+      mainBar.innerHTML = `
+        <button type="button" onclick="selectMainCategory('ALL')" class="${allMainBtnClass}">全部產品</button>
+        ${mainBtnsHtml}
+      `;
+
+      // 動態子分類 Chips
       let subCategories = [];
       if (state.selectedMainCat === "ALL") {
-        subCategories = [...CATEGORY_MAP["淨水器"], ...CATEGORY_MAP["廚房家電"]];
+        const merged = [];
+        mainCats.forEach((mc) => {
+          (state.categories[mc] || []).forEach((sc) => {
+            if (!merged.includes(sc)) merged.push(sc);
+          });
+        });
+        subCategories = merged;
       } else {
-        subCategories = CATEGORY_MAP[state.selectedMainCat] || [];
+        subCategories = state.categories[state.selectedMainCat] || [];
       }
 
       const subBar = document.getElementById("subCategoryBar");
@@ -2307,6 +2810,18 @@
 
         const snippet = getRoleCardSnippet(p, state.currentRole);
 
+        // 管理員登入時，卡片上直接顯示編輯與刪除快捷鍵
+        const cardAdminBar = state.isAdmin
+          ? `<div class="flex items-center gap-2 pt-2 border-t border-slate-800/80" onclick="event.stopPropagation()">
+               <button type="button" onclick="openProductEditorById('${escapeAttr(p.id)}')" class="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-bold transition">
+                 <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> 編輯
+               </button>
+               <button type="button" onclick="deleteProductById('${escapeAttr(p.id)}')" class="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
+                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 刪除
+               </button>
+             </div>`
+          : "";
+
         return `
           <article
             onclick="openProductDetail('${escapeAttr(p.id)}')"
@@ -2341,6 +2856,7 @@
                 <span>檢視詳細內容</span>
                 <i data-lucide="chevron-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
               </div>
+              ${cardAdminBar}
             </div>
           </article>
         `;
@@ -2362,7 +2878,7 @@
     }
 
     // =========================================================================
-    // 9. 產品詳情頁與照片全螢幕燈箱
+    // 11. 產品詳情頁與全螢幕放大燈箱
     // =========================================================================
     function openProductDetail(productId) {
       const exists = state.products.some((p) => p.id === productId);
@@ -2528,7 +3044,7 @@
                       class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 text-xs font-semibold shrink-0 transition"
                     >
                       <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                      <span>一鍵複製回覆</span>
+                      <span>一鍵複製 Q&A</span>
                     </button>
                   </div>
                   <p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(f.a)}</p>
@@ -2667,41 +3183,55 @@
     }
 
     // =========================================================================
-    // 10. 管理員產品編輯器（新增、編輯、刪除、照片壓縮與容量監控）
+    // 12. 管理員產品編輯器（新增、編輯、刪除、照片壓縮與主圖排序）
     // =========================================================================
+    function openProductEditorById(productId) {
+      if (!requireAdmin()) return;
+      const product = state.products.find((p) => p.id === productId);
+      if (product) openProductEditor(product);
+    }
+
     function editCurrentDetailProduct() {
       if (!requireAdmin()) return;
       const product = state.products.find((p) => p.id === state.selectedProductId);
       if (product) openProductEditor(product);
     }
 
-    function deleteCurrentDetailProduct() {
+    function deleteProductById(productId) {
       if (!requireAdmin()) return;
-      const product = state.products.find((p) => p.id === state.selectedProductId);
+      const product = state.products.find((p) => p.id === productId);
       if (!product) return;
 
       openConfirmDialog(
         "刪除產品資料",
-        `確定要從雲端永久刪除「${product.model}｜${product.name}」嗎？刪除後所有裝置將同步移除此筆資料。`,
+        `確定要永久刪除「${product.model}｜${product.name}」嗎？刪除後所有裝置將同步移除此筆資料。`,
         async () => {
           try {
             if (state.db && state.user) {
               const targetRef = doc(state.db, "artifacts", appId, "public", "data", "products", product.id);
               await deleteDoc(targetRef);
-            } else {
-              state.products = state.products.filter((p) => p.id !== product.id);
             }
-            state.selectedProductId = null;
-            state.currentView = "catalog";
+            state.products = state.products.filter((p) => p.id !== product.id);
+            saveLocalFallback();
+            if (state.selectedProductId === product.id) {
+              state.selectedProductId = null;
+              state.currentView = "catalog";
+            }
             renderAll();
             lucide.createIcons();
-            showToast("已從雲端刪除產品資料", "success");
+            showToast("已刪除產品資料並同步更新", "success");
           } catch (err) {
             console.error("刪除失敗:", err);
             showToast("刪除失敗，請稍後再試", "error");
           }
         }
       );
+    }
+
+    function deleteCurrentDetailProduct() {
+      if (state.selectedProductId) {
+        deleteProductById(state.selectedProductId);
+      }
     }
 
     function openProductEditor(product) {
@@ -2713,9 +3243,10 @@
         : "新增產品";
 
       document.getElementById("editProductId").value = isEdit ? product.id : "";
-      const mainCat = isEdit && CATEGORY_MAP[product.mainCategory] ? product.mainCategory : "淨水器";
-      document.getElementById("editMainCategory").value = mainCat;
-      populateSubCategorySelect(mainCat, isEdit ? product.subCategory : null);
+      populateMainCategorySelect(
+        isEdit ? product.mainCategory : null,
+        isEdit ? product.subCategory : null
+      );
 
       document.getElementById("editModel").value = isEdit ? (product.model || "") : "";
       document.getElementById("editName").value = isEdit ? (product.name || "") : "";
@@ -2756,6 +3287,22 @@
       state.editorPhotos = [];
     }
 
+    function populateMainCategorySelect(preferredMain, preferredSub) {
+      const mainSelect = document.getElementById("editMainCategory");
+      const mainKeys = Object.keys(state.categories);
+
+      // 若產品原本的分類已被刪除，臨時加上選項以免遺失
+      const options = [...mainKeys];
+      if (preferredMain && !options.includes(preferredMain)) {
+        options.push(preferredMain);
+      }
+
+      mainSelect.innerHTML = options.map((m) => `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`).join("");
+      const selectedMain = preferredMain && options.includes(preferredMain) ? preferredMain : (options[0] || "");
+      mainSelect.value = selectedMain;
+      populateSubCategorySelect(selectedMain, preferredSub);
+    }
+
     function handleMainCategoryChange() {
       const mainCat = document.getElementById("editMainCategory").value;
       populateSubCategorySelect(mainCat, null);
@@ -2763,7 +3310,10 @@
 
     function populateSubCategorySelect(mainCat, preferredSub) {
       const select = document.getElementById("editSubCategory");
-      const subs = CATEGORY_MAP[mainCat] || [];
+      const subs = [...(state.categories[mainCat] || [])];
+      if (preferredSub && !subs.includes(preferredSub)) {
+        subs.push(preferredSub);
+      }
       select.innerHTML = subs.map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("");
       if (preferredSub && subs.includes(preferredSub)) {
         select.value = preferredSub;
@@ -2772,7 +3322,7 @@
       }
     }
 
-    // 圖片自動壓縮轉為最佳化 JPEG DataURL（兼顧清晰度與 Firestore 1MB 單筆限制）
+    // 圖片等比例壓縮（最大寬度 900px，JPEG 品質 0.78，最多 5 張）
     async function handlePhotoFileSelect(event) {
       if (!requireAdmin()) {
         event.target.value = "";
@@ -2781,11 +3331,20 @@
       const files = Array.from(event.target.files || []);
       if (files.length === 0) return;
 
+      const remainSlots = MAX_PHOTOS_PER_PRODUCT - state.editorPhotos.length;
+      if (remainSlots <= 0) {
+        event.target.value = "";
+        showToast(`每項產品最多可上傳 ${MAX_PHOTOS_PER_PRODUCT} 張照片`, "error");
+        return;
+      }
+
+      const targetFiles = files.slice(0, remainSlots);
       let addedCount = 0;
-      for (const file of files) {
+
+      for (const file of targetFiles) {
         if (!file.type.startsWith("image/")) continue;
         try {
-          const compressedDataUrl = await compressImageFile(file, 960, 0.72);
+          const compressedDataUrl = await compressImageFile(file, 900, 0.78);
           state.editorPhotos.push(compressedDataUrl);
           addedCount++;
         } catch (err) {
@@ -2794,31 +3353,28 @@
         }
       }
 
+      if (files.length > remainSlots) {
+        showToast(`已達上限 ${MAX_PHOTOS_PER_PRODUCT} 張，僅匯入前 ${addedCount} 張`, "info");
+      } else if (addedCount > 0) {
+        showToast(`已新增 ${addedCount} 張實體照片（已自動壓縮優化）`, "success");
+      }
+
       event.target.value = "";
       renderEditorPhotos();
       updateDocSizeIndicator();
       lucide.createIcons();
-
-      if (addedCount > 0) {
-        showToast(`已新增 ${addedCount} 張實體照片（已自動壓縮優化）`, "success");
-      }
     }
 
-    function compressImageFile(file, maxEdge, quality) {
+    function compressImageFile(file, maxWidth, quality) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
             let { width, height } = img;
-            if (width > maxEdge || height > maxEdge) {
-              if (width >= height) {
-                height = Math.round((height * maxEdge) / width);
-                width = maxEdge;
-              } else {
-                width = Math.round((width * maxEdge) / height);
-                height = maxEdge;
-              }
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
             }
             const canvas = document.createElement("canvas");
             canvas.width = width;
@@ -2837,6 +3393,10 @@
 
     function addPhotoFromUrl() {
       if (!requireAdmin()) return;
+      if (state.editorPhotos.length >= MAX_PHOTOS_PER_PRODUCT) {
+        showToast(`每項產品最多可放 ${MAX_PHOTOS_PER_PRODUCT} 張照片`, "error");
+        return;
+      }
       const input = document.getElementById("photoUrlInput");
       const url = input.value.trim();
       if (!url) {
@@ -2855,20 +3415,19 @@
       showToast("已加入外部圖片網址", "success");
     }
 
+    function setMainEditorPhoto(index) {
+      if (index <= 0 || index >= state.editorPhotos.length) return;
+      const [chosen] = state.editorPhotos.splice(index, 1);
+      state.editorPhotos.unshift(chosen);
+      renderEditorPhotos();
+      lucide.createIcons();
+      showToast("已設為列表主圖", "success");
+    }
+
     function removeEditorPhoto(index) {
       state.editorPhotos.splice(index, 1);
       renderEditorPhotos();
       updateDocSizeIndicator();
-      lucide.createIcons();
-    }
-
-    function moveEditorPhoto(index, delta) {
-      const target = index + delta;
-      if (target < 0 || target >= state.editorPhotos.length) return;
-      const temp = state.editorPhotos[index];
-      state.editorPhotos[index] = state.editorPhotos[target];
-      state.editorPhotos[target] = temp;
-      renderEditorPhotos();
       lucide.createIcons();
     }
 
@@ -2880,23 +3439,18 @@
       }
 
       list.innerHTML = state.editorPhotos.map((src, idx) => `
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-2 space-y-2">
-          <div class="aspect-video rounded-lg overflow-hidden bg-slate-950">
+        <div class="bg-slate-900 border ${idx === 0 ? "border-sky-500/60" : "border-slate-800"} rounded-xl p-2 space-y-2">
+          <div class="relative aspect-video rounded-lg overflow-hidden bg-slate-950">
             <img src="${escapeAttr(src)}" alt="預覽 ${idx + 1}" class="w-full h-full object-cover" />
+            ${idx === 0 ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-sky-500 text-slate-950 text-[10px] font-extrabold">主圖</span>` : ""}
           </div>
           <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] text-slate-400 font-medium">#${idx + 1}</span>
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="moveEditorPhoto(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="p-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200" title="往前">
-                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
-              </button>
-              <button type="button" onclick="moveEditorPhoto(${idx}, 1)" ${idx === state.editorPhotos.length - 1 ? "disabled" : ""} class="p-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200" title="往後">
-                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-              </button>
-              <button type="button" onclick="removeEditorPhoto(${idx})" class="p-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300" title="移除">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
+            ${idx > 0
+              ? `<button type="button" onclick="setMainEditorPhoto(${idx})" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-sky-500/20 text-sky-300 text-[10px] font-semibold transition">設為主圖</button>`
+              : `<span class="text-[10px] text-sky-400 font-semibold">封面顯示</span>`}
+            <button type="button" onclick="removeEditorPhoto(${idx})" class="p-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300" title="刪除照片">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
           </div>
         </div>
       `).join("");
@@ -3061,12 +3615,12 @@
         if (state.db && state.user) {
           const itemRef = doc(state.db, "artifacts", appId, "public", "data", "products", productData.id);
           await setDoc(itemRef, productData);
-        } else {
-          const exists = state.products.some((p) => p.id === productData.id);
-          state.products = exists
-            ? state.products.map((p) => (p.id === productData.id ? productData : p))
-            : [productData, ...state.products];
         }
+        const exists = state.products.some((p) => p.id === productData.id);
+        state.products = exists
+          ? state.products.map((p) => (p.id === productData.id ? productData : p))
+          : [productData, ...state.products];
+        saveLocalFallback();
 
         state.selectedProductId = productData.id;
         closeProductEditor();
@@ -3083,41 +3637,123 @@
     }
 
     // =========================================================================
-    // 11. 備份匯出、彈窗與工具函式
+    // 13. 一鍵補齊世磊型號 & JSON 備份匯出／匯入
     // =========================================================================
+    async function syncMissingSeileiProducts() {
+      if (!requireAdmin()) return;
+      const defaults = createSeileiInitialProducts();
+      const existingModels = new Set(state.products.map((p) => (p.model || "").trim().toUpperCase()));
+      const missing = defaults.filter((item) => !existingModels.has((item.model || "").trim().toUpperCase()));
+
+      if (missing.length === 0) {
+        showToast("目前資料庫已包含全部內建世磊實業型號", "info");
+        return;
+      }
+
+      try {
+        if (state.db && state.user) {
+          const batch = writeBatch(state.db);
+          missing.forEach((item) => {
+            const ref = doc(state.db, "artifacts", appId, "public", "data", "products", item.id);
+            batch.set(ref, { ...item, updatedAt: Date.now() });
+          });
+          await batch.commit();
+        }
+        state.products = [...missing, ...state.products];
+        saveLocalFallback();
+        renderAll();
+        lucide.createIcons();
+        showToast(`已成功補齊 ${missing.length} 筆世磊實業型號資料！`, "success");
+      } catch (err) {
+        console.error("補齊型號失敗:", err);
+        showToast("補齊型號時發生錯誤，請檢查雲端連線", "error");
+      }
+    }
+
     function exportJsonBackup() {
       if (!requireAdmin()) return;
       try {
         const payload = {
           exportedAt: new Date().toISOString(),
           system: "世磊實業產品知識庫與維修排查查詢系統",
+          categories: state.categories,
           products: state.products
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `seilei-kb-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `shihlei-kb-backup-${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast("已匯出 JSON 備份檔", "success");
+        showToast("已匯出完整 JSON 備份檔（含分類與產品）", "success");
       } catch (err) {
         console.error("匯出失敗:", err);
         showToast("匯出失敗", "error");
       }
     }
 
-    function openDeployGuideModal() {
-      document.getElementById("deployGuideModal").classList.remove("hidden");
-      lucide.createIcons();
+    function importJsonBackup(event) {
+      if (!requireAdmin()) {
+        event.target.value = "";
+        return;
+      }
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedProducts = Array.isArray(parsed.products) ? parsed.products : [];
+          const importedCats = parsed.categories && typeof parsed.categories === "object" ? parsed.categories : null;
+
+          if (importedProducts.length === 0) {
+            showToast("備份檔中找不到有效的產品資料", "error");
+            return;
+          }
+
+          openConfirmDialog(
+            "匯入 JSON 備份",
+            `即將匯入 ${importedProducts.length} 項產品${importedCats ? "與分類設定" : ""}並同步至雲端（相同 ID 將會更新）。確定繼續嗎？`,
+            async () => {
+              if (importedCats) {
+                state.categories = importedCats;
+                await persistConfigToCloud();
+              }
+              if (state.db && state.user) {
+                const batch = writeBatch(state.db);
+                importedProducts.forEach((item) => {
+                  const id = item.id || `seilei-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+                  const ref = doc(state.db, "artifacts", appId, "public", "data", "products", id);
+                  batch.set(ref, { ...item, id, updatedAt: Date.now() });
+                });
+                await batch.commit();
+              }
+              const map = new Map(state.products.map((p) => [p.id, p]));
+              importedProducts.forEach((p) => map.set(p.id, p));
+              state.products = Array.from(map.values());
+              saveLocalFallback();
+              syncDynamicCategoryViews();
+              renderAll();
+              lucide.createIcons();
+              showToast(`已成功匯入並同步 ${importedProducts.length} 項產品`, "success");
+            }
+          );
+        } catch (err) {
+          showToast("JSON 檔案格式不正確，無法匯入", "error");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
     }
 
-    function closeDeployGuideModal() {
-      document.getElementById("deployGuideModal").classList.add("hidden");
-    }
-
+    // =========================================================================
+    // 14. 通用確認彈窗、剪貼簿複製與 Toast 工具
+    // =========================================================================
     function openConfirmDialog(title, message, onConfirm) {
       state.confirmCallback = onConfirm;
       document.getElementById("confirmDialogTitle").textContent = title;
@@ -3194,17 +3830,28 @@
         .replace(/>/g, "&gt;");
     }
 
-    // 將函式掛載到 window 供 HTML inline 事件呼叫
+    // 掛載全域事件處理函式
     Object.assign(window, {
       selectRole,
       goHome,
       backToCatalog,
+      retryCloudConnection,
       handleAdminClick,
       closeAdminLoginModal,
       submitAdminLogin,
       openChangePasswordModal,
       closeChangePasswordModal,
       submitChangePassword,
+      openCategoryManagerModal,
+      closeCategoryManagerModal,
+      handleAddMainCategory,
+      openRenameMainCategoryModal,
+      closeRenameMainCategoryModal,
+      submitRenameMainCategory,
+      confirmDeleteMainCategory,
+      handleAddSubCategory,
+      confirmDeleteSubCategory,
+      confirmResetDefaultCategories,
       selectMainCategory,
       selectSubCategory,
       handleSearchInput,
@@ -3214,6 +3861,8 @@
       openPhotoLightbox,
       closePhotoLightbox,
       stepLightbox,
+      openProductEditorById,
+      deleteProductById,
       editCurrentDetailProduct,
       deleteCurrentDetailProduct,
       openProductEditor,
@@ -3221,16 +3870,16 @@
       handleMainCategoryChange,
       handlePhotoFileSelect,
       addPhotoFromUrl,
+      setMainEditorPhoto,
       removeEditorPhoto,
-      moveEditorPhoto,
       addEditorQuickCheckItem,
       addEditorFaqItem,
       addEditorRepairItem,
       updateDocSizeIndicator,
       saveProductForm,
+      syncMissingSeileiProducts,
       exportJsonBackup,
-      openDeployGuideModal,
-      closeDeployGuideModal,
+      importJsonBackup,
       closeConfirmDialog,
       copyReplyText
     });
