@@ -1,1063 +1,3241 @@
-{
-  "exportedAt": "2026-11-29T03:49:08.311Z",
-  "system": "世磊實業產品知識庫與維修排查查詢系統",
-  "products": [
-    {
-      "id": "prod-ro-80",
-      "mainCategory": "淨水器",
-      "subCategory": "RO機",
-      "model": "RO-80",
-      "name": "直出式 RO 逆滲透淨水設備 800G",
-      "photos": [
-        "https://image.jefec.com/images/yaffle/WF-629P_770.png"
-      ],
-      "intro": "世磊實業 RO-80 直出式 RO 逆滲透淨水設備（800G），採用直出大流量逆滲透過濾架構，減少傳統儲水桶久置疑慮，提供穩定純淨飲用水。",
-      "highlights": [
-        "800G 直出式 RO 逆滲透設計，兼顧高過濾精密度與日常取水效率",
-        "免儲水桶直出結構，節省廚下空間並降低二次污染疑慮",
-        "適合重視飲用水純淨度與家庭日常接水需求的客戶"
-      ],
-      "faqs": [
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>世磊實業｜產品知識庫與維修排查查詢系統</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Inter + Noto Sans TC 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    body {
+      background-color: #080c14;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .glass-header {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- 左側品牌標誌與回首頁 -->
+      <button
+        type="button"
+        onclick="goHome()"
+        class="flex items-center gap-3 text-left group focus:outline-none min-w-0"
+      >
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0 group-hover:scale-105 transition">
+          <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white truncate">世磊實業</span>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+              雲端連線中...
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">產品知識庫與維修排查查詢系統</p>
+        </div>
+      </button>
+
+      <!-- 右側角色切換與管理員登入 -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- 桌面版頂部角色快速切換 -->
+        <div id="headerRoleIndicator" class="hidden md:flex items-center gap-1 bg-slate-900/95 p-1 rounded-xl border border-slate-800">
+          <button type="button" data-role-pill="sales" onclick="selectRole('sales')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">業務</button>
+          <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">助理</button>
+          <button type="button" data-role-pill="tech" onclick="selectRole('tech')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">技術</button>
+        </div>
+
+        <!-- 低調的管理員入口按鈕 -->
+        <button
+          id="adminActionBtn"
+          type="button"
+          onclick="handleAdminClick()"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-slate-900/90 hover:bg-slate-800 text-slate-300 border-slate-800 min-h-[40px]"
+        >
+          <i data-lucide="shield" class="w-4 h-4"></i>
+          <span id="adminBtnLabel">管理員</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 管理員專屬工具列（僅在已登入管理員後顯示，一般人完全看不到） -->
+  <section id="adminToolbar" class="hidden bg-indigo-950/60 border-b border-indigo-500/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-indigo-200">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 shrink-0">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+        </span>
+        <span><strong>管理員編輯模式</strong>：所有變更與照片上傳將即時同步給所有線上使用者。</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openProductEditor(null)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition min-h-[38px]">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>新增產品</span>
+        </button>
+        <button type="button" onclick="openChangePasswordModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow transition min-h-[38px]">
+          <i data-lucide="key-round" class="w-4 h-4"></i>
+          <span>修改密碼</span>
+        </button>
+        <button type="button" onclick="exportJsonBackup()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition min-h-[38px]">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>匯出備份</span>
+        </button>
+        <button type="button" onclick="openDeployGuideModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs sm:text-sm font-medium border border-sky-500/30 transition min-h-[38px]">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+          <span>外部部署說明</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- 視圖一：首頁角色選擇 -->
+    <section id="roleSelectionView" class="space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-3 pt-2">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-300 text-xs font-semibold">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>雲端即時同步・依職能顯示專屬產品資訊</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          請選擇您的查詢身份
+        </h1>
+        <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
+          進入後可依產品分類或型號搜尋，系統會自動呈現最適合您工作任務的重點內容與實機照片。
+        </p>
+      </div>
+
+      <!-- 三大角色卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+        <!-- 業務 -->
+        <button
+          type="button"
+          onclick="selectRole('sales')"
+          class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/60 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-sky-500/10 flex flex-col justify-between min-h-[225px]"
+        >
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center group-hover:scale-105 transition">
+              <i data-lucide="briefcase" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-white group-hover:text-sky-300 transition">我是業務</h2>
+              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+                快速檢視產品實體照片、產品簡介與核心銷售重點，在客戶面前精準介紹機型特色。
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-sky-400">
+            <span>實體照片・產品簡介・銷售重點</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
+          </div>
+        </button>
+
+        <!-- 助理 -->
+        <button
+          type="button"
+          onclick="selectRole('assistant')"
+          class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-violet-500/60 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-violet-500/10 flex flex-col justify-between min-h-[225px]"
+        >
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-500/30 text-violet-400 flex items-center justify-center group-hover:scale-105 transition">
+              <i data-lucide="headphones" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-white group-hover:text-violet-300 transition">我是助理</h2>
+              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+                查詢簡易線上故障排除步驟與產品常見問題（FAQ），支援一鍵複製回覆話術快速服務客戶。
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-violet-400">
+            <span>線上自檢排障・FAQ・一鍵複製回覆</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
+          </div>
+        </button>
+
+        <!-- 技術人員 -->
+        <button
+          type="button"
+          onclick="selectRole('tech')"
+          class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/60 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-emerald-500/10 flex flex-col justify-between min-h-[225px]"
+        >
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition">
+              <i data-lucide="wrench" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-white group-hover:text-emerald-300 transition">我是技術人員</h2>
+              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+                查看使用與安裝技術說明、常見維修狀況，展開掌握現象、可能原因、排查步驟與維修建議。
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-emerald-400">
+            <span>技術安裝說明・現場維修排查案例</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 視圖二：產品列表與搜尋篩選 -->
+    <section id="catalogView" class="hidden space-y-6">
+      <!-- 頂部角色橫幅與切換 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="goHome()"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition min-h-[40px]"
+          >
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>切換身份</span>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400">目前視角：</span>
+              <span id="currentRoleBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+            </div>
+            <p id="currentRoleDesc" class="text-xs text-slate-400 mt-0.5 hidden sm:block"></p>
+          </div>
+        </div>
+
+        <!-- 手機版快速切換角色 -->
+        <div class="flex md:hidden items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 w-full sm:w-auto justify-between">
+          <button type="button" data-role-pill="sales" onclick="selectRole('sales')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">業務</button>
+          <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">助理</button>
+          <button type="button" data-role-pill="tech" onclick="selectRole('tech')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">技術</button>
+        </div>
+      </div>
+
+      <!-- 搜尋列與兩層分類篩選 -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="relative">
+          <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="searchInput"
+            type="text"
+            oninput="handleSearchInput(this.value)"
+            placeholder="搜尋型號、名稱、常見問題或故障關鍵字（例如：RO-80、GH9055、點不著火、出水變小）..."
+            class="w-full pl-11 pr-10 py-3 rounded-xl bg-slate-950 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-sm text-white placeholder-slate-500 outline-none transition"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            onclick="clearSearch()"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
+            title="清除搜尋"
+          >
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- 大分類 Tabs -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-main-cat="ALL" onclick="selectMainCategory('ALL')" class="main-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition min-h-[40px]">
+            全部產品
+          </button>
+          <button type="button" data-main-cat="淨水器" onclick="selectMainCategory('淨水器')" class="main-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition min-h-[40px]">
+            淨水器
+          </button>
+          <button type="button" data-main-cat="廚房家電" onclick="selectMainCategory('廚房家電')" class="main-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition min-h-[40px]">
+            廚房家電
+          </button>
+        </div>
+
+        <!-- 子分類 Chips -->
+        <div id="subCategoryBar" class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- 搜尋結果統計列 -->
+      <div class="flex items-center justify-between gap-2 text-xs sm:text-sm text-slate-400 px-1">
+        <div>
+          共顯示 <strong id="resultCount" class="text-white font-bold">0</strong> 項產品
+          <span id="activeFilterSummary" class="text-sky-400 ml-1"></span>
+        </div>
+        <button type="button" onclick="resetFilters()" class="text-slate-400 hover:text-sky-300 underline underline-offset-4 transition">
+          重設篩選
+        </button>
+      </div>
+
+      <!-- 產品卡片網格 -->
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- 空狀態提示 -->
+      <div id="emptyCatalogState" class="hidden bg-slate-900/70 border border-slate-800 rounded-2xl p-10 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+          <i data-lucide="package-search" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-bold text-white">目前此分類或關鍵字尚無產品</h3>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+          請嘗試切換其他分類、清除搜尋關鍵字，或請管理員新增該分類的產品型號。
+        </p>
+        <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm transition">
+          顯示全部產品
+        </button>
+      </div>
+    </section>
+
+    <!-- 視圖三：產品詳情頁 -->
+    <section id="productDetailView" class="hidden space-y-6">
+      <!-- 頂部返回與管理員專屬操作（一般人員完全隱藏） -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onclick="backToCatalog()"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-800 transition min-h-[42px]"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>返回產品列表</span>
+        </button>
+
+        <div id="detailAdminActions" class="hidden flex items-center gap-2">
+          <button
+            type="button"
+            onclick="editCurrentDetailProduct()"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition min-h-[40px]"
+          >
+            <i data-lucide="edit-3" class="w-4 h-4"></i>
+            <span>編輯產品與照片</span>
+          </button>
+          <button
+            type="button"
+            onclick="deleteCurrentDetailProduct()"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-xs sm:text-sm transition min-h-[40px]"
+          >
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>刪除</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 詳情主體容器 -->
+      <div id="productDetailContent" class="space-y-6"></div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-slate-900 bg-slate-950/80 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>世磊實業｜產品知識庫與維修排查查詢系統</span>
+      <span>雲端即時同步・所有人員使用同一網址即可查看最新資料</span>
+    </div>
+  </footer>
+
+  <!-- ==================== 互動彈窗區 ==================== -->
+
+  <!-- 1. 管理員密碼登入 Modal -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center justify-center">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">管理員登入</h3>
+            <p class="text-xs text-slate-400">驗證密碼以啟用編輯與照片上傳權限</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+        <div>
+          <label for="adminPasswordInput" class="block text-xs font-medium text-slate-300 mb-1.5">管理員密碼</label>
+          <input
+            id="adminPasswordInput"
+            type="password"
+            required
+            placeholder="請輸入密碼（初始預設：1234）"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 text-sm text-white outline-none"
+          />
+          <p id="adminLoginError" class="hidden text-xs text-rose-400 mt-1.5">密碼錯誤，請重新輸入。</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium">
+            取消
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs sm:text-sm font-bold shadow">
+            登入管理後台
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. 修改管理員密碼 Modal（管理者專屬，即時寫入 Firestore） -->
+  <div id="changePasswordModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">修改管理員密碼</h3>
+            <p class="text-xs text-slate-400">更新後立即同步至雲端，所有裝置生效</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitChangePassword(event)" class="space-y-3.5">
+        <div>
+          <label for="oldPasswordInput" class="block text-xs font-medium text-slate-300 mb-1">目前舊密碼 *</label>
+          <input
+            id="oldPasswordInput"
+            type="password"
+            required
+            placeholder="請輸入目前密碼"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-sm text-white outline-none"
+          />
+        </div>
+        <div>
+          <label for="newPasswordInput" class="block text-xs font-medium text-slate-300 mb-1">新密碼 *（至少 4 個字元）</label>
+          <input
+            id="newPasswordInput"
+            type="password"
+            required
+            minlength="4"
+            placeholder="請輸入新密碼"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-sm text-white outline-none"
+          />
+        </div>
+        <div>
+          <label for="confirmNewPasswordInput" class="block text-xs font-medium text-slate-300 mb-1">再次確認新密碼 *</label>
+          <input
+            id="confirmNewPasswordInput"
+            type="password"
+            required
+            minlength="4"
+            placeholder="請再次輸入新密碼"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-sm text-white outline-none"
+          />
+        </div>
+        <p id="changePasswordError" class="hidden text-xs text-rose-400"></p>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium">
+            取消
+          </button>
+          <button type="submit" id="savePasswordBtn" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold shadow">
+            儲存新密碼
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. 新增 / 編輯產品 Modal（含管理者專屬實體照片上傳與 1MB 容量指示） -->
+  <div id="productEditorModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full mx-auto my-4 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="package-plus" class="w-5 h-5 text-emerald-400"></i>
+          <h3 id="editorModalTitle" class="text-lg font-bold text-white">新增產品</h3>
+        </div>
+        <button type="button" onclick="closeProductEditor()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="productEditorForm" onsubmit="saveProductForm(event)" class="p-6 space-y-6">
+        <input type="hidden" id="editProductId" />
+
+        <!-- 基本分類與型號 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">大分類 *</label>
+            <select id="editMainCategory" onchange="handleMainCategoryChange()" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-sky-500">
+              <option value="淨水器">淨水器</option>
+              <option value="廚房家電">廚房家電</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">子分類 *</label>
+            <select id="editSubCategory" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-sky-500"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">產品型號 *</label>
+            <input id="editModel" type="text" required placeholder="例如：RO-80 或 GH9055" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-sky-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">產品名稱 *</label>
+            <input id="editName" type="text" required placeholder="例如：直出式 RO 逆滲透淨水設備" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-sky-500" />
+          </div>
+        </div>
+
+        <!-- 產品實體照片區塊（管理者專屬） -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="camera" class="w-4 h-4 text-sky-400"></i>
+                <span>產品實體照片（管理者專屬）</span>
+              </h4>
+              <p class="text-xs text-slate-400 mt-0.5">
+                支援手機拍照或選取多張照片（自動壓縮優化以符合雲端單筆 1MB 上限），或貼上圖片網址。
+              </p>
+            </div>
+            <label class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer transition">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+              <span>上傳 / 拍攝照片</span>
+              <input type="file" accept="image/*" multiple onchange="handlePhotoFileSelect(event)" class="hidden" />
+            </label>
+          </div>
+
+          <!-- 貼上圖片網址列 -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="photoUrlInput"
+              type="url"
+              placeholder="或貼上外部圖片網址（https://...）後按加入"
+              class="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white outline-none focus:border-sky-500"
+            />
+            <button
+              type="button"
+              onclick="addPhotoFromUrl()"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition shrink-0"
+            >
+              加入網址照片
+            </button>
+          </div>
+
+          <!-- 雲端文件容量進度條 -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">單筆產品資料總容量（上限 950 KB，確保雲端穩定寫入）</span>
+              <span id="docSizeLabel" class="font-semibold text-emerald-400">0 KB / 950 KB (0%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+              <div id="docSizeBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 已新增照片預覽列表 -->
+          <div id="editorPhotoList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- 業務視角欄位 -->
+        <div class="bg-slate-950/50 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <h4 class="text-sm font-bold text-sky-400 flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-4 h-4"></i>
+            <span>業務資訊（產品簡介 & 核心銷售重點）</span>
+          </h4>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">產品簡介（所有角色皆會看到）*</label>
+            <textarea id="editIntro" rows="2" required oninput="updateDocSizeIndicator()" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-sky-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">核心銷售重點（每行一項）</label>
+            <textarea id="editHighlights" rows="3" oninput="updateDocSizeIndicator()" placeholder="每行填寫一項銷售亮點或適用客群" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-sky-500"></textarea>
+          </div>
+        </div>
+
+        <!-- 助理視角欄位 -->
+        <div class="bg-slate-950/50 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <h4 class="text-sm font-bold text-violet-400 flex items-center gap-2">
+            <i data-lucide="headphones" class="w-4 h-4"></i>
+            <span>助理資訊（簡易線上故障排除 & 產品常見問題 FAQ）</span>
+          </h4>
+
+          <!-- 簡易線上故障排除動態列表 -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">簡易線上故障排除（引導客戶遠端自檢）</span>
+              <button type="button" onclick="addEditorQuickCheckItem()" class="text-xs text-violet-300 hover:text-violet-200 flex items-center gap-1 font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增線上排障項目
+              </button>
+            </div>
+            <div id="editorQuickCheckContainer" class="space-y-2.5"></div>
+          </div>
+
+          <!-- FAQ 動態列表 -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">產品常見問題（FAQ）</span>
+              <button type="button" onclick="addEditorFaqItem()" class="text-xs text-violet-300 hover:text-violet-200 flex items-center gap-1 font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增 FAQ
+              </button>
+            </div>
+            <div id="editorFaqContainer" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- 技術人員視角欄位 -->
+        <div class="bg-slate-950/50 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <h4 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+            <i data-lucide="wrench" class="w-4 h-4"></i>
+            <span>技術人員資訊（使用與安裝技術說明 & 常見維修狀況）</span>
+          </h4>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">使用與安裝技術說明</label>
+            <textarea id="editUsageGuide" rows="3" oninput="updateDocSizeIndicator()" placeholder="安裝注意事項、水電氣條件、操作重點..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500"></textarea>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">常見維修狀況排查紀錄</span>
+              <button type="button" onclick="addEditorRepairItem()" class="text-xs text-emerald-300 hover:text-emerald-200 flex items-center gap-1 font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增維修案例
+              </button>
+            </div>
+            <div id="editorRepairContainer" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- 底部儲存按鈕 -->
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+          <button type="button" onclick="closeProductEditor()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium">
+            取消
+          </button>
+          <button type="submit" id="saveProductBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold shadow">
+            儲存並即時同步
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. 產品照片全螢幕燈箱 Modal -->
+  <div id="photoLightboxModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6">
+    <div class="flex items-center justify-between text-white">
+      <div id="lightboxCaption" class="text-xs sm:text-sm font-medium text-slate-300"></div>
+      <button type="button" onclick="closePhotoLightbox()" class="p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center relative my-4 min-h-0">
+      <button
+        type="button"
+        onclick="stepLightbox(-1)"
+        class="p-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white border border-slate-700 mr-2 sm:mr-6 shrink-0"
+        title="上一張"
+      >
+        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+      </button>
+
+      <img
+        id="lightboxImage"
+        src=""
+        alt="產品實體照片放大檢視"
+        class="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl border border-slate-800"
+      />
+
+      <button
+        type="button"
+        onclick="stepLightbox(1)"
+        class="p-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white border border-slate-700 ml-2 sm:ml-6 shrink-0"
+        title="下一張"
+      >
+        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="lightboxThumbStrip" class="flex items-center justify-center gap-2 overflow-x-auto pb-1"></div>
+  </div>
+
+  <!-- 5. 外部獨立部署與雲端設定說明 Modal -->
+  <div id="deployGuideModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="globe" class="w-5 h-5 text-sky-400"></i>
+          <span>外部網站獨立部署與雲端設定說明</span>
+        </h3>
+        <button type="button" onclick="closeDeployGuideModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+          <p class="font-bold text-emerald-300">1. 目前環境已自動啟用即時雲端同步</p>
+          <p class="text-slate-400">
+            在目前環境中，系統已自動讀取內建雲端設定並建立即時連線。管理者新增、修改產品或更改密碼後，所有開啟同一個分享連結的手機與電腦都會<strong>毫秒級自動更新</strong>，無需重發連結。
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+          <p class="font-bold text-sky-300">2. 若未來要自行部署到 GitHub Pages / Vercel / Netlify</p>
+          <p class="text-slate-400">
+            請至 Firebase Console 建立免費專案並啟用 <strong>Firestore Database</strong> 與 <strong>Authentication（匿名登入）</strong>，將專案的 <code>firebaseConfig</code> 貼入本 HTML 程式碼中的 <code>EXTERNAL_FIREBASE_CONFIG</code> 區塊，再把這支單一 <code>index.html</code> 上傳至託管平台，即可擁有永久固定網址並維持全體即時同步。
+          </p>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button type="button" onclick="closeDeployGuideModal()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm">
+          了解
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 自訂確認對話框 Modal -->
+  <div id="confirmDialogModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h3 id="confirmDialogTitle" class="text-base font-bold text-white">請確認操作</h3>
+      <p id="confirmDialogMessage" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmDialog()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium">
+          取消
+        </button>
+        <button id="confirmDialogOkBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs sm:text-sm font-bold">
+          確定執行
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右下角 Toast 提示訊息 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Firebase Modular SDK 與核心應用邏輯 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      collection,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. 外部獨立部署時的自訂 Firebase 設定（若未在協作環境中則使用此區塊）
+    // =========================================================================
+    const EXTERNAL_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "seilei-kb-default";
+    let firebaseConfig = null;
+    if (typeof __firebase_config !== "undefined" && __firebase_config) {
+      try {
+        firebaseConfig = JSON.parse(__firebase_config);
+      } catch (e) {
+        console.error("解析 __firebase_config 失敗:", e);
+      }
+    }
+    if (!firebaseConfig && EXTERNAL_FIREBASE_CONFIG.apiKey && EXTERNAL_FIREBASE_CONFIG.projectId) {
+      firebaseConfig = EXTERNAL_FIREBASE_CONFIG;
+    }
+
+    // =========================================================================
+    // 2. 分類架構與角色定義
+    // =========================================================================
+    const CATEGORY_MAP = {
+      "淨水器": ["一般淨水器", "RO機"],
+      "廚房家電": ["瓦斯爐", "抽油煙機", "烤箱", "洗碗機", "電器櫃", "蒸烤爐", "微波爐", "IH爐", "電陶爐"]
+    };
+
+    const ROLE_META = {
+      sales: {
+        label: "業務人員",
+        desc: "聚焦產品實體照片、產品簡介與核心銷售重點，協助精準推薦合適機型。",
+        badgeClass: "bg-sky-500/15 text-sky-300 border border-sky-500/30"
+      },
+      assistant: {
+        label: "助理人員",
+        desc: "提供簡易線上故障排除（引導客戶自檢）與常見問題（FAQ），支援一鍵複製回覆話術。",
+        badgeClass: "bg-violet-500/15 text-violet-300 border border-violet-500/30"
+      },
+      tech: {
+        label: "技術人員",
+        desc: "提供使用與安裝技術說明、常見維修狀況（現象 → 可能原因 → 排查步驟 → 維修處理與零件建議）。",
+        badgeClass: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+      }
+    };
+
+    const DEFAULT_ADMIN_PASSWORD = "1234";
+    const MAX_DOC_BYTES = 950 * 1024; // 950 KB 安全上限（低於 Firestore 1MB 限制）
+
+    // =========================================================================
+    // 3. 世磊實業完整兩層分類與型號預設初始化資料
+    // =========================================================================
+    function createSeileiInitialProducts() {
+      return [
+        // --- 淨水器 -> 一般淨水器 ---
         {
-          "q": "RO-80（800G）運作時有馬達或排水聲音正常嗎？",
-          "a": "您好，RO 逆滲透設備在製水與沖洗期間，增壓泵浦運轉及廢水排放皆屬正常運作現象；若出現異常高頻噪音或持續不停，可再幫您安排確認。"
+          id: "seilei-wf-625p",
+          mainCategory: "淨水器",
+          subCategory: "一般淨水器",
+          model: "WF-625P",
+          name: "6系列櫥下型家用淨水器",
+          photos: [],
+          intro: "世磊實業 WF-625P 6系列櫥下型家用淨水器，採用櫥下隱藏式安裝設計，不佔流理台面空間，提供居家日常飲用與備餐過濾用水。",
+          highlights: [
+            "6系列櫥下型設計，維持廚房檯面整潔俐落",
+            "適合一般家庭日常飲用水、洗菜煮飯過濾需求",
+            "結構簡潔，日常維護與定期換芯便利"
+          ],
+          quickChecks: [
+            {
+              symptom: "出水變小或沒有出水",
+              steps: "1. 請客戶確認櫥下進水球閥是否處於開啟狀態。\n2. 檢查櫥下水管是否有折疊或被物品重壓。\n3. 若水壓正常且濾芯使用已達建議週期，協助安排更換濾芯。"
+            }
+          ],
+          faqs: [
+            {
+              q: "WF-625P 的濾芯多久需要更換一次？",
+              a: "您好，濾芯壽命會依家中用水量與當地水質而異，建議依安裝日期與原廠建議週期定期更換；若感覺出水量明顯變小或口感改變，也可以提前預約更換喔！"
+            }
+          ],
+          usageGuide: "• 機型：WF-625P（6系列櫥下型家用淨水器）。\n• 請接入符合規格之自來水水源（水壓過高建議加裝減壓閥），並預留濾芯拆換操作空間。\n• 更換濾芯或檢修前，務必先關閉進水球閥並打開龍頭洩壓。",
+          repairCases: [
+            {
+              symptom: "快接頭或濾瓶接縫處滲水",
+              causes: "1. PE 水管未插到底或管口切面不平整。\n2. O 型密封圈老化、變形或卡榫未確實扣緊。",
+              steps: "Step 1：關閉進水球閥並擦乾周圍水漬，確認滲漏點。\nStep 2：拔除管線檢查切口是否平整，重新剪平並插到底扣上卡榫。\nStep 3：重新開水加壓測試 3 分鐘觀察是否滲漏。",
+              solution: "重新插緊管線或更換老化 O 型環／快接頭零件。"
+            }
+          ],
+          updatedAt: Date.now()
         },
         {
-          "q": "新安裝或更換濾芯後可以直接飲用嗎？",
-          "a": "建議先依安裝或換芯說明打開龍頭放水沖洗數分鐘，待水質清澈穩定後再正常飲用。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "龍頭出水變小或沒有出水",
-          "steps": "1. 請客戶確認櫥下進水球閥是否處於開啟位置。\n2. 確認電源插頭是否插牢、插座是否有電。\n3. 若剛停水復水或剛換芯，建議先放水排氣觀察；若仍無水可安排技師檢修。"
-        }
-      ],
-      "usageGuide": "• 機型：RO-80（直出式 RO 逆滲透淨水設備 800G）。\n• 請接入符合水溫與水壓規範之自來水（水壓過高建議加裝減壓閥），並預留濾芯拆換與管路檢修空間。\n• 更換濾芯或檢修前請先關閉進水球閥與電源。",
-      "repairCases": [
-        {
-          "symptom": "純水流量明顯偏低或製水緩慢",
-          "causes": "1. 前置濾芯或 RO 膜堵塞老化。\n2. 進水端水壓不足、限流異常或增壓泵浦壓力下降。",
-          "steps": "Step 1：檢查進水球閥全開狀態與進水供水流量。\nStep 2：檢視前置濾芯與 RO 膜使用年限及堵塞情形。\nStep 3：量測泵浦運轉與造水流量是否符合正常範圍。",
-          "solution": "更換到期或堵塞之濾芯／RO 膜，若為泵浦或限流元件異常則更換對應零件並測試出水。"
-        }
-      ],
-      "updatedAt": 1795924096551
-    },
-    {
-      "id": "prod-ro120",
-      "mainCategory": "淨水器",
-      "subCategory": "RO機",
-      "model": "RO120",
-      "name": "直出式 RO 逆滲透淨水設備 1200G",
-      "photos": [],
-      "intro": "世磊實業 RO120 直出式 RO 逆滲透淨水設備（1200G），具備 1200G 更大通量表現，適合家庭多人飲用、煲湯煮飯或高頻率取水需求。",
-      "highlights": [
-        "1200G 大通量直出式 RO 逆滲透配置，接水速度更快",
-        "直出供水減少儲水等待，滿足家庭高頻率飲用與烹調用水",
-        "方便業務針對「怕接水太慢」或「家庭人口較多」的客群推薦"
-      ],
-      "faqs": [
-        {
-          "q": "RO120（1200G）與較小通量機型的主要差異是什麼？",
-          "a": "1200G 在單位時間內的造水與出水流量更高，接滿水壺或鍋具的等待時間更短，適合用水頻率較高的家庭或場域。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "面板提示燈亮起或出水不順",
-          "steps": "1. 請客戶確認供水與電源是否正常。\n2. 嘗試將設備斷電 1 分鐘後重新上電觀察是否恢復。\n3. 記錄指示燈號或提示狀態，方便安排濾芯更換或技師到府。"
-        }
-      ],
-      "usageGuide": "• 機型：RO120（直出式 RO 逆滲透淨水設備 1200G）。\n• 安裝時請確認進水流量充足、廢水排水管路暢通且無反折，並保留足夠檢修空間。\n• 定期依使用量與水質更換濾芯以維持 RO 膜效能。",
-      "repairCases": [
-        {
-          "symptom": "漏水、警示異常或馬達無法啟動",
-          "causes": "1. 管線快接頭未插緊、密封圈老化或漏水感測觸發。\n2. 電源供應器、控制板、高低壓開關或泵浦故障。",
-          "steps": "Step 1：先關閉進水球閥並拔除電源，擦乾水漬並確認滲漏位置。\nStep 2：檢查各管線接頭、壓力開關與電源輸出。\nStep 3：重新供水供電測試是否正常作動。",
-          "solution": "重新插緊管線或更換老化接頭／密封件；若為電控或泵浦異常則更換故障零組件。"
-        }
-      ]
-    },
-    {
-      "id": "prod-wh600",
-      "mainCategory": "淨水器",
-      "subCategory": "RO機",
-      "model": "WH600",
-      "name": "RO 淨水機即熱飲水機",
-      "photos": [],
-      "intro": "世磊實業 WH600 整合 RO 淨水與即熱飲水機能，一台兼顧逆滲透過濾與快速加熱取水，簡化廚下與檯面設備配置。",
-      "highlights": [
-        "RO 淨水＋即熱飲水整合設計，一台滿足過濾與熱水取用",
-        "減少多台機器佔用空間，廚房動線更俐落",
-        "適合想省空間又希望隨時有熱水可沖泡飲品的家庭"
-      ],
-      "faqs": [
-        {
-          "q": "即熱飲水使用時有安全防護嗎？",
-          "a": "熱水出水溫度較高，取用時請留意防燙；若家中有小朋友，建議操作前先留意安全鎖或提醒小心高溫熱水。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "無法出熱水或面板跳出異常提示",
-          "steps": "1. 請客戶確認電源插頭與進水開關是否正常。\n2. 確認水路是否供水順暢，可先斷電重啟一次觀察。\n3. 若持續無熱水或跳警示，請記錄提示並安排檢修。"
-        }
-      ],
-      "usageGuide": "• 機型：WH600（RO 淨水機即熱飲水機）。\n• 請使用符合額定電壓與電流之獨立電源迴路，並依安裝規範預留散熱與檢修空間。\n• 檢修水路或加熱模組前務必斷電、關水並冷卻。",
-      "repairCases": [
-        {
-          "symptom": "不出水、無法加熱或水溫異常",
-          "causes": "1. 進水／水路阻塞、電磁閥或泵浦異常。\n2. 即熱加熱模組、溫度感測器或主控板故障。",
-          "steps": "Step 1：確認水源與電源供應正常，並檢查是否有漏水。\nStep 2：斷電後檢測加熱模組阻值、溫度感測器與水路作動。",
-          "solution": "排除水路阻塞或更換故障之加熱模組、感測器、電磁閥或控制模組。"
-        }
-      ]
-    },
-    {
-      "id": "prod-wf-625p",
-      "mainCategory": "淨水器",
-      "subCategory": "一般淨水器",
-      "model": "WF-625P",
-      "name": "6系列櫥下型家用淨水器",
-      "photos": [],
-      "intro": "世磊實業 WF-625P 6系列櫥下型家用淨水器，採用櫥下隱藏式安裝，外觀簡潔不佔檯面，適合一般家庭日常飲用水與備餐過濾使用。",
-      "highlights": [
-        "6 系列櫥下型設計，維持流理台面整齊清爽",
-        "適合一般家庭日常飲用與烹調用水過濾需求",
-        "結構簡潔，日常維護與濾芯更換便利"
-      ],
-      "faqs": [
-        {
-          "q": "WF-625P 濾芯多久需要更換一次？",
-          "a": "濾芯更換週期會依家中用水量與當地水質而有所不同，建議依安裝日期與原廠建議週期定期更換；若出水量變小或口感改變，可提前檢視更換。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "出水變小或沒有出水",
-          "steps": "1. 請客戶確認櫥下進水球閥是否處於開啟狀態。\n2. 確認水管是否有折疊或被重物壓住。\n3. 若使用已久且水壓正常，建議安排濾芯更換或技師檢修。"
-        }
-      ],
-      "usageGuide": "• 機型：WF-625P（6系列櫥下型家用淨水器）。\n• 安裝時請確認進水壓力與水溫在正常自來水範圍內，並留出濾芯拆裝空間。\n• 換芯或檢修前請先關閉進水球閥並洩壓。",
-      "repairCases": [
-        {
-          "symptom": "接頭或機身滲漏水",
-          "causes": "1. 水管未插到底或管口切面不平整。\n2. 密封墊圈老化或卡榫未確實扣緊。",
-          "steps": "Step 1：關閉進水球閥並擦乾水漬。\nStep 2：檢查滲漏處接頭與管線插深，必要時重新剪平管口並插緊。\nStep 3：重新開水測試是否仍有滲水。",
-          "solution": "重新插緊管線或更換老化密封件／快接頭。"
-        }
-      ]
-    },
-    {
-      "id": "prod-wf-72501p",
-      "mainCategory": "淨水器",
-      "subCategory": "一般淨水器",
-      "model": "WF-72501P",
-      "name": "7系列大流量淨水器",
-      "photos": [],
-      "intro": "世磊實業 WF-72501P 7系列大流量淨水器，主打較佳出水量與多道過濾表現，適合希望快速接水、洗菜備餐或日常飲用效率高的家庭。",
-      "highlights": [
-        "7 系列大流量設計，接水與備餐用水更省時",
-        "櫥下式配置，兼顧過濾效能與檯面整潔",
-        "適合家庭烹調與飲水用水量較大的客戶"
-      ],
-      "faqs": [
-        {
-          "q": "剛裝好或剛換完濾芯時水中有小氣泡怎麼辦？",
-          "a": "這是濾芯內部空氣排出的正常現象，請先打開龍頭放水數分鐘，靜置後氣泡消散、水質轉清即可正常使用。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "使用一段時間後出水量明顯變小",
-          "steps": "1. 請客戶確認進水球閥是否全開。\n2. 確認近期是否有停水復水或濾芯已達使用期限。\n3. 若水壓正常且濾芯使用已久，建議安排更換濾芯。"
-        }
-      ],
-      "usageGuide": "• 機型：WF-72501P（7系列大流量淨水器）。\n• 請依濾芯順序正確安裝，新濾芯啟用前請先放流沖洗。\n• 定期檢查進水端水壓與管路固定狀態。",
-      "repairCases": [
-        {
-          "symptom": "出水量持續偏小或水龍頭異常",
-          "causes": "1. 濾芯吸附飽和或雜質堵塞。\n2. 進水球閥未全開、管路折疊或鵝頸龍頭出水嘴堵塞。",
-          "steps": "Step 1：確認進水球閥全開與管線無折疊。\nStep 2：拆檢龍頭起泡器／出水嘴與濾芯堵塞狀況。",
-          "solution": "清理出水嘴或更換到期堵塞濾芯，確認出水流量恢復。"
-        }
-      ]
-    },
-    {
-      "id": "prod-ows120-l-a3",
-      "mainCategory": "淨水器",
-      "subCategory": "一般淨水器",
-      "model": "OWS120-L-A3",
-      "name": "美國系列家用櫥下型淨水器",
-      "photos": [],
-      "intro": "世磊實業 OWS120-L-A3 美國系列家用櫥下型淨水器，採櫥下式安裝配置，適合重視飲水口感與廚下整潔度的居家環境。",
-      "highlights": [
-        "美國系列家用櫥下型配置，外觀俐落不佔檯面",
-        "適合居家日常飲用與烹調用水過濾",
-        "可搭配管理員後台補充詳細濾芯規格與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "OWS120-L-A3 適合安裝在一般流理台下嗎？",
-          "a": "屬於櫥下型淨水器設計，安裝前會先確認廚下空間高度、進水接頭位置與龍頭安裝孔位是否合適。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "出水有異味或出水量減弱",
-          "steps": "1. 請客戶確認是否已超過建議濾芯更換週期。\n2. 確認進水開關是否正常，若剛換芯請先放水沖洗。\n3. 若仍異常可安排技師檢視濾芯與水路。"
-        }
-      ],
-      "usageGuide": "• 機型：OWS120-L-A3（美國系列家用櫥下型淨水器）。\n• 安裝時請確認管路無扭曲拉扯，並留足後續濾芯更換操作空間。\n• 檢修或換芯前請先關閉進水球閥。",
-      "repairCases": [
-        {
-          "symptom": "接頭滲水或出水流量異常",
-          "causes": "1. 管線插接不到位或密封圈老化。\n2. 濾芯堵塞或進水端供水異常。",
-          "steps": "Step 1：關水並擦乾水漬，定位滲漏接頭或管路。\nStep 2：檢查濾芯狀態與水路連接是否牢固。",
-          "solution": "重新插接管線或更換密封件／濾芯，並完成試水。"
-        }
-      ]
-    },
-    {
-      "id": "prod-uvc110",
-      "mainCategory": "淨水器",
-      "subCategory": "一般淨水器",
-      "model": "UVC110",
-      "name": "UVC 紫外線殺菌器",
-      "photos": [],
-      "intro": "世磊實業 UVC110 紫外線殺菌器，透過 UVC 光波照射強化水質衛生防護，可搭配既有淨水或飲水設備使用。",
-      "highlights": [
-        "採用 UVC 紫外線殺菌技術，強化飲用水衛生把關",
-        "體積精巧，便於搭配既有淨水或飲水系統規劃",
-        "適合對飲用水衛生防護有更高要求的客戶"
-      ],
-      "faqs": [
-        {
-          "q": "UVC110 紫外線殺菌器需要插電使用嗎？",
-          "a": "需要插電運作以提供 UVC 燈組所需電力，安裝位置旁需有合適且乾燥安全的電源插座。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "指示燈未亮或設備無動作",
-          "steps": "1. 請客戶確認電源插頭是否插牢、插座是否有電。\n2. 確認變壓器或電源接線是否有鬆脫或受潮。\n3. 若通電仍無指示，請安排技師檢測。"
-        }
-      ],
-      "usageGuide": "• 機型：UVC110（UVC 紫外線殺菌器）。\n• 請依標示電源規格供電，避免於潮濕滴水處直接淋水。\n• 檢修或拆裝前務必拔除電源插頭，切勿直視 UVC 光源。",
-      "repairCases": [
-        {
-          "symptom": "通電後無殺菌指示或燈組不亮",
-          "causes": "1. 電源供應器異常或接線鬆脫。\n2. UVC 模組／燈組壽命到期或故障。",
-          "steps": "Step 1：確認插座供電正常與變壓器輸出狀態。\nStep 2：斷電後檢視模組接線與指示狀態。",
-          "solution": "更換故障之電源供應器或 UVC 殺菌模組，並確認運作正常。"
-        }
-      ]
-    },
-    {
-      "id": "prod-gh7055",
-      "mainCategory": "廚房家電",
-      "subCategory": "瓦斯爐",
-      "model": "GH7055 / GH7055-L / GH7055-R",
-      "name": "黑玻三口高效能瓦斯爐",
-      "photos": [],
-      "intro": "世磊實業 GH7055 系列（含 GH7055、GH7055-L、GH7055-R）黑玻三口高效能瓦斯爐，黑晶玻璃面板搭配三口爐配置，兼顧多道料理同步烹調與日常清潔便利。",
-      "highlights": [
-        "三口爐配置，適合多道菜餚同步烹調或快炒煲湯",
-        "黑玻面板美觀好擦拭，提升廚房整體質感",
-        "提供 GH7055 / GH7055-L / GH7055-R 型號系列，便於依配置核對"
-      ],
-      "faqs": [
-        {
-          "q": "GH7055、GH7055-L、GH7055-R 型號有什麼差別？",
-          "a": "主要為同系列型號標示差異，查詢或叫料前請先核對機身標籤或安裝單上的完整型號與氣源種類（天然氣／液化瓦斯）。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "壓下旋鈕點不著火或放手就熄火",
-          "steps": "1. 請客戶確認瓦斯開關是否開啟、電池盒電池是否沒電。\n2. 確認爐頭火蓋是否有放平，感應針周圍是否有湯汁或油污遮擋。\n3. 放手熄火時可嘗試多停留幾秒再放開；若仍熄火請安排技師檢修。"
-        }
-      ],
-      "usageGuide": "• 型號：GH7055 / GH7055-L / GH7055-R（黑玻三口高效能瓦斯爐）。\n• 瓦斯接管與安裝須由合格人員施作，並確認氣源種類與壓力符合標示。\n• 清潔玻璃面板請等冷卻後使用中性清潔劑與軟布，避免硬物撞擊邊角。",
-      "repairCases": [
-        {
-          "symptom": "點火無火花、點火困難或火焰異常",
-          "causes": "1. 電池沒電、點火針／熱電偶積碳或位置偏移。\n2. 爐頭火孔堵塞、火蓋未放平或瓦斯供氣／調整器壓力異常。",
-          "steps": "Step 1：更換電池並確認火蓋定位平整。\nStep 2：檢查點火火花、引火孔暢通度及熱電偶受焰位置。\nStep 3：量測瓦斯壓力與微動開關／電磁閥作動。",
-          "solution": "清潔疏通爐頭與感應針，必要時更換電池、熱電偶、微動開關或電磁閥。"
-        }
-      ]
-    },
-    {
-      "id": "prod-gh7050",
-      "mainCategory": "廚房家電",
-      "subCategory": "瓦斯爐",
-      "model": "GH7050 / GH7050-L / GH7050-R",
-      "name": "三口瓦斯爐",
-      "photos": [],
-      "intro": "世磊實業 GH7050 系列（含 GH7050、GH7050-L、GH7050-R）三口瓦斯爐，三口獨立爐頭設計，滿足一般家庭日常煎煮炒炸與煲湯需求。",
-      "highlights": [
-        "三口爐頭設計，日常備餐與多鍋料理更彈性",
-        "操作旋鈕直覺，符合一般家庭烹調習慣",
-        "可於管理員後台補充面板材質、挖孔尺寸與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "爐頭火孔被湯汁溢出來堵住怎麼辦？",
-          "a": "請先關閉瓦斯與等待爐面冷卻後，取下爐頭與火蓋清潔擦乾並確保火孔暢通，裝回時務必放平再測試點火。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "某一個爐口點不著或火焰不均勻",
-          "steps": "1. 請客戶確認該爐口火蓋是否放正、火孔是否有湯汁或食物殘渣阻塞。\n2. 若其他爐口正常、僅單一爐口異常，可先清潔該爐頭並確認電池電力。"
-        }
-      ],
-      "usageGuide": "• 型號：GH7050 / GH7050-L / GH7050-R（三口瓦斯爐）。\n• 使用前請確認廚房通風良好，瓦斯軟管應遠離高溫火源並定期檢查。\n• 檢修內部元件前請先關閉瓦斯開關。",
-      "repairCases": [
-        {
-          "symptom": "點火不著、熄火保護作動或火焰黃焰／離焰",
-          "causes": "1. 熱電偶／點火針髒污或老化、微動開關接觸不良。\n2. 爐頭堵塞、風門調整不當或瓦斯壓力異常。",
-          "steps": "Step 1：清潔爐頭、火蓋與感應針，確認火孔無堵塞。\nStep 2：測試點火火花與熄火安全裝置作動。\nStep 3：檢查瓦斯供氣壓力與內部管件氣密。",
-          "solution": "清潔調整或更換熱電偶、點火模組、微動開關／電磁閥，並確認氣密安全。"
-        }
-      ]
-    },
-    {
-      "id": "prod-gh9055",
-      "mainCategory": "廚房家電",
-      "subCategory": "瓦斯爐",
-      "model": "GH9055",
-      "name": "黑玻三口高效能瓦斯爐",
-      "photos": [],
-      "intro": "世磊實業 GH9055 黑玻三口高效能瓦斯爐，採黑晶玻璃面板與三口高效能設計，兼顧火力效率、多口烹調與俐落外觀。",
-      "highlights": [
-        "黑玻三口設計，兼顧美觀質感與多口烹調效率",
-        "適合重視廚房外觀與烹調火力的家庭用戶",
-        "可於管理員後台補充詳細規格、挖孔尺寸與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "黑玻面板使用時有什麼保養重點？",
-          "a": "建議等面板完全冷卻後再擦拭，避免用鋼絲球等硬物刮洗，若有湯汁溢出建議盡早清理以維持面板潔淨。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "點火無反應或火焰偏小",
-          "steps": "1. 請客戶確認瓦斯開關是否全開、電池是否需要更換。\n2. 確認爐蓋與爐頭是否正確卡合，以及瓦斯桶／管線供氣是否正常。"
-        }
-      ],
-      "usageGuide": "• 機型：GH9055（黑玻三口高效能瓦斯爐）。\n• 請依安裝規範確認廚櫃開孔尺寸、散熱條件與氣源規格，並由合格人員安裝。",
-      "repairCases": [
-        {
-          "symptom": "點火異常、熄火或火力不足",
-          "causes": "1. 電池電力不足、點火針／熱電偶異常或微動開關故障。\n2. 爐頭阻塞、電磁閥或供氣壓力異常。",
-          "steps": "Step 1：更換電池並檢視爐頭與感應針狀態。\nStep 2：排查點火系統、電磁閥與供氣壓力。",
-          "solution": "更換故障零組件（電池、熱電偶、微動開關、電磁閥等）並試火確認。"
-        }
-      ]
-    },
-    {
-      "id": "prod-g3150",
-      "mainCategory": "廚房家電",
-      "subCategory": "抽油煙機",
-      "model": "G3150",
-      "name": "靠壁近吸式排油煙機",
-      "photos": [],
-      "intro": "世磊實業 G3150 靠壁近吸式排油煙機，採靠壁安裝與近吸結構，貼近油煙產生區捕捉油煙，適合一般家庭廚房配置。",
-      "highlights": [
-        "靠壁近吸式結構，縮短油煙上升擴散距離",
-        "外型俐落，方便搭配一般廚房牆面與廚具配置",
-        "可於管理員後台補充機身寬度、風量與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "集油杯與濾油網建議多久清理一次？",
-          "a": "建議依下廚頻率定期清理集油杯與濾油網，避免油污累積過多影響排煙效果或滴油；清潔前請先關閉電源。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "開機無反應或吸力變弱",
-          "steps": "1. 請客戶確認電源插頭是否插緊、插座是否有電。\n2. 檢查濾油網油垢是否過厚、集油杯是否需清理。\n3. 烹調時建議適度保持廚房通風對流。"
-        }
-      ],
-      "usageGuide": "• 機型：G3150（靠壁近吸式排油煙機）。\n• 安裝高度與排煙管路請依說明書規劃，盡量減少彎折以維持排煙效率。\n• 清潔與檢修前請先拔除電源插頭。",
-      "repairCases": [
-        {
-          "symptom": "馬達不轉、照明不亮或運轉異音",
-          "causes": "1. 電源／控制開關模組或照明燈具異常。\n2. 風葉油垢積聚不平衡、軸承磨損或排風止逆閥卡住。",
-          "steps": "Step 1：斷電後拆檢濾油網與風葉油污及轉動順暢度。\nStep 2：檢查排風口止逆風門開合與電源／控制線路。",
-          "solution": "清潔除油或更換故障之馬達、風葉、燈具或控制模組。"
-        }
-      ]
-    },
-    {
-      "id": "prod-g3175",
-      "mainCategory": "廚房家電",
-      "subCategory": "抽油煙機",
-      "model": "G3175",
-      "name": "靠壁近吸式抽油煙機，AI智能感應",
-      "photos": [],
-      "intro": "世磊實業 G3175 靠壁近吸式抽油煙機，結合靠壁近吸結構與 AI 智能感應功能，協助依烹調狀態調整排煙運作，提升廚房使用便利性。",
-      "highlights": [
-        "靠壁近吸式設計＋AI 智能感應，操作更省心",
-        "適合重視智慧輔助與油煙捕捉效率的現代廚房",
-        "可於管理員後台補充 AI 感應特色與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "AI 智能感應功能開啟後需要注意什麼？",
-          "a": "感應器表面若沾附油污或水氣可能影響偵測表現，建議保持感應區域清潔，並依說明書使用對應模式。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "感應無反應或風速切換異常",
-          "steps": "1. 請客戶先以軟布擦拭感應與面板區域油污、水氣。\n2. 嘗試將排油煙機斷電 1～2 分鐘後重新插電測試。\n3. 若仍異常，請記錄現象並安排技師檢測。"
-        }
-      ],
-      "usageGuide": "• 機型：G3175（靠壁近吸式抽油煙機，AI智能感應）。\n• 請依安裝規範固定機身與排煙管，並保持感應與控制面板清潔乾燥。\n• 檢修內部零件前務必先斷電。",
-      "repairCases": [
-        {
-          "symptom": "AI 感應失效、控制板異常或馬達不轉",
-          "causes": "1. 感應模組或主控板受油氣／水氣影響或元件老化。\n2. 線束接頭鬆脫、馬達或排風閥異常。",
-          "steps": "Step 1：斷電重啟測試並檢查供電與面板／感應外觀。\nStep 2：拆檢控制板接線、感應模組與馬達輸出。",
-          "solution": "更換故障之感應模組、控制板或馬達／線組零件。"
-        }
-      ]
-    },
-    {
-      "id": "prod-g3173",
-      "mainCategory": "廚房家電",
-      "subCategory": "抽油煙機",
-      "model": "G3173",
-      "name": "觸控式排油煙機",
-      "photos": [],
-      "intro": "世磊實業 G3173 觸控式排油煙機，採用平面觸控操作介面，外型簡潔俐落，方便切換風速與照明。",
-      "highlights": [
-        "觸控式操作面板，平面設計好擦拭清潔",
-        "支援多段風速與照明控制，操作直覺",
-        "可於管理員後台補充詳細規格與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "觸控面板手濕或有油污時按鍵不靈敏怎麼辦？",
-          "a": "觸控面板若有水滴或厚重油污可能影響感應靈敏度，建議先用乾淨或微濕軟布擦拭面板後再操作。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "觸控按鍵無反應或面板顯示異常",
-          "steps": "1. 請客戶先擦拭觸控面板表面水氣與油污。\n2. 嘗試將排油煙機斷電 1～2 分鐘後重新插電測試。"
-        }
-      ],
-      "usageGuide": "• 機型：G3173（觸控式排油煙機）。\n• 清潔面板請使用柔軟布料與中性清潔劑，避免尖銳刷具刮傷或液體灌入縫隙。\n• 檢修內部零件前務必先斷電。",
-      "repairCases": [
-        {
-          "symptom": "觸控面板失效或風速無法切換",
-          "causes": "1. 觸控／主機板受潮、油氣滲入或元件老化。\n2. 線束接頭鬆脫或馬達驅動異常。",
-          "steps": "Step 1：斷電重啟測試是否為暫時性訊號干擾。\nStep 2：拆檢控制板接線、面板狀態與馬達輸出。",
-          "solution": "更換故障之觸控／控制模組或相關線組、馬達零件。"
-        }
-      ]
-    },
-    {
-      "id": "prod-g-3111",
-      "mainCategory": "廚房家電",
-      "subCategory": "抽油煙機",
-      "model": "G-3111",
-      "name": "ONE TOUCH 智能排油煙機",
-      "photos": [],
-      "intro": "世磊實業 G-3111 ONE TOUCH 智能排油煙機，主打一鍵式便捷操作體驗，讓日常排煙啟動更快速省事。",
-      "highlights": [
-        "ONE TOUCH 一鍵操作設計，日常使用更快速便利",
-        "適合追求操作簡化與現代廚房風格的用戶",
-        "可於管理員後台補充功能細節與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "G-3111 的一鍵功能怎麼使用？",
-          "a": "可依面板標示一鍵啟動常用排煙模式，詳細操作細節可於管理員後台補充供業務與助理參考。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "開機後排煙效果不如預期",
-          "steps": "1. 請客戶檢查集油杯是否已滿、濾油網是否需要清洗。\n2. 確認排煙管路是否有異物阻擋或窗戶通風是否足夠。"
-        }
-      ],
-      "usageGuide": "• 機型：G-3111（ONE TOUCH 智能排油煙機）。\n• 請依安裝規範固定機身與排煙管，並定期清理油網與集油杯。\n• 維修前請先斷電。",
-      "repairCases": [
-        {
-          "symptom": "一鍵啟動無效、異音或排煙不足",
-          "causes": "1. 控制模組、按鍵開關或電源線路異常。\n2. 風葉油垢積聚、馬達異常或排風管阻礙。",
-          "steps": "Step 1：檢查供電、濾網油污與排風順暢度。\nStep 2：檢視控制模組與馬達運轉狀況。",
-          "solution": "清潔除油或更換故障之控制模組、馬達與相關配件。"
-        }
-      ]
-    },
-    {
-      "id": "prod-ck2500",
-      "mainCategory": "廚房家電",
-      "subCategory": "抽油煙機",
-      "model": "CK2500",
-      "name": "隱藏式排油煙機",
-      "photos": [],
-      "intro": "世磊實業 CK2500 隱藏式排油煙機，可整合於吊櫃或廚櫃結構中，維持廚房視覺整齊一致。",
-      "highlights": [
-        "隱藏式機身設計，可融入櫥櫃線條保持視覺整齊",
-        "適合重視整體廚具設計感與空間整合的規劃",
-        "可於管理員後台補充吊櫃尺寸與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "隱藏式排油煙機安裝時吊櫃需要特別注意什麼？",
-          "a": "需預留正確的安裝開孔、排煙管穿孔位置以及日後清潔濾網與集油杯的操作空間。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "無法啟動或燈光不亮",
-          "steps": "1. 請客戶確認吊櫃內或後方電源插座是否有電。\n2. 確認開關段位與燈泡／燈條狀態。"
-        }
-      ],
-      "usageGuide": "• 機型：CK2500（隱藏式排油煙機）。\n• 櫃體開孔與排煙管走向請事先確認，避免干涉櫃門或抽屜。\n• 檢修前請先切斷電源。",
-      "repairCases": [
-        {
-          "symptom": "運轉噪音大、吸力減弱或無法作動",
-          "causes": "1. 風葉沾附油垢、櫃體共振或排煙管彎折過多。\n2. 開關、電容／模組或馬達故障。",
-          "steps": "Step 1：確認機身固定螺絲是否緊固、排煙管是否順暢。\nStep 2：拆檢風葉油污與電機／開關狀態。",
-          "solution": "緊固與清潔除油，必要時更換開關、模組或馬達零件。"
-        }
-      ]
-    },
-    {
-      "id": "prod-dw-22101",
-      "mainCategory": "廚房家電",
-      "subCategory": "洗碗機",
-      "model": "DW-22101",
-      "name": "220V 半嵌式洗碗機",
-      "photos": [],
-      "intro": "世磊實業 DW-22101 220V 半嵌式洗碗機，採 220V 電源與半嵌式櫃體整合設計，兼顧洗滌效能與廚具外觀一致性。",
-      "highlights": [
-        "220V 電源配置與半嵌式設計，融入整體廚具線條",
-        "解放餐後洗碗人力，提升家庭日常家務效率",
-        "可於管理員後台補充容量、洗程與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "DW-22101 需要 220V 電源嗎？安裝前要注意什麼？",
-          "a": "此型號為 220V 規格，安裝前需確認廚下具備合適的 220V 電源迴路、進水與排水管路，以及對應的櫃體安裝尺寸。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "按啟動沒反應或門未關好",
-          "steps": "1. 請客戶確認 220V 電源開關／斷路器是否正常。\n2. 確認洗碗機門是否確實關緊、碗盤或碗籃是否有卡住門板。\n3. 若面板跳出錯誤代碼，請記錄代碼並安排技師檢修。"
-        }
-      ],
-      "usageGuide": "• 機型：DW-22101（220V 半嵌式洗碗機）。\n• 請配置符合 220V 規範之獨立電源迴路與漏電保護，並確保進排水管路暢通無滲漏。\n• 擺放碗盤請避免阻擋噴水臂旋轉，檢修前務必斷電關水。",
-      "repairCases": [
-        {
-          "symptom": "不進水、不排水、不加熱或漏水",
-          "causes": "1. 進水閥、排水泵、水位感測器或加熱元件異常。\n2. 門鎖開關、管路堵塞／接頭滲漏或主控板故障。",
-          "steps": "Step 1：確認進水開關、排水管路與 220V 供電狀態。\nStep 2：清理濾網與排水通道，檢測進水閥、排水泵與加熱元件。\nStep 3：檢查門封條與管路接頭是否有漏水痕跡。",
-          "solution": "清理堵塞或更換故障之進水閥、排水泵、加熱器、門鎖或控制板，並完成試機。"
-        }
-      ]
-    },
-    {
-      "id": "prod-dw-326",
-      "mainCategory": "廚房家電",
-      "subCategory": "洗碗機",
-      "model": "DW-326",
-      "name": "洗碗機",
-      "photos": [],
-      "intro": "世磊實業 DW-326 洗碗機，協助處理日常餐具清洗與烘乾／洗滌需求，減輕廚房餐後清理負擔。",
-      "highlights": [
-        "協助日常餐具清洗，節省餐後整理時間",
-        "可於管理員後台補充電壓、容量、安裝型式與實機照片",
-        "方便業務與助理依客戶廚房條件快速查詢"
-      ],
-      "faqs": [
-        {
-          "q": "洗碗機可以使用一般洗碗精嗎？",
-          "a": "建議使用洗碗機專用洗劑（如洗碗粉／洗碗錠／光潔劑等依說明書規定），避免使用一般手洗碗精以免產生過多泡沫影響洗滌。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "洗程無法啟動或洗完有殘留水漬",
-          "steps": "1. 請客戶確認電源與進水是否正常，以及機門是否確實關緊。\n2. 確認底部濾網是否有食物殘渣堵塞、噴水臂是否能自由轉動。\n3. 若持續異常請安排技師檢修。"
-        }
-      ],
-      "usageGuide": "• 機型：DW-326（洗碗機）。\n• 請依原廠標示電源、水壓與排水條件安裝，並定期清潔濾網與噴水臂孔道。\n• 檢修前務必斷電並關閉水源。",
-      "repairCases": [
-        {
-          "symptom": "無法啟動、排水不良或洗滌／烘乾異常",
-          "causes": "1. 電源／門鎖開關或主控板異常。\n2. 排水泵、進水閥、加熱元件或感測器故障，或管路堵塞。",
-          "steps": "Step 1：檢查供電、供水、門閉合與濾網清潔度。\nStep 2：斷電後檢測排水泵、進水閥、加熱模組與控制線路。",
-          "solution": "排除堵塞或更換故障零組件，完成洗程與排水測試。"
-        }
-      ]
-    },
-    {
-      "id": "prod-oven-3d",
-      "mainCategory": "廚房家電",
-      "subCategory": "烤箱",
-      "model": "多功能3D旋風烤箱（系列型號待補）",
-      "name": "多功能3D旋風烤箱",
-      "photos": [],
-      "intro": "世磊實業多功能3D旋風烤箱，透過立體熱風循環設計協助均勻受熱，適合烘焙、烤肉與日常料理。（系列型號與實機照片可於管理員後台補充）",
-      "highlights": [
-        "3D 旋風熱流循環設計，有助於腔體受熱更均勻",
-        "適合烘焙點心、烤蔬菜與肉類料理",
-        "管理員可於後台補充具體型號、容量與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "使用旋風烤箱前需要預熱嗎？",
-          "a": "多數烘焙與烤製料理建議先預熱至設定溫度後再放入食材，有助於受熱均勻與成品表現；實際依食譜與說明書為準。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "按啟動不加熱或爐燈／風扇異常",
-          "steps": "1. 請客戶確認電源插座是否正常、爐門是否確實關緊。\n2. 確認溫度與模式旋鈕／按鍵是否已正確設定。\n3. 若仍不加熱，請安排技師檢測。"
-        }
-      ],
-      "usageGuide": "• 品項：多功能3D旋風烤箱（系列型號待管理員補充）。\n• 請依額定電壓配置獨立電源，並留足散熱空間；高溫開門請配戴隔熱手套防燙。\n• 清潔與檢修前務必斷電並冷卻。",
-      "repairCases": [
-        {
-          "symptom": "不加熱、溫度不準或旋風馬達／溫控異常",
-          "causes": "1. 上下加熱管、溫控器／溫度感測器或旋風馬達故障。\n2. 門開關、過熱保護器或控制模組異常。",
-          "steps": "Step 1：確認電源供電與門閉合狀態。\nStep 2：斷電後量測加熱管阻值、感測元件與旋風馬達運轉。",
-          "solution": "更換故障之加熱管、溫控／感測元件、風扇馬達或控制模組。"
-        }
-      ]
-    },
-    {
-      "id": "prod-g931503",
-      "mainCategory": "廚房家電",
-      "subCategory": "電器櫃",
-      "model": "G931503",
-      "name": "60cm 上掀式電器收納櫃",
-      "photos": [],
-      "intro": "世磊實業 G931503 60cm 上掀式電器收納櫃，採 60cm 寬度與上掀門板設計，方便拿取小家電並整理廚房檯面。",
-      "highlights": [
-        "60cm 寬度規格，便於搭配常見廚具與電器擺放",
-        "上掀式門板設計，取用電器時開合動線俐落",
-        "可於管理員後台補充詳細尺寸與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "上掀式電器櫃放家電時需要注意什麼？",
-          "a": "請留意放置於櫃內之電器高度與開合淨空，使用會產生熱氣或蒸氣的電器時，建議拉出或保持足夠通風散熱。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "上掀門板開合卡卡或支撐力道異常",
-          "steps": "1. 請客戶檢查門板內側是否有物品卡住。\n2. 檢視掀門支撐五金或鉸鏈螺絲是否有鬆動。"
-        }
-      ],
-      "usageGuide": "• 機型：G931503（60cm 上掀式電器收納櫃）。\n• 請依櫃體承重與電器散熱需求擺放設備，避免重壓門板或將高熱電器密閉使用。\n• 清潔櫃體請使用微濕布擦拭後保持乾燥。",
-      "repairCases": [
-        {
-          "symptom": "掀門下垂、無法定位或五金異音",
-          "causes": "1. 掀門撐桿／鉸鏈磨損或固定螺絲鬆脫。\n2. 櫃體安裝水平偏差。",
-          "steps": "Step 1：檢查撐桿、鉸鏈與螺絲緊固狀態。\nStep 2：測試開合順暢度與門縫對齊情形。",
-          "solution": "重新調整並鎖緊五金，或更換老化之掀門撐桿／鉸鏈。"
-        }
-      ]
-    },
-    {
-      "id": "prod-g932503",
-      "mainCategory": "廚房家電",
-      "subCategory": "電器櫃",
-      "model": "G932503",
-      "name": "46cm 電器收納櫃",
-      "photos": [],
-      "intro": "世磊實業 G932503 46cm 電器收納櫃，46cm 較窄寬度設計，適合空間有限或需要彈性配置電器收納的廚房格局。",
-      "highlights": [
-        "46cm 寬度設計，適合空間較緊湊的廚房規劃",
-        "集中收納廚房家電，減少檯面雜亂",
-        "可於管理員後台補充詳細尺寸與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "46cm 電器櫃適合放哪一類電器？",
-          "a": "適合寬度較適中的小家電或收納用品，下訂前建議先量測預計擺放家電的寬、深、高尺寸。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "櫃門或抽拉配件開關不順",
-          "steps": "1. 請客戶確認是否有物品卡住滑軌或門縫。\n2. 檢查滑軌或鉸鏈螺絲是否鬆動。"
-        }
-      ],
-      "usageGuide": "• 機型：G932503（46cm 電器收納櫃）。\n• 請確認櫃體固定穩固，電器電源線走線整齊且避免拉扯。\n• 避免長期積水或高溫直吹櫃體板材。",
-      "repairCases": [
-        {
-          "symptom": "門片歪斜或五金鬆動",
-          "causes": "1. 鉸鏈／滑軌螺絲鬆脫或受力不均。\n2. 櫃體放置不平。",
-          "steps": "Step 1：檢視鉸鏈與固定螺絲。\nStep 2：調整門片角度與櫃體水平。",
-          "solution": "重新調整校準五金或更換損壞之鉸鏈／滑軌配件。"
-        }
-      ]
-    },
-    {
-      "id": "prod-g931703",
-      "mainCategory": "廚房家電",
-      "subCategory": "電器櫃",
-      "model": "G931703 / G941703",
-      "name": "加深款電器收納櫃",
-      "photos": [],
-      "intro": "世磊實業 G931703 / G941703 加深款電器收納櫃，提供較深的收納深度，便於容納機身較深或後方需留線材與散熱空間的電器。",
-      "highlights": [
-        "加深款櫃體設計，容納深度較深的廚房電器更餘裕",
-        "後方與內部空間更利於整理電源線與散熱",
-        "可於管理員後台補充 G931703 與 G941703 差異與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "什麼情況建議選「加深款」電器櫃？",
-          "a": "當預計擺放的電器機身較深，或希望後方插頭、線材與散熱空間更寬裕時，加深款會比較合適。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "櫃門關不緊或五金卡滯",
-          "steps": "1. 請客戶確認內部物品或電源線是否頂到門板。\n2. 檢查鉸鏈或滑軌是否鬆脫變形。"
-        }
-      ],
-      "usageGuide": "• 型號：G931703 / G941703（加深款電器收納櫃）。\n• 安裝時請確認櫃體深度與牆面／動線配合，並妥善固定防傾倒。",
-      "repairCases": [
-        {
-          "symptom": "五金鬆脫、滑動不順或門板異音",
-          "causes": "1. 長期承重或開合導致五金鬆動。\n2. 滑軌／鉸鏈配件耗損。",
-          "steps": "Step 1：清理滑軌異物並檢查螺絲緊固度。\nStep 2：測試開合順暢度與結構穩固性。",
-          "solution": "重新鎖固調整五金，必要時更換滑軌或鉸鏈零件。"
-        }
-      ]
-    },
-    {
-      "id": "prod-g931003",
-      "mainCategory": "廚房家電",
-      "subCategory": "電器櫃",
-      "model": "G931003 / G941003",
-      "name": "抽中抽系列電器收納櫃",
-      "photos": [],
-      "intro": "世磊實業 G931003 / G941003 抽中抽系列電器收納櫃，採抽中抽結構設計，方便分層收納電器與配件，拿取更省力。",
-      "highlights": [
-        "抽中抽結構設計，分層收納與取用更便利",
-        "適合需要將電器拉出使用或分類收納的廚房動線",
-        "可於管理員後台補充 G931003 與 G941003 細節與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "抽中抽使用時有什麼需要注意的地方？",
-          "a": "拉出抽屜時請平穩施力，避免單邊重壓或超載，並留意後方線材長度是否足夠隨抽屜移動。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "抽屜拉出不順或卡住",
-          "steps": "1. 請客戶確認滑軌兩側是否有異物或物品卡住。\n2. 確認後方電線是否被抽屜拉扯卡住。"
-        }
-      ],
-      "usageGuide": "• 型號：G931003 / G941003（抽中抽系列電器收納櫃）。\n• 擺放電器請注意抽屜承重與線材預留長度，避免拉扯插頭或線組。",
-      "repairCases": [
-        {
-          "symptom": "滑軌卡頓、脫軌或抽屜傾斜",
-          "causes": "1. 滑軌積塵、變形或固定螺絲鬆脫。\n2. 抽屜承重過重或放置不均。",
-          "steps": "Step 1：清空抽屜並檢視左右滑軌是否平行與鎖緊。\nStep 2：測試滑軌滑動順暢度。",
-          "solution": "重新校準鎖固滑軌或更換受損滑軌組件。"
-        }
-      ]
-    },
-    {
-      "id": "prod-g9365",
-      "mainCategory": "廚房家電",
-      "subCategory": "電器櫃",
-      "model": "G9365",
-      "name": "下開式電器收納櫃",
-      "photos": [],
-      "intro": "世磊實業 G9365 下開式電器收納櫃，採下開門板設計，適合特定高度或收納配置需求。",
-      "highlights": [
-        "下開式門板結構，符合特定空間與收納配置需求",
-        "有助於集中管理廚房電器與備品",
-        "可於管理員後台補充詳細尺寸與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "下開式門板開啟時前方需要留空間嗎？",
-          "a": "下開式門板開啟時會向前下方展開，使用與安裝時請確認前方動線與地板／踢腳板空間不受阻礙。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "下開門板開合不順或定位異常",
-          "steps": "1. 請客戶確認門板前方與內部是否有物品阻擋。\n2. 檢查下開支撐五金與螺絲是否鬆動。"
-        }
-      ],
-      "usageGuide": "• 機型：G9365（下開式電器收納櫃）。\n• 開啟門板時請留意前方淨空，避免重壓下開門板。",
-      "repairCases": [
-        {
-          "symptom": "下開五金鬆動或門板閉合不密合",
-          "causes": "1. 下開支撐五金／鉸鏈鬆脫或磨損。\n2. 櫃體安裝偏差。",
-          "steps": "Step 1：檢查下開五金與螺絲緊固狀況。\nStep 2：調整門板閉合密合度。",
-          "solution": "重新鎖固調整五金，必要時更換損壞之五金零件。"
-        }
-      ]
-    },
-    {
-      "id": "prod-g-5210a",
-      "mainCategory": "廚房家電",
-      "subCategory": "蒸烤爐",
-      "model": "G-5210A",
-      "name": "智慧型蒸烤爐",
-      "photos": [],
-      "intro": "世磊實業 G-5210A 智慧型蒸烤爐，整合蒸製與烘烤模式，適合多樣化烘焙、蒸魚與日常備餐。",
-      "highlights": [
-        "智慧型蒸烤整合設計，兼顧蒸煮鎖水與烘烤上色",
-        "適合家庭料理多元變化與烘焙需求",
-        "可於管理員後台補充容量、模式與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "使用蒸氣功能時水箱需要注意什麼？",
-          "a": "使用前請確認水箱已正確加水並裝妥，使用完畢後建議倒掉餘水並擦拭腔體，有助於保持衛生與延長設備壽命。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "無法啟動或提示缺水／門未關妥",
-          "steps": "1. 請客戶確認爐門是否確實關緊。\n2. 若使用蒸氣模式，請確認水箱水量是否足夠且已卡緊到位。"
-        }
-      ],
-      "usageGuide": "• 機型：G-5210A（智慧型蒸烤爐）。\n• 請依額定電壓配置獨立電源，並留足散熱空間；高溫烹調後開門請小心蒸氣與熱氣燙傷。\n• 清潔腔體請先冷卻並拔除電源。",
-      "repairCases": [
-        {
-          "symptom": "不加熱、不出蒸氣或門鎖／感測異常",
-          "causes": "1. 加熱管、蒸氣產生器／水泵或水位／溫度感測器異常。\n2. 門開關微動開關或控制板模組故障。",
-          "steps": "Step 1：確認門開關與水箱偵測狀態。\nStep 2：斷電後量測加熱元件、蒸氣模組與感測線路。",
-          "solution": "更換故障之加熱元件、水泵／蒸氣模組、門開關或控制板。"
-        }
-      ]
-    },
-    {
-      "id": "prod-so-865",
-      "mainCategory": "廚房家電",
-      "subCategory": "蒸烤爐",
-      "model": "SO-865",
-      "name": "智慧型蒸烤爐",
-      "photos": [],
-      "intro": "世磊實業 SO-865 智慧型蒸烤爐，提供蒸與烤雙重烹調機能，方便日常備餐與料理變化。",
-      "highlights": [
-        "智慧型蒸烤機能，一機滿足蒸煮與烘烤需求",
-        "操作介面直覺，方便日常料理設定",
-        "可於管理員後台補充詳細規格與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "蒸烤爐使用完畢後需要擦乾或通風嗎？",
-          "a": "烹調結束待餘溫稍退後，建議以軟布擦拭腔體水氣與油漬，並讓內部適當通風乾燥，可減少異味與水垢殘留。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "開機無反應或烹調中斷",
-          "steps": "1. 請客戶確認插座供電與爐門閉合狀態。\n2. 嘗試斷電後重新開機觀察是否恢復。"
-        }
-      ],
-      "usageGuide": "• 機型：SO-865（智慧型蒸烤爐）。\n• 請依安裝說明預留櫃體散熱與電源條件，避免使用延長線分接大功率電器。\n• 檢修前務必斷電並冷卻。",
-      "repairCases": [
-        {
-          "symptom": "加熱不足、蒸氣異常或控制面板異常",
-          "causes": "1. 加熱器、蒸氣系統或溫度感測元件異常。\n2. 控制板或門開關接觸不良。",
-          "steps": "Step 1：確認供電與門鎖狀態。\nStep 2：斷電檢測加熱、蒸氣與控制模組。",
-          "solution": "更換故障之加熱／蒸氣／感測或控制零組件。"
-        }
-      ]
-    },
-    {
-      "id": "prod-g-4226",
-      "mainCategory": "廚房家電",
-      "subCategory": "微波爐",
-      "model": "G-4226",
-      "name": "嵌入式微波烤箱",
-      "photos": [],
-      "intro": "世磊實業 G-4226 嵌入式微波烤箱，整合微波與烤箱功能並採嵌入式設計，讓廚櫃外觀更整齊。",
-      "highlights": [
-        "嵌入式設計，可與廚櫃或電器櫃整合呈現一致線條",
-        "結合微波與烤箱機能，兼顧快速加熱與烘烤需求",
-        "可於管理員後台補充嵌入尺寸、容量與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "嵌入式微波烤箱可以使用金屬容器或鋁箔紙嗎？",
-          "a": "於微波模式時請勿使用金屬器皿或鋁箔紙，以免產生火花或損壞機件；烘烤模式則依說明書選用耐熱烤盤。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "按啟動沒反應或加熱效果不佳",
-          "steps": "1. 請客戶確認門是否確實關緊、電源是否正常。\n2. 確認模式與時間設定是否正確，必要時斷電重開測試。"
-        }
-      ],
-      "usageGuide": "• 機型：G-4226（嵌入式微波烤箱）。\n• 櫃體嵌入尺寸與散熱空間須符合安裝規範，切勿堵塞散熱孔。\n• 內部高壓元件具危險性，非專業人員請勿自行拆修外殼。",
-      "repairCases": [
-        {
-          "symptom": "不加熱、門開關異常或面板無顯示",
-          "causes": "1. 門開關微動開關、保險絲或控制模組異常。\n2. 微波／烘烤加熱相關元件故障。",
-          "steps": "Step 1：先確認電源與門閉合狀態。\nStep 2：由具備資格之技術人員斷電放電後檢測相關元件。",
-          "solution": "更換故障之門開關、保險絲或加熱／控制零組件。"
-        }
-      ]
-    },
-    {
-      "id": "prod-ih750",
-      "mainCategory": "廚房家電",
-      "subCategory": "IH爐",
-      "model": "IH750",
-      "name": "雙口感應爐",
-      "photos": [],
-      "intro": "世磊實業 IH750 雙口感應爐，採雙口電磁感應加熱設計，無明火烹調，適合日常雙口料理與現代廚房規劃。",
-      "highlights": [
-        "雙口感應加熱配置，貼合日常雙口烹調習慣",
-        "無明火加熱，減少明火與室內多餘熱氣",
-        "可於管理員後台補充電壓規格、挖孔尺寸與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "IH750 雙口感應爐需要挑鍋具嗎？",
-          "a": "需要使用底部具導磁性的平底鍋具（例如導磁不鏽鋼鍋、鑄鐵鍋等），若使用非導磁鍋具或鍋底明顯凹凸不平，可能無法正常加熱。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "放鍋後不加熱或面板閃爍提示",
-          "steps": "1. 請客戶確認鍋具是否為導磁平底鍋且鍋底乾燥。\n2. 確認電源開關／斷路器是否正常，可先斷電重啟測試。"
-        }
-      ],
-      "usageGuide": "• 機型：IH750（雙口感應爐）。\n• 請依標示配置合適之獨立電源迴路與斷路器，並確保櫃體散熱進排氣通暢。\n• 玻璃面板請避免重擊或尖銳物刮傷。",
-      "repairCases": [
-        {
-          "symptom": "無法加熱、過熱保護或故障代碼",
-          "causes": "1. 鍋具不合適或散熱不良導致過熱保護。\n2. 溫度感測器、線圈盤、功率模組或控制板異常。",
-          "steps": "Step 1：先以導磁平底鍋測試並確認散熱風道通暢。\nStep 2：斷電後由技師檢測感溫元件、功率模組與供電電壓。",
-          "solution": "改善散熱條件或更換故障之感溫元件、功率模組或控制板。"
-        }
-      ]
-    },
-    {
-      "id": "prod-ih800",
-      "mainCategory": "廚房家電",
-      "subCategory": "IH爐",
-      "model": "IH800",
-      "name": "四口感應 IH 爐",
-      "photos": [],
-      "intro": "世磊實業 IH800 四口感應 IH 爐，提供四口獨立感應加熱區，無明火設計，適合多道料理同時進行或開放式廚房。",
-      "highlights": [
-        "四口感應加熱配置，多口同步烹調效率高",
-        "感應加熱無明火，減少室內熱氣與明火風險",
-        "可於管理員後台補充電源規格、挖孔尺寸與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "IH800 四口爐可以使用哪些鍋具？",
-          "a": "需使用底部具導磁性的平底鍋具（如導磁不鏽鋼鍋、鑄鐵鍋等），純鋁鍋、玻璃鍋或底部不平的鍋具可能無法感應加熱。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "放上鍋子卻不加熱或面板閃爍提示",
-          "steps": "1. 請客戶確認鍋具是否為導磁平底鍋且鍋底乾燥。\n2. 確認電源開關與斷路器是否正常，必要時斷電重開測試。"
-        }
-      ],
-      "usageGuide": "• 機型：IH800（四口感應 IH 爐）。\n• 請依原廠標示配置獨立電源迴路與斷路器，並確保櫃體散熱通風良好。\n• 玻璃面板請避免重擊或硬物刮傷。",
-      "repairCases": [
-        {
-          "symptom": "某爐口不加熱、過熱保護或故障碼提示",
-          "causes": "1. 鍋具不合適或散熱不良導致過熱保護。\n2. 感溫元件、線圈盤、功率模組或主控板異常。",
-          "steps": "Step 1：先以合適導磁鍋具測試並確認散熱風道通暢。\nStep 2：斷電後由技師檢測感溫元件、功率模組與供電電壓。",
-          "solution": "改善散熱條件或更換故障之感溫元件、功率模組／控制板。"
-        }
-      ]
-    },
-    {
-      "id": "prod-ih2860",
-      "mainCategory": "廚房家電",
-      "subCategory": "IH爐",
-      "model": "IH2860",
-      "name": "雙口感應 IH 爐",
-      "photos": [],
-      "intro": "世磊實業 IH2860 雙口感應 IH 爐，雙口感應加熱設計，適合小家庭、套房或不想使用明火的廚房環境。",
-      "highlights": [
-        "雙口感應加熱設計，貼合日常雙口烹調習慣",
-        "無明火加熱，面板相對好清潔",
-        "可於管理員後台補充電源規格、挖孔尺寸與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "雙口 IH 爐可以同時開高火力嗎？",
-          "a": "實際同時加熱功率分配與電源迴路負載有關，建議依面板操作說明使用，並使用符合規格的獨立電源插座或迴路。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "開機無顯示或無法加熱",
-          "steps": "1. 請客戶確認插座／斷路器是否有電。\n2. 確認鍋具材質是否適用且放置於加熱區中央。"
-        }
-      ],
-      "usageGuide": "• 機型：IH2860（雙口感應 IH 爐）。\n• 安裝時請預留散熱進排氣空間，避免密閉導致過熱降載或停機。\n• 檢修前務必切斷電源。",
-      "repairCases": [
-        {
-          "symptom": "無法加熱、自動斷電或異常代碼",
-          "causes": "1. 散熱風扇／風道受阻或鍋具不符。\n2. 感測器、驅動／功率元件或控制板異常。",
-          "steps": "Step 1：確認散熱空間與鍋具適用性。\nStep 2：斷電檢測散熱風扇、感測器與主機板模組。",
-          "solution": "排除散熱阻礙或更換故障之風扇、感測器或電路模組。"
-        }
-      ]
-    },
-    {
-      "id": "prod-ceramic-series",
-      "mainCategory": "廚房家電",
-      "subCategory": "電陶爐",
-      "model": "電陶爐系列（待管理員補充型號）",
-      "name": "電陶爐系列",
-      "photos": [],
-      "intro": "世磊實業電陶爐系列，採用紅外線電熱加熱方式，對鍋具材質限制較少，適合搭配平底耐熱鍋具使用。（具體型號與實機照片可於管理員後台補充）",
-      "highlights": [
-        "電陶爐加熱方式對鍋具導磁性限制較少，支援多種平底耐熱鍋具",
-        "面板表面平滑，冷卻後方便擦拭清潔",
-        "管理員可於後台補充實際型號、功率規格與實機照片"
-      ],
-      "faqs": [
-        {
-          "q": "電陶爐跟 IH 爐用鍋子有什麼不一樣？",
-          "a": "電陶爐主要靠電熱盤發熱傳導至鍋底，較不挑導磁材質，但需使用平底耐熱鍋具；使用與關機後面板餘溫較高，請小心燙手。"
-        }
-      ],
-      "quickChecks": [
-        {
-          "symptom": "開機無反應或加熱慢／不熱",
-          "steps": "1. 請客戶確認電源開關／斷路器是否正常。\n2. 確認鍋具底部是否平整貼合加熱區，並留意散熱孔是否通暢。"
-        }
-      ],
-      "usageGuide": "• 品項：電陶爐系列（待管理員補充型號）。\n• 請依標示配置獨立電源迴路並留足散熱空間；使用中與剛關機時加熱區溫度高，請勿觸摸或放置易燃物。\n• 檢修前務必斷電並冷卻。",
-      "repairCases": [
-        {
-          "symptom": "不加熱、溫控異常或面板無顯示",
-          "causes": "1. 電熱盤／加熱元件、溫控器或限溫開關異常。\n2. 控制板、散熱風扇或電源線路故障。",
-          "steps": "Step 1：確認電源供電與散熱通風狀況。\nStep 2：斷電後量測加熱元件、溫控／限溫開關與控制模組。",
-          "solution": "更換故障之加熱元件、溫控／限溫開關或控制模組，並確認安全測試正常。"
-        }
-      ]
+          id: "seilei-wf-72501p",
+          mainCategory: "淨水器",
+          subCategory: "一般淨水器",
+          model: "WF-72501P",
+          name: "日本系列櫥下型家用大流量二道式淨水器",
+          photos: [],
+          intro: "世磊實業 WF-72501P 日本系列櫥下型家用大流量二道式淨水器，主打大流量出水與二道式過濾配置，接水與烹調備水更快速順暢。",
+          highlights: [
+            "日本系列二道式過濾配置，兼顧過濾品質與大流量出水效率",
+            "櫥下式安裝省空間，接滿湯鍋或水壺不需久等",
+            "適合重視烹調用水效率與飲水口感的家庭"
+          ],
+          quickChecks: [
+            {
+              symptom: "剛裝好或剛換芯時水中有細小白色氣泡",
+              steps: "1. 向客戶說明這是新濾芯內部空氣排出的正常物理現象。\n2. 請客戶打開淨水龍頭放流沖洗數分鐘，靜置後氣泡自然消散即可正常飲用。"
+            }
+          ],
+          faqs: [
+            {
+              q: "WF-72501P 需要插電嗎？會排廢水嗎？",
+              a: "您好，此款為一般櫥下型大流量淨水器，無需插電也不會產生廢水，直接打開專用淨水龍頭即可取用過濾水。"
+            }
+          ],
+          usageGuide: "• 機型：WF-72501P（日本系列櫥下型家用大流量二道式淨水器）。\n• 安裝時請確認第一道、第二道濾芯順序正確，啟用前先放水沖洗濾材。\n• 檢修或換芯前請先關閉進水球閥。",
+          repairCases: [
+            {
+              symptom: "出水量明顯變小",
+              causes: "1. 第一道前置或主濾芯攔截雜質飽和堵塞。\n2. 進水球閥未全開或鵝頸龍頭出水嘴起泡器堵塞。",
+              steps: "Step 1：確認進水球閥全開且管線無折彎。\nStep 2：拆下龍頭出水嘴檢查是否有水垢或泥沙堵塞。\nStep 3：比對濾芯安裝日期與過濾壓降。",
+              solution: "清理龍頭出水嘴並更換堵塞之濾芯（建議備齊該系列專用濾芯組）。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-ch-101",
+          mainCategory: "淨水器",
+          subCategory: "一般淨水器",
+          model: "CH-101",
+          name: "廚下型觸控熱飲機",
+          photos: [],
+          intro: "世磊實業 CH-101 廚下型觸控熱飲機，主機隱藏於廚下並搭配檯面觸控龍頭，隨時提供即時熱水沖泡飲品與料理備水。",
+          highlights: [
+            "廚下主機＋檯面觸控龍頭設計，免去電熱水瓶佔用檯面空間",
+            "即時取用熱水，泡茶、沖咖啡、泡奶與料理更省時",
+            "搭配淨水設備使用，兼顧飲水潔淨與取水便利"
+          ],
+          quickChecks: [
+            {
+              symptom: "觸控龍頭按熱水沒反應或不出熱水",
+              steps: "1. 請客戶確認觸控龍頭上的「熱水安全鎖」是否已先解除再按熱水鍵。\n2. 確認廚下主機電源插頭是否插牢、總開關是否開啟。\n3. 確認進水是否正常；若面板跳出異常代碼，請拍照回傳安排技師。"
+            }
+          ],
+          faqs: [
+            {
+              q: "CH-101 熱水龍頭有防燙安全設計嗎？",
+              a: "您好，CH-101 配備熱水安全鎖定機制，取用熱水前需先解鎖才能出水，可有效避免家中孩童或長輩誤觸燙傷。"
+            }
+          ],
+          usageGuide: "• 機型：CH-101（廚下型觸控熱飲機）。\n• 必須先確認水箱注滿水且出水順暢後，方可開啟主機電源加熱，嚴禁無水乾燒。\n• 請使用獨立 110V 接地插座，勿與其他高功率電器共用延長線。",
+          repairCases: [
+            {
+              symptom: "無法加熱或觸控龍頭無顯示／無反應",
+              causes: "1. 龍頭訊號線接頭鬆脫或受潮。\n2. 過熱保護開關跳脫、加熱管異常或溫控感測器故障。",
+              steps: "Step 1：檢查廚下插座供電與龍頭訊號線插接狀態。\nStep 2：斷電後檢測加熱管阻值、溫度感測器與防乾燒保護器。",
+              solution: "重新插緊訊號線或復歸／更換過熱保護器、加熱管或觸控龍頭組件。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-ch-8001",
+          mainCategory: "淨水器",
+          subCategory: "一般淨水器",
+          model: "CH-8001",
+          name: "智慧型雙溫飲水機",
+          photos: [],
+          intro: "世磊實業 CH-8001 智慧型雙溫飲水機，提供常溫淨水與高溫熱水雙溫取用，搭載智慧溫控與節能管理機能。",
+          highlights: [
+            "雙溫供水設計，同時滿足常溫飲用與高溫沖泡需求",
+            "智慧型溫控管理，兼顧熱水穩定度與日常節能表現",
+            "適合重視居家飲水便利與安全防護的家庭"
+          ],
+          quickChecks: [
+            {
+              symptom: "熱水溫度不夠熱或正在補水加熱中",
+              steps: "1. 請客戶確認是否剛大量取用熱水，機器正自動補入常溫水重新加熱。\n2. 確認面板溫度設定與節能模式狀態，待加熱指示燈完成後再取用。"
+            }
+          ],
+          faqs: [
+            {
+              q: "CH-8001 可以搭配原本家裡的淨水器使用嗎？",
+              a: "您好，雙溫飲水機需接入經過濾的淨水水源，只要前置淨水設備水壓與流量符合規格即可搭配規劃，安裝前技師會協助確認水路配置。"
+            }
+          ],
+          usageGuide: "• 機型：CH-8001（智慧型雙溫飲水機）。\n• 進水水源必須為過濾後之淨水，首次送電前務必完成注水排氣。\n• 檢修熱缸或電路板前請先拔除電源並待熱水冷卻。",
+          repairCases: [
+            {
+              symptom: "漏水警報或無法加熱",
+              causes: "1. 底部漏水感測器偵測到水氣或接頭滲水。\n2. 加熱器、水位探針結垢或主控板異常。",
+              steps: "Step 1：關閉進水並拔除電源，檢查底座漏水盤與管路接頭。\nStep 2：清理水位感測探針水垢，量測加熱管與繼電器輸出。",
+              solution: "排除滲漏並擦乾感測器，必要時清潔水位探針或更換加熱器／控制板。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-ch-8020",
+          mainCategory: "淨水器",
+          subCategory: "一般淨水器",
+          model: "CH-8020",
+          name: "櫥下型冷熱飲水機",
+          photos: [],
+          intro: "世磊實業 CH-8020 櫥下型冷熱飲水機，主機隱藏於櫥下，提供冰水、常溫水與熱水多溫段取用，四季飲水皆便利。",
+          highlights: [
+            "櫥下型冷熱雙效設計，夏天有冰涼飲水、冬天隨時有熱水",
+            "主機收納於廚下，維持流理台面美觀寬敞",
+            "適合喜愛冰飲與熱飲兼具的家庭或招待空間"
+          ],
+          quickChecks: [
+            {
+              symptom: "冰水不夠冰或散熱風扇聲音明顯",
+              steps: "1. 請客戶確認櫥下櫃體內部是否堆放雜物擋住主機散熱孔。\n2. 建議適度打開櫥櫃門通風散熱，並確認電源與製冷開關已開啟。"
+            }
+          ],
+          faqs: [
+            {
+              q: "CH-8020 安裝在櫥下需要預留散熱空間嗎？",
+              a: "您好，因為機身具備製冷與加熱功能，安裝時櫥下需預留適當散熱空間與通風條件，以維持最佳製冷效率並延長機器壽命。"
+            }
+          ],
+          usageGuide: "• 機型：CH-8020（櫥下型冷熱飲水機）。\n• 搬運機台時請保持直立（傾斜勿超過 45 度），靜置穩定後再插電；櫥下需保留散熱風道。\n• 檢修前務必斷電關水。",
+          repairCases: [
+            {
+              symptom: "不製冷或壓縮機／散熱異常",
+              causes: "1. 櫥下通風不良導致冷凝器散熱受阻、過熱保護。\n2. 散熱風扇卡住、溫控感測異常或製冷系統故障。",
+              steps: "Step 1：檢查櫥下通風空間與散熱網灰塵堵塞情形。\nStep 2：確認製冷開關、風扇運轉與壓縮機啟動電流。",
+              solution: "清潔散熱器並改善櫃體通風，若風扇或溫控元件故障則更換對應零件。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-ch-120",
+          mainCategory: "淨水器",
+          subCategory: "一般淨水器",
+          model: "CH-120",
+          name: "商用/家用大水量熱飲機",
+          photos: [],
+          intro: "世磊實業 CH-120 商用/家用大水量熱飲機，具備大容量熱缸與高效加熱能力，滿足大家庭、辦公室或商用茶水間連續取用熱水需求。",
+          highlights: [
+            "大水量熱缸設計，連續多人取用熱水不易斷水降溫",
+            "兼具家用高需求與辦公室／商用茶水間穩定供水能力",
+            "結構耐用可靠，適合高頻率取水環境"
+          ],
+          quickChecks: [
+            {
+              symptom: "連續取水後出水量變小或溫度下降",
+              steps: "1. 向客戶說明短時間大量取用熱水後，系統需補水重新加熱至設定溫度。\n2. 請確認進水開關是否全開、前置淨水器濾芯是否堵塞。"
+            }
+          ],
+          faqs: [
+            {
+              q: "CH-120 適合辦公室或小型營業場所使用嗎？",
+              a: "您好，CH-120 專為大水量熱水需求設計，非常適合大家庭、辦公室茶水間或小型商業空間使用，安裝前會為您評估電源與進水條件。"
+            }
+          ],
+          usageGuide: "• 機型：CH-120（商用/家用大水量熱飲機）。\n• 依功率規格配置獨立電源迴路與漏電斷路器；高水垢地區建議搭配軟水或抑垢濾芯以減少熱缸結垢。\n• 維修排放熱水前務必斷電並確認安全。",
+          repairCases: [
+            {
+              symptom: "加熱速度變慢、跳電或出水有水垢",
+              causes: "1. 加熱管表面水垢累積過厚導致熱傳導下降或絕緣劣化。\n2. 進水電磁閥、水位控制器或溫控器異常。",
+              steps: "Step 1：斷電後量測加熱管對地絕緣與阻值。\nStep 2：檢視熱缸內部水垢累積與水位感測器作動。",
+              solution: "進行熱缸除垢保養，必要時更換加熱管、進水電磁閥或溫控零件。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-uvc110",
+          mainCategory: "淨水器",
+          subCategory: "一般淨水器",
+          model: "UVC110",
+          name: "UVC 紫外線殺菌器",
+          photos: [],
+          intro: "世磊實業 UVC110 紫外線殺菌器，透過 UVC 紫外線光波物理抑菌，強化飲用水最終端衛生防護，可搭配各類淨水系統使用。",
+          highlights: [
+            "採用 UVC 紫外線物理抑菌技術，不添加化學藥劑",
+            "體積精巧，可靈活串接於既有淨水器或飲水設備末端",
+            "為重視生飲安全與家有嬰幼兒的家庭提供多一道防護"
+          ],
+          quickChecks: [
+            {
+              symptom: "指示燈未亮或發出提示音",
+              steps: "1. 請客戶確認變壓器插頭是否插牢、插座是否有電。\n2. 檢查電源線與接頭是否鬆脫；若通電仍異常，請安排技師更換燈組或電源。"
+            }
+          ],
+          faqs: [
+            {
+              q: "UVC110 紫外線殺菌器需要一直插著電嗎？",
+              a: "您好，建議保持常時通電，確保每次打開龍頭取水時都能即時發揮紫外線殺菌防護效果，耗電量非常低請放心。"
+            }
+          ],
+          usageGuide: "• 機型：UVC110（UVC 紫外線殺菌器）。\n• 嚴禁在通電狀態下直視 UVC 燈管光源；安裝位置需保持乾燥避免淋水。\n• 定期依時數更換 UVC 燈管並清潔石英套管。",
+          repairCases: [
+            {
+              symptom: "殺菌燈不亮或故障警示燈亮起",
+              causes: "1. UVC 燈管壽命到期或燈絲燒斷。\n2. 專用鎮流器／變壓器故障或接點氧化。",
+              steps: "Step 1：拔除電源確認插座供電與變壓器輸出電壓。\nStep 2：拆檢 UVC 燈管接腳與石英套管是否破損滲水。",
+              solution: "更換全新原廠 UVC 燈管或鎮流器電源模組。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+
+        // --- 淨水器 -> RO機 ---
+        {
+          id: "seilei-ro-80",
+          mainCategory: "淨水器",
+          subCategory: "RO機",
+          model: "RO-80",
+          name: "直出式 RO 逆滲透淨水設備 800G",
+          photos: [],
+          intro: "世磊實業 RO-80 直出式 RO 逆滲透淨水設備（800G），採用無儲水桶直出大流量逆滲透過濾架構，現濾現飲更新鮮，大幅節省廚下空間。",
+          highlights: [
+            "800G 直出式大流量 RO 逆滲透，免儲水桶杜絕二次污染",
+            "機身纖薄省空間，櫥下還能保留充足收納位置",
+            "高精度 RO 逆滲透濾除水垢、重金屬與雜質，口感甘甜純淨"
+          ],
+          quickChecks: [
+            {
+              symptom: "龍頭不出水或出水量明顯變小",
+              steps: "1. 請客戶確認櫥下進水球閥是否全開、電源插頭是否插好。\n2. 查看面板濾芯壽命指示燈是否已亮紅燈提示到期。\n3. 可先拔除電源 1 分鐘重啟測試；若仍無水請安排技師檢修。"
+            }
+          ],
+          faqs: [
+            {
+              q: "RO-80 製水時有馬達運轉聲與排水聲是正常的嗎？",
+              a: "您好，直出式 RO 機在打開龍頭取水時，內部增壓泵浦會啟動加壓過濾並同步排出濃縮廢水，這屬於正常運作現象，關閉龍頭後就會自動停止喔！"
+            }
+          ],
+          usageGuide: "• 機型：RO-80（直出式 RO 逆滲透淨水設備 800G）。\n• 進水壓力需在規範範圍內（過高請加裝減壓閥），廢水管需順暢排入排水管且不可反折堵塞。\n• 更換濾芯後請依說明書執行長按復位並放水沖洗。",
+          repairCases: [
+            {
+              symptom: "純水流量下降、廢水排不停或漏水警示",
+              causes: "1. 前置複合濾芯或 800G RO 膜堵塞。\n2. 進水電磁閥關閉不嚴、單向閥失效或高壓開關異常。\n3. 管線快接頭滲水觸發底盤漏水感應器。",
+              steps: "Step 1：檢查底盤是否積水及各快接頭氣密性。\nStep 2：量測進水壓力、泵浦工作壓力與廢水比例。\nStep 3：測試關水後電磁閥與單向閥是否完全止水。",
+              solution: "更換堵塞濾芯／RO 膜，或更換進水電磁閥、單向閥與高壓開關。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-ro120",
+          mainCategory: "淨水器",
+          subCategory: "RO機",
+          model: "RO120",
+          name: "直出式 RO 逆滲透淨水設備 1200G",
+          photos: [],
+          intro: "世磊實業 RO120 直出式 RO 逆滲透淨水設備（1200G），具備 1200G 超大通量直出效能，接水速度極快，輕鬆應對大家庭煮湯、洗蔬果與大量飲水。",
+          highlights: [
+            "1200G 旗艦級超大通量直出，接水速度比傳統 RO 快數倍",
+            "無桶式鮮濾設計，每一杯都是新鮮過濾的純淨好水",
+            "最適合家庭人口多、常下廚煲湯或在意接水速度的客戶"
+          ],
+          quickChecks: [
+            {
+              symptom: "面板閃爍警示燈或無法製水",
+              steps: "1. 請客戶確認家中是否停水或進水開關被誤關。\n2. 確認電源插座供電正常，嘗試斷電 1 分鐘後重新插電。\n3. 請客戶拍下面板燈號狀態回傳，方便快速判斷。"
+            }
+          ],
+          faqs: [
+            {
+              q: "RO120（1200G）跟 RO-80（800G）該怎麼選？",
+              a: "您好，兩款都是免儲水桶的直出式 RO 機；如果家中人口較多、常需要用純水煮湯煮飯，選擇 1200G 的 RO120 出水速度會更澎湃省時！"
+            }
+          ],
+          usageGuide: "• 機型：RO120（直出式 RO 逆滲透淨水設備 1200G）。\n• 安裝時須確保進水管徑與供水流量充足，避免因進水流量不足造成泵浦空轉保護。\n• 定期依智慧燈號提示更換濾芯。",
+          repairCases: [
+            {
+              symptom: "泵浦頻繁啟停或造水流量低於標準",
+              causes: "1. 進水流量不足、前置濾芯堵塞或進水減壓閥設定過低。\n2. 高壓開關靈敏度偏移、單向閥微漏或泵浦壓力衰退。",
+              steps: "Step 1：測試進水端動態水壓與流量。\nStep 2：檢查關水後管路保壓狀態，確認單向閥與電磁閥。\nStep 3：檢測 1200G RO 膜通量與泵浦輸出壓力。",
+              solution: "調校進水壓力、更換堵塞濾芯或更換單向閥／高壓開關／增壓泵浦。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-wh600",
+          mainCategory: "淨水器",
+          subCategory: "RO機",
+          model: "WH600",
+          name: "RO 淨水機即熱飲水機／淨熱一體機",
+          photos: [],
+          intro: "世磊實業 WH600 淨熱一體機，將高效 RO 逆滲透過濾與厚膜即熱技術合而為一，一機搞定純水過濾與多段溫控即熱出水。",
+          highlights: [
+            "RO 逆滲透＋即熱飲水二合一，大幅節省廚下與檯面空間",
+            "一鍵精準控溫出水，沖奶、泡茶、手沖咖啡免等待燒水",
+            "無千滾水、無傳統熱水膽久置問題，兼具純淨與節能"
+          ],
+          quickChecks: [
+            {
+              symptom: "熱水出水變慢或提示異常代碼",
+              steps: "1. 請客戶說明即熱式加熱時，為確保水溫達到設定值，高溫段流速本來會比常溫水略緩，屬正常溫控調節。\n2. 若完全不出熱水或跳警示碼，請確認電源與進水後拍下代碼回傳。"
+            }
+          ],
+          faqs: [
+            {
+              q: "WH600 淨熱一體機出熱水需要等很久嗎？",
+              a: "您好，WH600 採用即熱式加熱設計，按下選擇溫度後數秒內即可流出新鮮加熱的純水，不需要反覆保溫也不佔用額外熱水機空間！"
+            }
+          ],
+          usageGuide: "• 機型：WH600（RO 淨水機即熱飲水機／淨熱一體機）。\n• 必須接入符合額定安培數之獨立 110V 電源迴路（切勿使用延長線），並預留散熱空間。\n• 檢修加熱模組與水路前務必斷電、關水並冷卻。",
+          repairCases: [
+            {
+              symptom: "不出熱水、水溫偏低或顯示加熱異常碼",
+              causes: "1. 進水流量過低導致即熱保護不啟動加熱。\n2. 即熱加熱體結垢／斷路、NTC 溫度感測器或流量計異常。",
+              steps: "Step 1：確認 RO 造水流量與流量計脈衝訊號正常。\nStep 2：斷電後量測即熱加熱模組阻值與進出水 NTC 感測器阻值。",
+              solution: "排除水路流量限制，或更換故障之流量計、NTC 感測器或即熱加熱模組。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+
+        // --- 廚房家電 -> 瓦斯爐 ---
+        {
+          id: "seilei-gh9055",
+          mainCategory: "廚房家電",
+          subCategory: "瓦斯爐",
+          model: "GH9055",
+          name: "best 黑玻三口高效能瓦斯爐 DEFENDI 爐芯",
+          photos: [],
+          intro: "義大利 best GH9055 黑玻三口高效能瓦斯爐，搭載義大利原裝 DEFENDI 高效能爐芯與強化黑晶玻璃面板，兼具強勁火力與歐系精品美學。",
+          highlights: [
+            "義大利 DEFENDI 原裝高效能爐芯，火力集中穩定、熱效率高",
+            "三口獨立配置，爆炒、燉煮、煲湯可同時進行大幅縮短備餐時間",
+            "質感黑晶強化玻璃面板，油污一擦即淨，搭配熄火安全裝置更安心"
+          ],
+          quickChecks: [
+            {
+              symptom: "壓下旋鈕點不著火，或點著後放手就熄火",
+              steps: "1. 請客戶確認瓦斯總開關是否開啟，以及爐具底部電池盒的 1 號電池是否沒電（建議更換全新鹼性電池）。\n2. 確認銅製火蓋是否有放平放正，點火針與熱電偶感應針周圍是否有湯汁油垢遮擋。\n3. 點著火後請按住旋鈕停留約 3～5 秒再放開讓熱電偶預熱。"
+            }
+          ],
+          faqs: [
+            {
+              q: "GH9055 黑晶玻璃面板日常清潔需要注意什麼？",
+              a: "您好，清潔時請等爐面完全冷卻後，使用中性清潔劑搭配柔軟濕布擦拭即可；請避免使用鋼絲球或菜瓜布硬刷，也避免冰水直接淋在剛關火的高溫玻璃上喔！"
+            }
+          ],
+          usageGuide: "• 機型：best GH9055（黑玻三口高效能瓦斯爐 DEFENDI 爐芯）。\n• 安裝前務必核對氣源規格（天然氣 NG1 / 液化瓦斯 LPG），由合格技術人員施作並進行肥皂水氣密測漏。\n• 廚櫃下方需預留適當進氣空間以確保燃燒完全。",
+          repairCases: [
+            {
+              symptom: "無法點火、無火花或熄火安全裝置異常",
+              causes: "1. 電池電力不足、微動開關接觸不良或高壓點火器故障。\n2. 熱電偶感應針積碳偏移、老化，或電磁閥作動異常。\n3. DEFENDI 爐頭引火孔被溢出湯汁堵塞。",
+              steps: "Step 1：更換電池並清潔疏通 DEFENDI 火蓋引火孔，確認火蓋平整。\nStep 2：按壓旋鈕測試微動開關導通與高壓火花強度。\nStep 3：量測熱電偶熱電動勢輸出與電磁閥吸合狀況。",
+              solution: "清潔爐頭與感應針，必要時更換微動開關、熱電偶、點火器或電磁閥。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+
+        // --- 廚房家電 -> 抽油煙機 ---
+        {
+          id: "seilei-g3150",
+          mainCategory: "廚房家電",
+          subCategory: "抽油煙機",
+          model: "G3150",
+          name: "best 靠壁近吸式排油煙機",
+          photos: [],
+          intro: "義大利 best G3150 靠壁近吸式排油煙機，採用靠壁近吸斜背結構，貼近油煙源頭快速攔截油煙，有效避免油煙擴散至客廳與臉部。",
+          highlights: [
+            "靠壁近吸式設計，縮短吸風口與鍋具距離，油煙未擴散前即刻吸除",
+            "歐系流線造型不碰頭，兼顧料理視野與排煙效率",
+            "適合開放式廚房或常大火快炒的家庭"
+          ],
+          quickChecks: [
+            {
+              symptom: "感覺排煙吸力變弱或油煙容易飄出",
+              steps: "1. 請客戶確認濾油網與集油槽是否油垢過厚，建議拆下清洗。\n2. 烹調時建議開啟附近一扇窗戶保持適度空氣對流，吸煙效率會更好。\n3. 確認是否提前在開火前 1～2 分鐘先啟動排油煙機建立負壓氣流。"
+            }
+          ],
+          faqs: [
+            {
+              q: "G3150 濾油網與集油槽建議多久清理一次？",
+              a: "您好，建議依下廚頻率約每 2～4 週清理一次濾油網與集油槽（可搭配中性清潔劑溫水浸泡清洗），保持風道暢通就能維持最佳吸力！"
+            }
+          ],
+          usageGuide: "• 機型：best G3150（靠壁近吸式排油煙機）。\n• 排煙管路應盡量縮短並減少 90 度急彎，出口處確認止逆閥開合順暢。\n• 拆洗濾網或檢修內部馬達前，務必先切斷電源。",
+          repairCases: [
+            {
+              symptom: "運轉震動異音大或吸力明顯衰退",
+              causes: "1. 風葉沾附過多油垢導致動平衡失調。\n2. 排煙管脫落、壓扁或室外防風罩／止逆閥卡死。\n3. 馬達軸承磨損或啟動電容衰退。",
+              steps: "Step 1：斷電後拆開導煙板與濾網，檢查風葉油垢與轉動順暢度。\nStep 2：檢查排煙管連接與止逆閥開合狀態。\nStep 3：測試各段風速電流與運轉噪音來源。",
+              solution: "清洗風葉油垢、重新固定排煙管，若為馬達或電容老化則更換對應零件。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-g3173",
+          mainCategory: "廚房家電",
+          subCategory: "抽油煙機",
+          model: "G3173",
+          name: "best 觸控式排油煙機",
+          photos: [],
+          intro: "義大利 best G3173 觸控式排油煙機，配備全平面高質感觸控操作面板，無機械按鍵縫隙，操控靈敏且日常擦拭清潔極為輕鬆。",
+          highlights: [
+            "全平面玻璃觸控面板，無按鍵縫隙不卡油垢，一擦就乾淨",
+            "多段風速與高亮度照明控制，操作直覺有質感",
+            "適合重視現代廚房極簡美學與好清潔的客群"
+          ],
+          quickChecks: [
+            {
+              symptom: "觸控按鍵不靈敏或無法切換風速",
+              steps: "1. 請客戶先用乾布擦拭觸控面板上的水滴、蒸氣或油污。\n2. 嘗試將排油煙機插頭拔除（或關閉電源開關）約 1～2 分鐘後重新通電重置。"
+            }
+          ],
+          faqs: [
+            {
+              q: "G3173 觸控面板沾到油煙或水氣會不會壞掉？",
+              a: "您好，面板為防潑水密封設計，但若表面殘留大量水珠或油膜可能影響電容感應靈敏度，只要用微濕軟布擦乾淨就能恢復靈敏操作喔！"
+            }
+          ],
+          usageGuide: "• 機型：best G3173（觸控式排油煙機）。\n• 清潔觸控面板請勿使用強酸強鹼或尖銳刮刀，避免水柱直接沖洗面板接縫。\n• 檢修電控板前請務必拔除電源。",
+          repairCases: [
+            {
+              symptom: "觸控面板無顯示、按鍵失效或自動跳段",
+              causes: "1. 觸控感應板受潮、油氣滲入或靜電干擾。\n2. 主機板電源模組故障或排線接頭氧化鬆脫。",
+              steps: "Step 1：斷電靜置 2 分鐘後重新上電觀察自檢狀態。\nStep 2：拆檢觸控顯示板與主控板間的排線連接及受潮狀況。",
+              solution: "清潔乾燥接點並重新插緊排線，若晶片受損則更換觸控顯示板或主控板。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-g-3111",
+          mainCategory: "廚房家電",
+          subCategory: "抽油煙機",
+          model: "G-3111",
+          name: "best ONE TOUCH 智能排油煙機",
+          photos: [],
+          intro: "義大利 best G-3111 ONE TOUCH 智能排油煙機，主打一鍵智能啟動機能，簡化繁瑣段位調整，下廚開火一按即刻進入最佳排煙狀態。",
+          highlights: [
+            "ONE TOUCH 一鍵智能操作，單手一按即可快速啟動排煙",
+            "外型俐落大方，搭配高效排煙系統輕鬆應對日常煎煮炒炸",
+            "操作直覺簡單，家中長輩或新手下廚都能輕鬆上手"
+          ],
+          quickChecks: [
+            {
+              symptom: "按鍵無反應或照明燈不亮",
+              steps: "1. 請客戶確認上方吊櫃內的電源插頭是否鬆脫或插座無電。\n2. 嘗試斷電重啟一次；若馬達可轉但燈不亮，可安排技師更換燈具模組。"
+            }
+          ],
+          faqs: [
+            {
+              q: "G-3111 的 ONE TOUCH 功能怎麼使用？",
+              a: "您好，下廚時只要輕按 ONE TOUCH 智能鍵，機器就會自動啟動預設排煙模式，煮完後也能輕鬆關閉，不需要反覆切換多段按鍵非常方便！"
+            }
+          ],
+          usageGuide: "• 機型：best G-3111（ONE TOUCH 智能排油煙機）。\n• 請定期清理濾油網與集油杯，保持進排風口暢通。\n• 維修前務必切斷電源。",
+          repairCases: [
+            {
+              symptom: "無法開機、風速異常或照明故障",
+              causes: "1. 控制按鍵模組或主控板異常。\n2. 電源線束鬆脫、LED 燈組或馬達故障。",
+              steps: "Step 1：確認插座供電電壓正常。\nStep 2：檢測控制板輸出至馬達與 LED 燈組之電壓。",
+              solution: "更換故障之控制模組、LED 燈組或馬達組件。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-ck2500",
+          mainCategory: "廚房家電",
+          subCategory: "抽油煙機",
+          model: "CK2500",
+          name: "best 隱藏式排油煙機",
+          photos: [],
+          intro: "義大利 best CK2500 隱藏式排油煙機，機身可完美嵌入上櫃之中，維持廚具門板線條完整一致，是整體系統廚具規劃的經典首選。",
+          highlights: [
+            "全隱藏式嵌入式機身，與上櫃門板齊平，視覺簡潔不壓迫",
+            "拉出導煙面板即可啟動排煙，兼顧隱藏美學與實用集煙效果",
+            "最適合重視整體廚具設計一致性與小坪數廚房空間感"
+          ],
+          quickChecks: [
+            {
+              symptom: "拉出導煙板後機器沒有啟動",
+              steps: "1. 請客戶確認上方櫃體內的電源插頭是否插緊。\n2. 確認面板開關段位是否切在「開／自動」位置，並檢查導煙滑軌是否完全拉到位。"
+            }
+          ],
+          faqs: [
+            {
+              q: "CK2500 隱藏式排油煙機安裝在吊櫃裡好清潔嗎？",
+              a: "您好，底部的金屬濾油網採用快拆卡榫設計，不需要工具就能輕鬆取下清洗，日常擦拭也很方便喔！"
+            }
+          ],
+          usageGuide: "• 機型：best CK2500（隱藏式排油煙機）。\n• 櫃體開孔尺寸與排煙管穿孔需依安裝圖施作，確保拉出機構不干涉櫃門。\n• 檢修前務必拔除電源。",
+          repairCases: [
+            {
+              symptom: "拉出不啟動、運轉異音或共振聲",
+              causes: "1. 連動微動開關位置偏移或接觸不良。\n2. 機身固定螺絲鬆動與木作櫃體產生共振，或排煙管折彎過多。",
+              steps: "Step 1：檢查拉出機構觸發微動開關是否確實壓合。\nStep 2：鎖緊機身與吊櫃固定螺絲並調整排煙管路徑。",
+              solution: "調整／更換微動開關，並加強機身固定與防震處理。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+
+        // --- 廚房家電 -> 電器櫃 ---
+        {
+          id: "seilei-g931503",
+          mainCategory: "廚房家電",
+          subCategory: "電器櫃",
+          model: "G931503",
+          name: "best 60cm 上掀式電器收納櫃",
+          photos: [],
+          intro: "義大利 best G931503 60cm 上掀式電器收納櫃，標準 60cm 寬度搭配省力上掀門板，完美收納電鍋、咖啡機或微波爐，讓廚房檯面保持清爽。",
+          highlights: [
+            "60cm 標準廚具模數寬度，輕鬆融入各式系統廚具高身櫃設計",
+            "上掀式門板開啟不佔走道空間，拿取電器動線順暢",
+            "內建排熱／電源整合設計，讓小家電收納更安全整齊"
+          ],
+          quickChecks: [
+            {
+              symptom: "上掀門板開啟後無法停住或關門有異音",
+              steps: "1. 請客戶檢查門板內側是否有電器或物品頂住。\n2. 檢視兩側上掀撐桿五金螺絲是否有鬆動，避免硬壓門板。"
+            }
+          ],
+          faqs: [
+            {
+              q: "電鍋或快煮壺放在 G931503 裡面煮飯時，門板要打開嗎？",
+              a: "您好，使用會產生大量水蒸氣或高熱的電器（如電鍋、熱水瓶）時，建議將門板掀開並把層板拉出使用，可避免水氣悶在櫃內延長櫃體壽命！"
+            }
+          ],
+          usageGuide: "• 機型：best G931503（60cm 上掀式電器收納櫃）。\n• 安裝時須確認櫃體垂直水平並與相鄰高身櫃鎖固，電源線配置符合總負載規範。\n• 調整上掀五金力道請依說明書微調。",
+          repairCases: [
+            {
+              symptom: "上掀門板下垂、無法定位或緩衝失效",
+              causes: "1. 上掀氣壓棒／機械撐桿五金老化失壓。\n2. 鉸鏈固定螺絲鬆脫或力矩調整跑掉。",
+              steps: "Step 1：檢查左右兩側撐桿與門片鉸鏈螺絲緊固度。\nStep 2：測試門板開合各角度停留力道與緩衝動作。",
+              solution: "重新調校五金力矩並鎖緊螺絲，若撐桿失壓則成對更換上掀五金。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-g932503",
+          mainCategory: "廚房家電",
+          subCategory: "電器櫃",
+          model: "G932503",
+          name: "best 46cm 電器收納櫃",
+          photos: [],
+          intro: "義大利 best G932503 46cm 電器收納櫃，46cm 精巧寬度設計，專為空間有限或需要彈性配置小家電收納的現代廚房打造。",
+          highlights: [
+            "46cm 精巧寬度，有效利用畸零或緊湊廚房空間",
+            "集中收納咖啡機、烤麵包機等小家電，檯面不再雜亂",
+            "歐系簡約門板造型，提升整體廚具質感"
+          ],
+          quickChecks: [
+            {
+              symptom: "櫃門開關卡住或層板抽拉不順",
+              steps: "1. 請客戶確認內部家電的插頭或電線是否頂到門板或卡住滑軌。\n2. 檢查滑軌兩側是否有異物掉落。"
+            }
+          ],
+          faqs: [
+            {
+              q: "46cm 電器收納櫃放得下一般家用電鍋嗎？",
+              a: "您好，購買前建議先量測預計擺放的電鍋或家電含手把的最大寬度與高度，並預留兩側散熱空間；若家電較寬大可參考 60cm 系列機型。"
+            }
+          ],
+          usageGuide: "• 機型：best G932503（46cm 電器收納櫃）。\n• 擺放電器請注意單層承重上限，高耗電家電請勿同時插滿同一迴路。",
+          repairCases: [
+            {
+              symptom: "門縫歪斜或滑軌抽拉卡頓",
+              causes: "1. 鉸鏈調整螺絲鬆動或長期單邊受力。\n2. 滑軌積塵或滾珠變形。",
+              steps: "Step 1：檢查並調整門片三維鉸鏈螺絲使門縫對齊。\nStep 2：清理滑軌並測試負載抽拉順暢度。",
+              solution: "重新校準門片鉸鏈或更換受損滑軌組件。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-g931703",
+          mainCategory: "廚房家電",
+          subCategory: "電器櫃",
+          model: "G931703",
+          name: "best 加深款電器收納櫃",
+          photos: [],
+          intro: "義大利 best G931703 加深款電器收納櫃，提供更充裕的櫃體深度，輕鬆容納機身較深的水波爐、蒸氣烘烤爐或大型咖啡機。",
+          highlights: [
+            "加深款櫃體設計，大型小家電與水波爐都能輕鬆放入",
+            "後方預留更充足的插頭與散熱空間，線材不折彎",
+            "適合家電設備齊全、需要大容量收納的家庭"
+          ],
+          quickChecks: [
+            {
+              symptom: "櫃內插座沒電或跳脫",
+              steps: "1. 請客戶確認電器櫃上的過載保護重置開關（若有）是否跳脫，可先減少同時使用的電器再按復歸。\n2. 確認廚房總配電箱對應斷路器是否正常。"
+            }
+          ],
+          faqs: [
+            {
+              q: "什麼情況下會建議挑選「加深款」電器櫃？",
+              a: "您好，如果您家中有機身較深的水波爐、義式咖啡機，或是希望機器後方插頭與散熱空間更寬裕，選擇加深款會非常好用！"
+            }
+          ],
+          usageGuide: "• 機型：best G931703（加深款電器收納櫃）。\n• 櫃體較深，安裝時請確認與對面廚具或中島之間的走道開啟淨空足夠。",
+          repairCases: [
+            {
+              symptom: "五金鬆動或內部電源模組異常",
+              causes: "1. 長期放置重型家電導致滑軌或鉸鏈螺絲鬆動。\n2. 過載保護器跳脫或電源端子接觸不良。",
+              steps: "Step 1：檢查承重滑軌與櫃體固定螺絲。\nStep 2：斷電檢測櫃內電源插座與過載保護開關。",
+              solution: "鎖固加強五金或更換故障之插座／過載保護開關。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-g941703",
+          mainCategory: "廚房家電",
+          subCategory: "電器櫃",
+          model: "G941703",
+          name: "best 加深款黑玻電器收納櫃",
+          photos: [],
+          intro: "義大利 best G941703 加深款黑玻電器收納櫃，結合加深大收納空間與精品黑晶玻璃門板，完美搭配黑玻烤箱、蒸烤爐與 IH 爐打造一致全黑美學。",
+          highlights: [
+            "精品黑晶玻璃面板設計，與黑玻烤箱／蒸烤爐搭配整體感極佳",
+            "加深款大容量設計，容納深度較深的高階廚房家電更餘裕",
+            "玻璃表面防潮好擦拭，兼具展示質感與收納機能"
+          ],
+          quickChecks: [
+            {
+              symptom: "黑玻門板指紋或水氣清潔",
+              steps: "1. 建議客戶使用超細纖維軟布沾少許中性玻璃清潔劑擦拭，避免使用研磨粉或硬質菜瓜布。"
+            }
+          ],
+          faqs: [
+            {
+              q: "G941703 跟 G931703 的主要差別是什麼？",
+              a: "您好，兩款都是加深款電器收納櫃，G941703 採用質感黑晶玻璃門板設計，非常適合搭配黑色系嵌入式家電打造精品廚具風格！"
+            }
+          ],
+          usageGuide: "• 機型：best G941703（加深款黑玻電器收納櫃）。\n• 搬運與安裝黑玻門板時請保護玻璃邊角，避免碰撞硬物。",
+          repairCases: [
+            {
+              symptom: "黑玻門板開合歪斜或緩衝異常",
+              causes: "1. 玻璃門重量較高，長期使用後鉸鏈或撐桿微調偏移。",
+              steps: "Step 1：檢查鉸鏈阻尼器與固定座螺絲。\nStep 2：微調門縫水平與緩衝閉合速度。",
+              solution: "重新校準並鎖緊重型鉸鏈／撐桿五金。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-g931003",
+          mainCategory: "廚房家電",
+          subCategory: "電器櫃",
+          model: "G931003",
+          name: "best 抽中抽系列電器收納櫃",
+          photos: [],
+          intro: "義大利 best G931003 抽中抽系列電器收納櫃，創新抽中抽雙層收納結構，將電器放置與餐具配件分層整理，拉出即可輕鬆操作。",
+          highlights: [
+            "抽中抽雙層分類結構，上層放電器、內抽放咖啡膠囊或餐具配件",
+            "高承重順滑抽屜滑軌，炊飯或沖泡時可平穩拉出散熱",
+            "大幅提升垂直空間利用率，收納井然有序"
+          ],
+          quickChecks: [
+            {
+              symptom: "內抽或外抽拉出時卡住",
+              steps: "1. 請客戶確認後方電器電線是否太短被滑軌夾住。\n2. 確認內抽物品高度是否超過外抽上緣導致碰撞。"
+            }
+          ],
+          faqs: [
+            {
+              q: "抽中抽電器櫃拉出來使用時會不會搖晃？",
+              a: "您好，抽中抽系列採用高承重緩衝滑軌設計，拉出放置電鍋盛飯或操作咖啡機都非常平穩順手喔！"
+            }
+          ],
+          usageGuide: "• 機型：best G931003（抽中抽系列電器收納櫃）。\n• 整理家電電源線時請保留抽屜全開所需之伸縮餘裕長度，並用理線夾固定避免捲入滑軌。",
+          repairCases: [
+            {
+              symptom: "抽屜緩衝回彈失效或左右不平",
+              causes: "1. 滑軌底部卡扣未完全卡入或緩衝器耗損。\n2. 抽屜面板調整偏心輪鬆動。",
+              steps: "Step 1：拆下抽屜檢查左右滑軌同步桿與緩衝器。\nStep 2：重新扣合滑軌並微調面板高度與縫隙。",
+              solution: "重新安裝定位或更換同規格緩衝滑軌組。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-g941003",
+          mainCategory: "廚房家電",
+          subCategory: "電器櫃",
+          model: "G941003",
+          name: "best 抽中抽黑玻電器收納櫃",
+          photos: [],
+          intro: "義大利 best G941003 抽中抽黑玻電器收納櫃，結合黑晶玻璃精品外觀與抽中抽高機能分層收納，兼顧現代美學與順手操作動線。",
+          highlights: [
+            "黑晶玻璃外觀搭配抽中抽雙層收納，美感與機能兼具",
+            "拉出式平台方便操作蒸氣型小家電，不傷櫃體",
+            "適合追求高質感中島或高身櫃整體設計的客戶"
+          ],
+          quickChecks: [
+            {
+              symptom: "抽屜關閉不密合",
+              steps: "1. 請客戶檢查抽屜後方是否有雜物掉入軌道末端頂住。\n2. 確認家電電源線是否堆積在後方阻礙推入。"
+            }
+          ],
+          faqs: [
+            {
+              q: "G941003 抽中抽黑玻電器櫃好整理嗎？",
+              a: "您好，黑玻面板抗污防潮，平常只需乾濕布擦拭即可保持亮麗，內部雙層分類也讓各式小家電與配件一目了然！"
+            }
+          ],
+          usageGuide: "• 機型：best G941003（抽中抽黑玻電器收納櫃）。\n• 推拉黑玻抽屜請握持把手中央平穩施力，避免單側斜推。",
+          repairCases: [
+            {
+              symptom: "滑軌異音或緩衝器故障",
+              causes: "1. 滑軌軌道積灰或長期超重使用。",
+              steps: "Step 1：清理軌道並測試滑軌阻尼順暢度。",
+              solution: "清潔潤滑或更換緩衝滑軌組件。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-g9365",
+          mainCategory: "廚房家電",
+          subCategory: "電器櫃",
+          model: "G9365",
+          name: "best 下開式電器收納櫃",
+          photos: [],
+          intro: "義大利 best G9365 下開式電器收納櫃，採用向下平開門板結構，開啟後可作為臨時置物平台，適合安裝於較低位置或搭配烤箱配置。",
+          highlights: [
+            "下開式門板結構，開啟角度平穩，適合規劃於腰部以下高度",
+            "門板閉合時完整遮蔽內部家電，維持廚房整齊視覺",
+            "五金支撐穩固，開合手感順暢"
+          ],
+          quickChecks: [
+            {
+              symptom: "下開門板開啟到底時有傾角或鬆動",
+              steps: "1. 請客戶避免在開啟的下開門板上重壓或放置過重鍋具。\n2. 檢查兩側下開支撐臂固定螺絲是否鬆動。"
+            }
+          ],
+          faqs: [
+            {
+              q: "下開式電器櫃適合裝在什麼高度？",
+              a: "您好，下開式門板往下展開，最適合規劃在腰部或中低位置，方便您由上往下輕鬆拿取家電與餐盤！"
+            }
+          ],
+          usageGuide: "• 機型：best G9365（下開式電器收納櫃）。\n• 請勿將門板當作重物工作台重壓，以免拉扯五金固定座。",
+          repairCases: [
+            {
+              symptom: "下開支撐五金鬆脫或關門不密合",
+              causes: "1. 支撐臂固定螺絲鬆動或側板固定孔位擴孔。",
+              steps: "Step 1：檢查左右支撐五金與底部鉸鏈螺絲。\nStep 2：調整支撐角度使門板完全閉合齊平。",
+              solution: "加固螺絲孔位並重新校準下開支撐五金。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+
+        // --- 廚房家電 -> 蒸烤爐 ---
+        {
+          id: "seilei-g-5210a",
+          mainCategory: "廚房家電",
+          subCategory: "蒸烤爐",
+          model: "G-5210A",
+          name: "best 智慧型蒸烤爐",
+          photos: [],
+          intro: "義大利 best G-5210A 智慧型蒸烤爐，整合純蒸、熱風烘烤與蒸烤複合模式，鎖住食材鮮嫩多汁同時烤出金黃酥脆色澤。",
+          highlights: [
+            "純蒸＋烘烤＋蒸烤複合多功能合一，一機抵多機",
+            "智慧型精準溫控，新手也能輕鬆做出餐廳級蒸魚、烤雞與歐包",
+            "嵌入式設計完美融入廚具，無油煙健康烹調首選"
+          ],
+          quickChecks: [
+            {
+              symptom: "蒸氣模式無法啟動或面板提示缺水",
+              steps: "1. 請客戶確認水箱已加滿飲用水，並確實推到底卡緊到位。\n2. 確認爐門是否完全關緊，門封條周圍無異物夾住。"
+            }
+          ],
+          faqs: [
+            {
+              q: "G-5210A 蒸烤爐每次用完後需要怎麼保養？",
+              a: "您好，使用完蒸氣功能並待腔體稍微降溫後，建議把水箱餘水倒掉、用軟布擦乾爐內水氣並讓爐門微開通風，就能常保腔體乾爽無異味！"
+            }
+          ],
+          usageGuide: "• 機型：best G-5210A（智慧型蒸烤爐）。\n• 必須配置 220V 獨立電源迴路與斷路器，櫃體後方與底部需依安裝圖預留散熱通道。\n• 高溫烹調結束開門請先側身讓蒸氣散出防燙。",
+          repairCases: [
+            {
+              symptom: "不出蒸氣、加熱異常或跳出感測錯誤碼",
+              causes: "1. 水箱微動開關未觸發、抽水蠕動泵故障或蒸發盤水垢堵塞。\n2. 加熱管斷路、NTC 溫度感測器或主控板異常。",
+              steps: "Step 1：測試水箱到位感應開關與水泵進水動作。\nStep 2：斷電後量測上下／環形加熱管與蒸發盤加熱器阻值。\nStep 3：檢查門鎖微動開關與散熱風扇運轉。",
+              solution: "進行蒸發系統除垢或更換故障之水泵、加熱管、感測器或控制板。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-so-865",
+          mainCategory: "廚房家電",
+          subCategory: "蒸烤爐",
+          model: "SO-865",
+          name: "best 智慧型蒸烤爐",
+          photos: [],
+          intro: "義大利 best SO-865 智慧型蒸烤爐，搭載智慧食譜與多段蒸烤溫控系統，兼顧中式清蒸料理與西式烘焙需求。",
+          highlights: [
+            "智慧溫濕度控制，蒸煮不滴水、烘烤外酥內嫩",
+            "多段烹調模式與自動菜單，大幅降低料理門檻",
+            "歐系精品玻璃門外觀，提升現代廚房整體質感"
+          ],
+          quickChecks: [
+            {
+              symptom: "開機無畫面或烹調中途停止",
+              steps: "1. 請客戶確認 220V 專用斷路器開關是否正常。\n2. 確認爐門是否確實閉合，可嘗試關閉斷路器 1 分鐘後重啟觀察。"
+            }
+          ],
+          faqs: [
+            {
+              q: "SO-865 蒸烤爐水箱建議加自來水還是過濾水？",
+              a: "您好，建議優先使用經過濾的淨水（避免直接使用高硬度未過濾地下水），可以大幅減少蒸發器水垢累積，讓機器更耐用喔！"
+            }
+          ],
+          usageGuide: "• 機型：best SO-865（智慧型蒸烤爐）。\n• 依規範配置 220V 獨立迴路，嵌入櫃體須保留前／後散熱風道。\n• 檢修內部高壓與加熱元件前務必切斷總電源。",
+          repairCases: [
+            {
+              symptom: "蒸氣量不足、門封漏氣或風扇異音",
+              causes: "1. 門封矽膠條老化變形或沾附油垢。\n2. 蒸氣產生器水垢堵塞或散熱／熱風馬達軸承磨損。",
+              steps: "Step 1：檢查爐門密合度與矽膠封條彈性。\nStep 2：執行除垢程序並檢測水路、風扇馬達與溫控迴路。",
+              solution: "更換門封條、清潔水垢或更換故障之風扇馬達／蒸氣模組。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+
+        // --- 廚房家電 -> 微波爐 ---
+        {
+          id: "seilei-g-4226",
+          mainCategory: "廚房家電",
+          subCategory: "微波爐",
+          model: "G-4226",
+          name: "best 嵌入式微波烤箱",
+          photos: [],
+          intro: "義大利 best G-4226 嵌入式微波烤箱，結合快速微波加熱與傳統烤箱燒烤功能，嵌入式設計不佔檯面，滿足日常快速復熱與焗烤料理。",
+          highlights: [
+            "微波＋烤箱二合一複合機能，快速加熱與焗烤上色一機完成",
+            "全嵌入式美學設計，可與蒸烤爐或電器櫃上下搭配安裝",
+            "操作介面清晰直覺，日常加熱便當、解凍與烤點心皆便利"
+          ],
+          quickChecks: [
+            {
+              symptom: "設定好時間按啟動卻沒有加熱動作",
+              steps: "1. 請客戶確認爐門是否完全關緊（門扣未到位會啟動安全保護不加熱）。\n2. 確認電源是否正常，並檢查是否誤選到純照明或待機狀態。"
+            }
+          ],
+          faqs: [
+            {
+              q: "G-4226 嵌入式微波烤箱可以使用金屬容器或鋁箔紙嗎？",
+              a: "您好，使用「微波」或「微波＋燒烤」模式時，請絕對不要放入金屬器皿、鑲金邊碗盤或鋁箔紙，以免產生火花損壞機器；純烘烤模式則可使用耐熱烤盤。"
+            }
+          ],
+          usageGuide: "• 機型：best G-4226（嵌入式微波烤箱）。\n• 櫃體嵌入開孔與散熱空間需嚴格依原廠安裝尺寸施作。\n• 警告：內部高壓電容即使拔電仍具高壓危險，非專業授權技師嚴禁拆開外殼檢修。",
+          repairCases: [
+            {
+              symptom: "不加熱、門開關異常或跳保險絲",
+              causes: "1. 門聯鎖微動開關組（主／副／監控開關）不同步或燒毀。\n2. 高壓保險絲熔斷、磁控管、高壓二極體或變壓器故障。",
+              steps: "Step 1：切斷電源並對高壓電容安全放電。\nStep 2：依序量測三組門微動開關導通邏輯與高壓保險絲。\nStep 3：檢測磁控管燈絲阻值、對地絕緣與燒烤加熱管。",
+              solution: "成組校準更換門微動開關，或更換熔斷之高壓保險絲／磁控管組件。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+
+        // --- 廚房家電 -> IH爐 ---
+        {
+          id: "seilei-ih800",
+          mainCategory: "廚房家電",
+          subCategory: "IH爐",
+          model: "IH800",
+          name: "best 四口感應 IH 爐",
+          photos: [],
+          intro: "義大利 best IH800 四口感應 IH 爐，配置四口獨立電磁感應加熱區，無明火、高熱效率，打造優雅涼爽的歐式開放廚房體驗。",
+          highlights: [
+            "四口獨立感應加熱區，多道料理同步烹調效率極高",
+            "無明火感應加熱，熱效率高且廚房室溫不悶熱",
+            "微晶玻璃全平面面板，煮完抹布一擦即淨，具備餘溫警示與兒童鎖"
+          ],
+          quickChecks: [
+            {
+              symptom: "放上鍋子開火卻不加熱，面板符號閃爍",
+              steps: "1. 請客戶確認鍋具底部是否具備「導磁性」（可用磁鐵吸住鍋底測試，純鋁鍋、玻璃鍋、陶鍋無法感應）。\n2. 確認鍋底是否平整且鍋徑符合加熱圈大小，並擦乾鍋底水漬。"
+            }
+          ],
+          faqs: [
+            {
+              q: "IH800 四口感應爐需要用什麼鍋子？",
+              a: "您好，只要是底部平整且可被磁鐵吸住的鍋具（如不鏽鋼鍋、鑄鐵鍋、琺瑯鍋等）都能使用；若使用純鋁鍋、銅鍋或玻璃鍋則無法感應加熱喔！"
+            }
+          ],
+          usageGuide: "• 機型：best IH800（四口感應 IH 爐）。\n• 需配置專用 220V 獨立電源迴路與適當線徑，廚櫃下方務必預留充足進排氣散熱空間（勿緊貼放置抽屜或隔板）。",
+          repairCases: [
+            {
+              symptom: "顯示過熱代碼、功率自動降載或單區不加熱",
+              causes: "1. 廚下散熱通風不良或散熱風扇積塵卡住導致 IGBT 過熱保護。\n2. 功率驅動板（IGBT 模組）、線圈盤感溫器或電源板異常。",
+              steps: "Step 1：檢查廚下散熱風道淨空與底部散熱風扇運轉。\nStep 2：量測 220V 輸入電壓穩定度。\nStep 3：斷電拆機檢測線圈盤 NTC 阻值與功率模組狀態。",
+              solution: "改善櫃體散熱通風、清理或更換散熱風扇，必要時更換功率驅動板。"
+            }
+          ],
+          updatedAt: Date.now()
+        },
+        {
+          id: "seilei-ih2860",
+          mainCategory: "廚房家電",
+          subCategory: "IH爐",
+          model: "IH2860",
+          name: "best 雙口感應 IH 爐",
+          photos: [],
+          intro: "義大利 best IH2860 雙口感應 IH 爐，專為台灣家庭雙口烹調習慣設計，結合高效精準火力段位與無明火安全科技。",
+          highlights: [
+            "雙口橫向配置，最符合台灣家庭炒菜＋煮湯的雙鍋操作習慣",
+            "感應加熱升溫迅速且無明火廢氣，冷氣房下廚也涼爽舒適",
+            "具備定時、兒童安全鎖與過熱自動斷電多重防護"
+          ],
+          quickChecks: [
+            {
+              symptom: "面板出現鑰匙圖示或按鍵無法操作",
+              steps: "1. 請客戶確認是否開啟了「兒童安全鎖」功能，長按面板上的安全鎖按鍵約 3 秒即可解鎖。\n2. 確認面板上是否有湯汁或濕抹布覆蓋觸控區。"
+            }
+          ],
+          faqs: [
+            {
+              q: "IH2860 雙口 IH 爐安裝時台面與廚下需要注意什麼？",
+              a: "您好，安裝時需依開孔尺寸施作，且廚下櫃體需保留散熱通風空間並配置獨立 220V 電源迴路，安裝前技師會為您詳細確認。"
+            }
+          ],
+          usageGuide: "• 機型：best IH2860（雙口感應 IH 爐）。\n• 請配置 220V 獨立迴路，確保廚櫃下方散熱氣流暢通，避免在機體正下方緊密安裝密閉抽屜。",
+          repairCases: [
+            {
+              symptom: "無顯示、跳電或檢鍋異常",
+              causes: "1. 電源接線端子鬆動或功率板 IGBT 擊穿短路。\n2. 觸控顯示板排線異常或線圈盤感測器故障。",
+              steps: "Step 1：斷電後檢查電源接線盒與輸入電壓。\nStep 2：拆檢功率板 IGBT、整流橋與觸控排線連接。",
+              solution: "緊固電源端子或更換故障之功率板／觸控顯示模組。"
+            }
+          ],
+          updatedAt: Date.now()
+        }
+      ];
     }
-  ]
-}
+
+    // =========================================================================
+    // 4. 全域狀態管理
+    // =========================================================================
+    const state = {
+      db: null,
+      auth: null,
+      user: null,
+      cloudConnected: false,
+      currentRole: null,          // 'sales' | 'assistant' | 'tech' | null
+      currentView: "home",        // 'home' | 'catalog' | 'detail'
+      selectedMainCat: "ALL",     // 'ALL' | '淨水器' | '廚房家電'
+      selectedSubCat: "ALL",      // 'ALL' | 子分類名稱
+      searchQuery: "",
+      selectedProductId: null,
+      isAdmin: false,
+      adminPassword: DEFAULT_ADMIN_PASSWORD,
+      products: [],
+      editorPhotos: [],
+      lightboxProductId: null,
+      lightboxIndex: 0,
+      confirmCallback: null
+    };
+
+    // =========================================================================
+    // 5. Firebase 雲端即時同步初始化（Unique Single Source of Truth）
+    // =========================================================================
+    async function initCloudSystem() {
+      try {
+        if (!firebaseConfig) {
+          setSyncBadge("offline", "未設定雲端（離線預覽）");
+          state.products = createSeileiInitialProducts();
+          renderAll();
+          lucide.createIcons();
+          return;
+        }
+
+        const app = initializeApp(firebaseConfig);
+        state.auth = getAuth(app);
+        state.db = getFirestore(app);
+
+        // 步驟 1：先完成身份驗證（遵循 Auth Before Queries 規範）
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(state.auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(state.auth);
+        }
+        state.user = state.auth.currentUser;
+
+        if (!state.user) {
+          throw new Error("匿名驗證未取得使用者憑證");
+        }
+
+        // 步驟 2：監聽管理員設定文件 artifacts/${appId}/public/data/settings/admin
+        const adminSettingsRef = doc(state.db, "artifacts", appId, "public", "data", "settings", "admin");
+        const adminSnap = await getDoc(adminSettingsRef);
+        if (!adminSnap.exists()) {
+          await setDoc(adminSettingsRef, {
+            password: DEFAULT_ADMIN_PASSWORD,
+            updatedAt: Date.now()
+          });
+        }
+
+        onSnapshot(
+          adminSettingsRef,
+          (docSnap) => {
+            if (docSnap.exists() && docSnap.data().password) {
+              state.adminPassword = String(docSnap.data().password);
+            }
+          },
+          (err) => {
+            console.error("監聽管理員設定錯誤:", err);
+          }
+        );
+
+        // 步驟 3：監聽產品集合 artifacts/${appId}/public/data/products
+        const productsColRef = collection(state.db, "artifacts", appId, "public", "data", "products");
+        let initializedSeed = false;
+
+        onSnapshot(
+          productsColRef,
+          async (snapshot) => {
+            state.cloudConnected = true;
+            setSyncBadge("online", "雲端即時同步中");
+
+            if (snapshot.empty && !initializedSeed) {
+              initializedSeed = true;
+              const initialList = createSeileiInitialProducts();
+              const batch = writeBatch(state.db);
+              initialList.forEach((item) => {
+                const itemRef = doc(state.db, "artifacts", appId, "public", "data", "products", item.id);
+                batch.set(itemRef, item);
+              });
+              await batch.commit();
+              return;
+            }
+
+            const list = [];
+            snapshot.forEach((d) => {
+              list.push({ id: d.id, ...d.data() });
+            });
+
+            // 依更新時間或預設順序排序
+            list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            state.products = list;
+
+            // 即時刷新目前正在檢視的畫面（無需重整或重傳連結）
+            if (state.currentView === "catalog") {
+              renderCategoryFilters();
+              renderProductGrid();
+              lucide.createIcons();
+            } else if (state.currentView === "detail") {
+              renderProductDetail();
+              lucide.createIcons();
+            }
+          },
+          (err) => {
+            console.error("監聽產品資料錯誤:", err);
+            setSyncBadge("error", "雲端同步中斷");
+            showToast("雲端資料監聽異常，請檢查網路連線", "error");
+          }
+        );
+      } catch (err) {
+        console.error("初始化雲端系統失敗:", err);
+        setSyncBadge("error", "雲端連線失敗");
+        state.products = createSeileiInitialProducts();
+        showToast("雲端連線失敗，暫時載入預設型號供檢視", "error");
+        renderAll();
+        lucide.createIcons();
+      }
+    }
+
+    function setSyncBadge(status, text) {
+      const badge = document.getElementById("syncStatusBadge");
+      if (!badge) return;
+      if (status === "online") {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>${escapeHtml(text)}`;
+      } else if (status === "error") {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>${escapeHtml(text)}`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${escapeHtml(text)}`;
+      }
+    }
+
+    // =========================================================================
+    // 6. 角色與畫面切換控制
+    // =========================================================================
+    function selectRole(role) {
+      if (!ROLE_META[role]) return;
+      state.currentRole = role;
+      state.currentView = "catalog";
+      updateRolePills();
+      renderAll();
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goHome() {
+      state.currentView = "home";
+      state.selectedProductId = null;
+      renderAll();
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function backToCatalog() {
+      state.currentView = "catalog";
+      state.selectedProductId = null;
+      renderAll();
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateRolePills() {
+      document.querySelectorAll(".role-pill").forEach((btn) => {
+        const pillRole = btn.getAttribute("data-role-pill");
+        if (pillRole === state.currentRole) {
+          btn.className = "role-pill px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 shadow transition";
+        } else {
+          btn.className = "role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition";
+        }
+      });
+    }
+
+    function renderAll() {
+      const homeEl = document.getElementById("roleSelectionView");
+      const catalogEl = document.getElementById("catalogView");
+      const detailEl = document.getElementById("productDetailView");
+      const roleIndicator = document.getElementById("headerRoleIndicator");
+
+      homeEl.classList.add("hidden");
+      catalogEl.classList.add("hidden");
+      detailEl.classList.add("hidden");
+
+      if (state.currentRole) {
+        roleIndicator.classList.remove("hidden");
+        roleIndicator.classList.add("md:flex");
+      } else {
+        roleIndicator.classList.add("hidden");
+        roleIndicator.classList.remove("md:flex");
+      }
+
+      if (state.currentView === "home") {
+        homeEl.classList.remove("hidden");
+      } else if (state.currentView === "catalog") {
+        catalogEl.classList.remove("hidden");
+        renderCatalogHeader();
+        renderCategoryFilters();
+        renderProductGrid();
+      } else if (state.currentView === "detail") {
+        detailEl.classList.remove("hidden");
+        renderProductDetail();
+      }
+    }
+
+    // =========================================================================
+    // 7. 管理員登入與修改密碼（寫入雲端 settings/admin）
+    // =========================================================================
+    function handleAdminClick() {
+      if (state.isAdmin) {
+        state.isAdmin = false;
+        updateAdminUi();
+        if (state.currentView === "detail") {
+          renderProductDetail();
+          lucide.createIcons();
+        }
+        showToast("已登出管理員模式，目前已切回一般檢視模式", "info");
+      } else {
+        document.getElementById("adminPasswordInput").value = "";
+        document.getElementById("adminLoginError").classList.add("hidden");
+        document.getElementById("adminLoginModal").classList.remove("hidden");
+        setTimeout(() => document.getElementById("adminPasswordInput").focus(), 50);
+      }
+    }
+
+    function closeAdminLoginModal() {
+      document.getElementById("adminLoginModal").classList.add("hidden");
+    }
+
+    function submitAdminLogin(event) {
+      event.preventDefault();
+      const inputPass = document.getElementById("adminPasswordInput").value;
+      if (inputPass === state.adminPassword) {
+        state.isAdmin = true;
+        closeAdminLoginModal();
+        updateAdminUi();
+        if (state.currentView === "detail") {
+          renderProductDetail();
+          lucide.createIcons();
+        }
+        showToast("管理員已登入，可隨時新增／修改產品或更改密碼", "success");
+      } else {
+        document.getElementById("adminLoginError").classList.remove("hidden");
+      }
+    }
+
+    function updateAdminUi() {
+      const btn = document.getElementById("adminActionBtn");
+      const label = document.getElementById("adminBtnLabel");
+      const toolbar = document.getElementById("adminToolbar");
+
+      if (state.isAdmin) {
+        btn.className = "flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition border bg-indigo-500 hover:bg-indigo-400 text-white border-indigo-400 min-h-[40px]";
+        label.textContent = "登出管理員";
+        toolbar.classList.remove("hidden");
+      } else {
+        btn.className = "flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-slate-900/90 hover:bg-slate-800 text-slate-300 border-slate-800 min-h-[40px]";
+        label.textContent = "管理員";
+        toolbar.classList.add("hidden");
+      }
+    }
+
+    function requireAdmin() {
+      if (!state.isAdmin) {
+        showToast("一般使用者僅供查詢檢視，請先登入管理員", "error");
+        return false;
+      }
+      return true;
+    }
+
+    function openChangePasswordModal() {
+      if (!requireAdmin()) return;
+      document.getElementById("oldPasswordInput").value = "";
+      document.getElementById("newPasswordInput").value = "";
+      document.getElementById("confirmNewPasswordInput").value = "";
+      document.getElementById("changePasswordError").classList.add("hidden");
+      document.getElementById("changePasswordModal").classList.remove("hidden");
+      lucide.createIcons();
+      setTimeout(() => document.getElementById("oldPasswordInput").focus(), 50);
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById("changePasswordModal").classList.add("hidden");
+    }
+
+    async function submitChangePassword(event) {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+
+      const oldPass = document.getElementById("oldPasswordInput").value;
+      const newPass = document.getElementById("newPasswordInput").value.trim();
+      const confirmPass = document.getElementById("confirmNewPasswordInput").value.trim();
+      const errEl = document.getElementById("changePasswordError");
+
+      if (oldPass !== state.adminPassword) {
+        errEl.textContent = "目前舊密碼輸入不正確，請重新確認。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (newPass.length < 4) {
+        errEl.textContent = "新密碼長度至少需 4 個字元。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (newPass !== confirmPass) {
+        errEl.textContent = "兩次輸入的新密碼不一致。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const saveBtn = document.getElementById("savePasswordBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "儲存中...";
+
+      try {
+        if (state.db && state.user) {
+          const adminSettingsRef = doc(state.db, "artifacts", appId, "public", "data", "settings", "admin");
+          await setDoc(adminSettingsRef, {
+            password: newPass,
+            updatedAt: Date.now()
+          });
+        }
+        state.adminPassword = newPass;
+        closeChangePasswordModal();
+        showToast("管理員密碼已成功更新並同步至雲端！", "success");
+      } catch (err) {
+        console.error("更新密碼失敗:", err);
+        errEl.textContent = "雲端儲存失敗，請稍後再試。";
+        errEl.classList.remove("hidden");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "儲存新密碼";
+      }
+    }
+
+    // =========================================================================
+    // 8. 兩層分類篩選、即時搜尋與產品卡片渲染
+    // =========================================================================
+    function renderCatalogHeader() {
+      const roleInfo = ROLE_META[state.currentRole] || ROLE_META.sales;
+      const badge = document.getElementById("currentRoleBadge");
+      const desc = document.getElementById("currentRoleDesc");
+      badge.textContent = roleInfo.label;
+      badge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${roleInfo.badgeClass}`;
+      desc.textContent = roleInfo.desc;
+      updateRolePills();
+    }
+
+    function selectMainCategory(mainCat) {
+      state.selectedMainCat = mainCat;
+      state.selectedSubCat = "ALL";
+      renderCategoryFilters();
+      renderProductGrid();
+      lucide.createIcons();
+    }
+
+    function selectSubCategory(subCat) {
+      state.selectedSubCat = subCat;
+      renderCategoryFilters();
+      renderProductGrid();
+      lucide.createIcons();
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val.trim();
+      const clearBtn = document.getElementById("clearSearchBtn");
+      if (state.searchQuery) {
+        clearBtn.classList.remove("hidden");
+      } else {
+        clearBtn.classList.add("hidden");
+      }
+      renderProductGrid();
+      lucide.createIcons();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      handleSearchInput("");
+      input.focus();
+    }
+
+    function resetFilters() {
+      state.selectedMainCat = "ALL";
+      state.selectedSubCat = "ALL";
+      state.searchQuery = "";
+      const input = document.getElementById("searchInput");
+      if (input) input.value = "";
+      document.getElementById("clearSearchBtn")?.classList.add("hidden");
+      renderCategoryFilters();
+      renderProductGrid();
+      lucide.createIcons();
+    }
+
+    function renderCategoryFilters() {
+      document.querySelectorAll(".main-cat-btn").forEach((btn) => {
+        const cat = btn.getAttribute("data-main-cat");
+        if (cat === state.selectedMainCat) {
+          btn.className = "main-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border bg-sky-500 text-slate-950 border-sky-400 shadow transition min-h-[40px]";
+        } else {
+          btn.className = "main-cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-slate-950/70 hover:bg-slate-800 text-slate-300 border-slate-800 transition min-h-[40px]";
+        }
+      });
+
+      let subCategories = [];
+      if (state.selectedMainCat === "ALL") {
+        subCategories = [...CATEGORY_MAP["淨水器"], ...CATEGORY_MAP["廚房家電"]];
+      } else {
+        subCategories = CATEGORY_MAP[state.selectedMainCat] || [];
+      }
+
+      const subBar = document.getElementById("subCategoryBar");
+      const allChipClass = state.selectedSubCat === "ALL"
+        ? "px-3 py-1.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/50 transition"
+        : "px-3 py-1.5 rounded-full text-xs font-medium bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800 transition";
+
+      const chipsHtml = subCategories.map((sub) => {
+        const active = state.selectedSubCat === sub;
+        const cls = active
+          ? "px-3 py-1.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/50 transition"
+          : "px-3 py-1.5 rounded-full text-xs font-medium bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800 transition";
+        return `<button type="button" onclick="selectSubCategory('${escapeAttr(sub)}')" class="${cls}">${escapeHtml(sub)}</button>`;
+      }).join("");
+
+      subBar.innerHTML = `
+        <span class="text-xs text-slate-500 mr-1">子分類：</span>
+        <button type="button" onclick="selectSubCategory('ALL')" class="${allChipClass}">全部子分類</button>
+        ${chipsHtml}
+      `;
+    }
+
+    function getFilteredProducts() {
+      const q = state.searchQuery.toLowerCase();
+      return state.products.filter((p) => {
+        if (state.selectedMainCat !== "ALL" && p.mainCategory !== state.selectedMainCat) return false;
+        if (state.selectedSubCat !== "ALL" && p.subCategory !== state.selectedSubCat) return false;
+        if (!q) return true;
+
+        const inModel = (p.model || "").toLowerCase().includes(q);
+        const inName = (p.name || "").toLowerCase().includes(q);
+        const inCat = `${p.mainCategory} ${p.subCategory}`.toLowerCase().includes(q);
+        const inIntro = (p.intro || "").toLowerCase().includes(q);
+        const inFaq = (p.faqs || []).some((f) =>
+          (f.q || "").toLowerCase().includes(q) || (f.a || "").toLowerCase().includes(q)
+        );
+        const inQc = (p.quickChecks || []).some((qc) =>
+          (qc.symptom || "").toLowerCase().includes(q) || (qc.steps || "").toLowerCase().includes(q)
+        );
+        const inRepair = (p.repairCases || []).some((r) =>
+          (r.symptom || "").toLowerCase().includes(q) ||
+          (r.causes || "").toLowerCase().includes(q) ||
+          (r.steps || "").toLowerCase().includes(q) ||
+          (r.solution || "").toLowerCase().includes(q)
+        );
+        return inModel || inName || inCat || inIntro || inFaq || inQc || inRepair;
+      });
+    }
+
+    function renderProductGrid() {
+      const filtered = getFilteredProducts();
+      const grid = document.getElementById("productGrid");
+      const emptyEl = document.getElementById("emptyCatalogState");
+      const countEl = document.getElementById("resultCount");
+      const summaryEl = document.getElementById("activeFilterSummary");
+
+      countEl.textContent = String(filtered.length);
+
+      const parts = [];
+      if (state.selectedMainCat !== "ALL") parts.push(state.selectedMainCat);
+      if (state.selectedSubCat !== "ALL") parts.push(state.selectedSubCat);
+      if (state.searchQuery) parts.push(`關鍵字「${state.searchQuery}」`);
+      summaryEl.textContent = parts.length ? `（${parts.join(" / ")}）` : "";
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+
+      grid.innerHTML = filtered.map((p) => {
+        const hasPhoto = Array.isArray(p.photos) && p.photos.length > 0;
+        const photoPreview = hasPhoto
+          ? `<img src="${escapeAttr(p.photos[0])}" alt="${escapeAttr(p.model)}" onerror="this.src='https://placehold.co/600x360/0f172a/94a3b8?text=No+Photo'" class="w-full h-40 object-cover rounded-xl border border-slate-800" />`
+          : `<div class="w-full h-40 rounded-xl bg-slate-950/90 border border-dashed border-slate-800 flex flex-col items-center justify-center text-slate-500 gap-1.5">
+               <i data-lucide="image" class="w-6 h-6 text-slate-600"></i>
+               <span class="text-xs">尚無實機照片</span>
+             </div>`;
+
+        const snippet = getRoleCardSnippet(p, state.currentRole);
+
+        return `
+          <article
+            onclick="openProductDetail('${escapeAttr(p.id)}')"
+            class="group cursor-pointer bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/50 rounded-2xl p-4 flex flex-col justify-between gap-4 transition-all shadow-md hover:shadow-sky-500/10"
+          >
+            <div class="space-y-3">
+              ${photoPreview}
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300">
+                  ${escapeHtml(p.mainCategory)}・${escapeHtml(p.subCategory)}
+                </span>
+                ${hasPhoto ? `<span class="text-[11px] text-sky-400 font-medium">${p.photos.length} 張實機照</span>` : ""}
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white group-hover:text-sky-300 transition leading-snug">
+                  ${escapeHtml(p.model)}
+                </h3>
+                <p class="text-xs sm:text-sm font-medium text-slate-300 mt-0.5">
+                  ${escapeHtml(p.name)}
+                </p>
+              </div>
+              <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                ${escapeHtml(p.intro || "")}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/80 space-y-2">
+              <div class="text-xs text-slate-300 bg-slate-950/70 rounded-xl px-3 py-2 border border-slate-800/70">
+                ${snippet}
+              </div>
+              <div class="flex items-center justify-between text-xs font-semibold text-sky-400 pt-0.5">
+                <span>檢視詳細內容</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function getRoleCardSnippet(product, role) {
+      if (role === "assistant") {
+        const qcCount = (product.quickChecks || []).length;
+        const faqCount = (product.faqs || []).length;
+        return `<span class="text-violet-300 font-semibold">助理重點：</span>${qcCount} 項線上排障・${faqCount} 則常見問答`;
+      }
+      if (role === "tech") {
+        const repCount = (product.repairCases || []).length;
+        return `<span class="text-emerald-300 font-semibold">技術重點：</span>安裝技術說明・${repCount} 筆維修排查案例`;
+      }
+      const firstHighlight = (product.highlights && product.highlights[0]) || "快速掌握型號特色與銷售重點";
+      return `<span class="text-sky-300 font-semibold">銷售重點：</span>${escapeHtml(firstHighlight)}`;
+    }
+
+    // =========================================================================
+    // 9. 產品詳情頁與照片全螢幕燈箱
+    // =========================================================================
+    function openProductDetail(productId) {
+      const exists = state.products.some((p) => p.id === productId);
+      if (!exists) {
+        showToast("找不到該產品資料", "error");
+        return;
+      }
+      state.selectedProductId = productId;
+      state.currentView = "detail";
+      renderAll();
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderProductDetail() {
+      const product = state.products.find((p) => p.id === state.selectedProductId);
+      const container = document.getElementById("productDetailContent");
+      const adminActions = document.getElementById("detailAdminActions");
+
+      if (!product) {
+        backToCatalog();
+        return;
+      }
+
+      if (state.isAdmin) {
+        adminActions.classList.remove("hidden");
+      } else {
+        adminActions.classList.add("hidden");
+      }
+
+      const role = state.currentRole || "sales";
+      const roleInfo = ROLE_META[role];
+      const photos = Array.isArray(product.photos) ? product.photos : [];
+
+      let photoGalleryHtml = "";
+      if (photos.length > 0) {
+        const thumbs = photos.map((src, idx) => `
+          <button
+            type="button"
+            onclick="openPhotoLightbox('${escapeAttr(product.id)}', ${idx})"
+            class="group relative aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-800 hover:border-sky-400 transition focus:outline-none"
+          >
+            <img
+              src="${escapeAttr(src)}"
+              alt="${escapeAttr(product.model)} 實體照片 ${idx + 1}"
+              onerror="this.src='https://placehold.co/600x400/0f172a/94a3b8?text=Image+Load+Error'"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-200"
+            />
+            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition flex items-center justify-center">
+              <span class="opacity-0 group-hover:opacity-100 px-2.5 py-1 rounded-lg bg-slate-950/90 text-white text-xs font-semibold flex items-center gap-1 shadow">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> 點擊放大
+              </span>
+            </div>
+          </button>
+        `).join("");
+
+        photoGalleryHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${thumbs}</div>`;
+      } else {
+        photoGalleryHtml = `
+          <div class="rounded-2xl bg-slate-950/80 border border-dashed border-slate-800 p-6 text-center space-y-2">
+            <div class="w-11 h-11 rounded-xl bg-slate-900 text-slate-400 flex items-center justify-center mx-auto border border-slate-800">
+              <i data-lucide="camera-off" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-300">此型號尚未上傳產品實體照片</p>
+            <p class="text-xs text-slate-500">
+              ${state.isAdmin ? "請點擊上方「編輯產品與照片」上傳實機照片。" : "管理員上傳實機照片後，此處將自動即時顯示。"}
+            </p>
+          </div>
+        `;
+      }
+
+      const introCardHtml = `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              ${escapeHtml(product.mainCategory)} / ${escapeHtml(product.subCategory)}
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold ${roleInfo.badgeClass}">
+              目前視角：${roleInfo.label}
+            </span>
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${escapeHtml(product.model)}</h1>
+            <p class="text-sm sm:text-base font-medium text-slate-300 mt-1">${escapeHtml(product.name)}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-800/80 space-y-1.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">產品簡介</h2>
+            <p class="text-sm text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(product.intro || "")}</p>
+          </div>
+        </div>
+      `;
+
+      const photoCardHtml = `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="images" class="w-5 h-5 text-sky-400"></i>
+              <span>產品實體照片畫廊</span>
+            </h2>
+            <span class="text-xs text-slate-400">${photos.length} 張</span>
+          </div>
+          ${photoGalleryHtml}
+        </div>
+      `;
+
+      let roleSpecificHtml = "";
+      if (role === "sales") {
+        const highlights = Array.isArray(product.highlights) ? product.highlights : [];
+        const itemsHtml = highlights.length
+          ? highlights.map((h) => `
+              <li class="flex items-start gap-2.5 text-sm text-slate-200">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400 shrink-0 mt-1"></i>
+                <span class="leading-relaxed">${escapeHtml(h)}</span>
+              </li>
+            `).join("")
+          : '<p class="text-xs text-slate-400">尚未填寫核心銷售重點。</p>';
+
+        roleSpecificHtml = `
+          <div class="bg-slate-900/90 border border-sky-500/30 rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-base sm:text-lg font-bold text-sky-300 flex items-center gap-2">
+              <i data-lucide="award" class="w-5 h-5"></i>
+              <span>核心銷售重點</span>
+            </h2>
+            <ul class="space-y-2.5">${itemsHtml}</ul>
+          </div>
+        `;
+      } else if (role === "assistant") {
+        const quickChecks = Array.isArray(product.quickChecks) ? product.quickChecks : [];
+        const faqs = Array.isArray(product.faqs) ? product.faqs : [];
+
+        const qcHtml = quickChecks.length
+          ? quickChecks.map((qc, idx) => {
+              const qcReply = `【${product.model} 線上簡易排查｜${qc.symptom}】\n${qc.steps}`;
+              return `
+                <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+                  <div class="flex items-start justify-between gap-3">
+                    <p class="text-sm font-bold text-violet-200">排查 ${idx + 1}：${escapeHtml(qc.symptom)}</p>
+                    <button
+                      type="button"
+                      onclick="copyReplyText(${escapeAttr(JSON.stringify(qcReply))})"
+                      class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 text-xs font-semibold shrink-0 transition"
+                    >
+                      <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                      <span>一鍵複製回覆</span>
+                    </button>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(qc.steps)}</p>
+                </div>
+              `;
+            }).join("")
+          : '<p class="text-xs text-slate-400">尚未新增簡易線上故障排除步驟。</p>';
+
+        const faqHtml = faqs.length
+          ? faqs.map((f, idx) => {
+              const replyText = `【${product.model} ${product.name}】\n問：${f.q}\n答：${f.a}`;
+              return `
+                <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+                  <div class="flex items-start justify-between gap-3">
+                    <p class="text-sm font-bold text-white">Q${idx + 1}. ${escapeHtml(f.q)}</p>
+                    <button
+                      type="button"
+                      onclick="copyReplyText(${escapeAttr(JSON.stringify(replyText))})"
+                      class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 text-xs font-semibold shrink-0 transition"
+                    >
+                      <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                      <span>一鍵複製回覆</span>
+                    </button>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(f.a)}</p>
+                </div>
+              `;
+            }).join("")
+          : '<p class="text-xs text-slate-400">尚未新增產品常見問題（FAQ）。</p>';
+
+        roleSpecificHtml = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-slate-900/90 border border-violet-500/30 rounded-2xl p-5 sm:p-6 space-y-4">
+              <h2 class="text-base sm:text-lg font-bold text-violet-300 flex items-center gap-2">
+                <i data-lucide="message-square-check" class="w-5 h-5"></i>
+                <span>簡易線上故障排除（引導客戶自檢步驟）</span>
+              </h2>
+              <div class="space-y-3">${qcHtml}</div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-violet-500/30 rounded-2xl p-5 sm:p-6 space-y-4">
+              <h2 class="text-base sm:text-lg font-bold text-violet-300 flex items-center gap-2">
+                <i data-lucide="help-circle" class="w-5 h-5"></i>
+                <span>產品常見問題（FAQ）</span>
+              </h2>
+              <div class="space-y-3">${faqHtml}</div>
+            </div>
+          </div>
+        `;
+      } else if (role === "tech") {
+        const repairs = Array.isArray(product.repairCases) ? product.repairCases : [];
+        const repairCardsHtml = repairs.length
+          ? repairs.map((r, idx) => `
+              <details open class="group bg-slate-950/80 border border-slate-800 open:border-emerald-500/40 rounded-xl overflow-hidden transition">
+                <summary class="cursor-pointer list-none p-4 flex items-center justify-between gap-3 hover:bg-slate-900/60 transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                      故障現象 ${idx + 1}
+                    </span>
+                    <span class="text-sm font-bold text-white truncate">${escapeHtml(r.symptom)}</span>
+                  </div>
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0"></i>
+                </summary>
+                <div class="px-4 pb-4 pt-2 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                  <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+                    <p class="font-bold text-amber-300 flex items-center gap-1.5">
+                      <i data-lucide="alert-triangle" class="w-4 h-4"></i> 可能原因
+                    </p>
+                    <p class="text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(r.causes || "")}</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+                    <p class="font-bold text-sky-300 flex items-center gap-1.5">
+                      <i data-lucide="list-checks" class="w-4 h-4"></i> 現場排查步驟
+                    </p>
+                    <p class="text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(r.steps || "")}</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+                    <p class="font-bold text-emerald-300 flex items-center gap-1.5">
+                      <i data-lucide="wrench" class="w-4 h-4"></i> 維修處理與零件建議
+                    </p>
+                    <p class="text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(r.solution || "")}</p>
+                  </div>
+                </div>
+              </details>
+            `).join("")
+          : '<p class="text-xs text-slate-400">尚未新增常見維修狀況案例。</p>';
+
+        roleSpecificHtml = `
+          <div class="space-y-6">
+            <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-5 sm:p-6 space-y-3">
+              <h2 class="text-base sm:text-lg font-bold text-emerald-300 flex items-center gap-2">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+                <span>使用與安裝技術說明</span>
+              </h2>
+              <p class="text-sm text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(product.usageGuide || "尚未填寫使用與安裝技術說明。")}</p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base sm:text-lg font-bold text-emerald-300 flex items-center gap-2">
+                  <i data-lucide="stethoscope" class="w-5 h-5"></i>
+                  <span>常見維修狀況（現象 → 可能原因 → 排查步驟 → 維修處理與零件建議）</span>
+                </h2>
+                <span class="text-xs text-slate-400">${repairs.length} 筆</span>
+              </div>
+              <div class="space-y-3">${repairCardsHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = introCardHtml + photoCardHtml + roleSpecificHtml;
+    }
+
+    function openPhotoLightbox(productId, index) {
+      const product = state.products.find((p) => p.id === productId);
+      if (!product || !Array.isArray(product.photos) || product.photos.length === 0) return;
+
+      state.lightboxProductId = productId;
+      state.lightboxIndex = Math.max(0, Math.min(index, product.photos.length - 1));
+      updateLightboxView();
+      document.getElementById("photoLightboxModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closePhotoLightbox() {
+      document.getElementById("photoLightboxModal").classList.add("hidden");
+      state.lightboxProductId = null;
+    }
+
+    function stepLightbox(delta) {
+      const product = state.products.find((p) => p.id === state.lightboxProductId);
+      if (!product || !product.photos || product.photos.length === 0) return;
+      const total = product.photos.length;
+      state.lightboxIndex = (state.lightboxIndex + delta + total) % total;
+      updateLightboxView();
+    }
+
+    function updateLightboxView() {
+      const product = state.products.find((p) => p.id === state.lightboxProductId);
+      if (!product || !product.photos || product.photos.length === 0) return;
+
+      const photos = product.photos;
+      document.getElementById("lightboxImage").src = photos[state.lightboxIndex];
+      document.getElementById("lightboxCaption").textContent = `${product.model}（${product.name}）— 第 ${state.lightboxIndex + 1} / ${photos.length} 張`;
+
+      const strip = document.getElementById("lightboxThumbStrip");
+      strip.innerHTML = photos.map((src, idx) => {
+        const activeClass = idx === state.lightboxIndex
+          ? "border-sky-400 ring-2 ring-sky-400/40 opacity-100"
+          : "border-slate-700 opacity-60 hover:opacity-100";
+        return `
+          <button type="button" onclick="openPhotoLightbox('${escapeAttr(product.id)}', ${idx})" class="w-14 h-10 rounded-lg overflow-hidden border ${activeClass} shrink-0 transition">
+            <img src="${escapeAttr(src)}" alt="縮圖 ${idx + 1}" class="w-full h-full object-cover" />
+          </button>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 10. 管理員產品編輯器（新增、編輯、刪除、照片壓縮與容量監控）
+    // =========================================================================
+    function editCurrentDetailProduct() {
+      if (!requireAdmin()) return;
+      const product = state.products.find((p) => p.id === state.selectedProductId);
+      if (product) openProductEditor(product);
+    }
+
+    function deleteCurrentDetailProduct() {
+      if (!requireAdmin()) return;
+      const product = state.products.find((p) => p.id === state.selectedProductId);
+      if (!product) return;
+
+      openConfirmDialog(
+        "刪除產品資料",
+        `確定要從雲端永久刪除「${product.model}｜${product.name}」嗎？刪除後所有裝置將同步移除此筆資料。`,
+        async () => {
+          try {
+            if (state.db && state.user) {
+              const targetRef = doc(state.db, "artifacts", appId, "public", "data", "products", product.id);
+              await deleteDoc(targetRef);
+            } else {
+              state.products = state.products.filter((p) => p.id !== product.id);
+            }
+            state.selectedProductId = null;
+            state.currentView = "catalog";
+            renderAll();
+            lucide.createIcons();
+            showToast("已從雲端刪除產品資料", "success");
+          } catch (err) {
+            console.error("刪除失敗:", err);
+            showToast("刪除失敗，請稍後再試", "error");
+          }
+        }
+      );
+    }
+
+    function openProductEditor(product) {
+      if (!requireAdmin()) return;
+
+      const isEdit = Boolean(product);
+      document.getElementById("editorModalTitle").textContent = isEdit
+        ? `編輯產品：${product.model}`
+        : "新增產品";
+
+      document.getElementById("editProductId").value = isEdit ? product.id : "";
+      const mainCat = isEdit && CATEGORY_MAP[product.mainCategory] ? product.mainCategory : "淨水器";
+      document.getElementById("editMainCategory").value = mainCat;
+      populateSubCategorySelect(mainCat, isEdit ? product.subCategory : null);
+
+      document.getElementById("editModel").value = isEdit ? (product.model || "") : "";
+      document.getElementById("editName").value = isEdit ? (product.name || "") : "";
+      document.getElementById("editIntro").value = isEdit ? (product.intro || "") : "";
+      document.getElementById("editHighlights").value = isEdit && Array.isArray(product.highlights)
+        ? product.highlights.join("\n")
+        : "";
+      document.getElementById("editUsageGuide").value = isEdit ? (product.usageGuide || "") : "";
+      document.getElementById("photoUrlInput").value = "";
+
+      state.editorPhotos = isEdit && Array.isArray(product.photos) ? [...product.photos] : [];
+      renderEditorPhotos();
+
+      const qcContainer = document.getElementById("editorQuickCheckContainer");
+      qcContainer.innerHTML = "";
+      const qcs = isEdit && Array.isArray(product.quickChecks) && product.quickChecks.length ? product.quickChecks : [{ symptom: "", steps: "" }];
+      qcs.forEach((q) => addEditorQuickCheckItem(q.symptom, q.steps));
+
+      const faqContainer = document.getElementById("editorFaqContainer");
+      faqContainer.innerHTML = "";
+      const faqs = isEdit && Array.isArray(product.faqs) && product.faqs.length ? product.faqs : [{ q: "", a: "" }];
+      faqs.forEach((f) => addEditorFaqItem(f.q, f.a));
+
+      const repContainer = document.getElementById("editorRepairContainer");
+      repContainer.innerHTML = "";
+      const reps = isEdit && Array.isArray(product.repairCases) && product.repairCases.length
+        ? product.repairCases
+        : [{ symptom: "", causes: "", steps: "", solution: "" }];
+      reps.forEach((r) => addEditorRepairItem(r.symptom, r.causes, r.steps, r.solution));
+
+      updateDocSizeIndicator();
+      document.getElementById("productEditorModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeProductEditor() {
+      document.getElementById("productEditorModal").classList.add("hidden");
+      state.editorPhotos = [];
+    }
+
+    function handleMainCategoryChange() {
+      const mainCat = document.getElementById("editMainCategory").value;
+      populateSubCategorySelect(mainCat, null);
+    }
+
+    function populateSubCategorySelect(mainCat, preferredSub) {
+      const select = document.getElementById("editSubCategory");
+      const subs = CATEGORY_MAP[mainCat] || [];
+      select.innerHTML = subs.map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("");
+      if (preferredSub && subs.includes(preferredSub)) {
+        select.value = preferredSub;
+      } else if (subs.length > 0) {
+        select.value = subs[0];
+      }
+    }
+
+    // 圖片自動壓縮轉為最佳化 JPEG DataURL（兼顧清晰度與 Firestore 1MB 單筆限制）
+    async function handlePhotoFileSelect(event) {
+      if (!requireAdmin()) {
+        event.target.value = "";
+        return;
+      }
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      let addedCount = 0;
+      for (const file of files) {
+        if (!file.type.startsWith("image/")) continue;
+        try {
+          const compressedDataUrl = await compressImageFile(file, 960, 0.72);
+          state.editorPhotos.push(compressedDataUrl);
+          addedCount++;
+        } catch (err) {
+          console.error("圖片壓縮失敗:", err);
+          showToast(`圖片「${file.name}」處理失敗`, "error");
+        }
+      }
+
+      event.target.value = "";
+      renderEditorPhotos();
+      updateDocSizeIndicator();
+      lucide.createIcons();
+
+      if (addedCount > 0) {
+        showToast(`已新增 ${addedCount} 張實體照片（已自動壓縮優化）`, "success");
+      }
+    }
+
+    function compressImageFile(file, maxEdge, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxEdge || height > maxEdge) {
+              if (width >= height) {
+                height = Math.round((height * maxEdge) / width);
+                width = maxEdge;
+              } else {
+                width = Math.round((width * maxEdge) / height);
+                height = maxEdge;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addPhotoFromUrl() {
+      if (!requireAdmin()) return;
+      const input = document.getElementById("photoUrlInput");
+      const url = input.value.trim();
+      if (!url) {
+        showToast("請先輸入圖片網址", "error");
+        return;
+      }
+      if (!/^https?:\/\//i.test(url)) {
+        showToast("請輸入有效的 http:// 或 https:// 圖片網址", "error");
+        return;
+      }
+      state.editorPhotos.push(url);
+      input.value = "";
+      renderEditorPhotos();
+      updateDocSizeIndicator();
+      lucide.createIcons();
+      showToast("已加入外部圖片網址", "success");
+    }
+
+    function removeEditorPhoto(index) {
+      state.editorPhotos.splice(index, 1);
+      renderEditorPhotos();
+      updateDocSizeIndicator();
+      lucide.createIcons();
+    }
+
+    function moveEditorPhoto(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= state.editorPhotos.length) return;
+      const temp = state.editorPhotos[index];
+      state.editorPhotos[index] = state.editorPhotos[target];
+      state.editorPhotos[target] = temp;
+      renderEditorPhotos();
+      lucide.createIcons();
+    }
+
+    function renderEditorPhotos() {
+      const list = document.getElementById("editorPhotoList");
+      if (!state.editorPhotos.length) {
+        list.innerHTML = `<p class="col-span-full text-xs text-slate-500 py-2">尚未加入任何實體照片。</p>`;
+        return;
+      }
+
+      list.innerHTML = state.editorPhotos.map((src, idx) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-2 space-y-2">
+          <div class="aspect-video rounded-lg overflow-hidden bg-slate-950">
+            <img src="${escapeAttr(src)}" alt="預覽 ${idx + 1}" class="w-full h-full object-cover" />
+          </div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] text-slate-400 font-medium">#${idx + 1}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="moveEditorPhoto(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="p-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200" title="往前">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="moveEditorPhoto(${idx}, 1)" ${idx === state.editorPhotos.length - 1 ? "disabled" : ""} class="p-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200" title="往後">
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="removeEditorPhoto(${idx})" class="p-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300" title="移除">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function collectEditorPayload() {
+      const existingId = document.getElementById("editProductId").value.trim();
+      const mainCategory = document.getElementById("editMainCategory").value;
+      const subCategory = document.getElementById("editSubCategory").value;
+      const model = document.getElementById("editModel").value.trim();
+      const name = document.getElementById("editName").value.trim();
+      const intro = document.getElementById("editIntro").value.trim();
+      const highlights = document.getElementById("editHighlights").value
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const usageGuide = document.getElementById("editUsageGuide").value.trim();
+
+      const quickChecks = Array.from(document.querySelectorAll(".editor-qc-row"))
+        .map((row) => ({
+          symptom: row.querySelector(".qc-symptom").value.trim(),
+          steps: row.querySelector(".qc-steps").value.trim()
+        }))
+        .filter((qc) => qc.symptom || qc.steps);
+
+      const faqs = Array.from(document.querySelectorAll(".editor-faq-row"))
+        .map((row) => ({
+          q: row.querySelector(".faq-q").value.trim(),
+          a: row.querySelector(".faq-a").value.trim()
+        }))
+        .filter((f) => f.q || f.a);
+
+      const repairCases = Array.from(document.querySelectorAll(".editor-rep-row"))
+        .map((row) => ({
+          symptom: row.querySelector(".rep-symptom").value.trim(),
+          causes: row.querySelector(".rep-causes").value.trim(),
+          steps: row.querySelector(".rep-steps").value.trim(),
+          solution: row.querySelector(".rep-solution").value.trim()
+        }))
+        .filter((r) => r.symptom || r.causes || r.steps || r.solution);
+
+      return {
+        id: existingId || `seilei-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        mainCategory,
+        subCategory,
+        model,
+        name,
+        photos: [...state.editorPhotos],
+        intro,
+        highlights,
+        quickChecks,
+        faqs,
+        usageGuide,
+        repairCases,
+        updatedAt: Date.now()
+      };
+    }
+
+    function updateDocSizeIndicator() {
+      const payload = collectEditorPayload();
+      const bytes = new Blob([JSON.stringify(payload)]).size;
+      const kb = Math.round(bytes / 1024);
+      const maxKb = Math.round(MAX_DOC_BYTES / 1024);
+      const pct = Math.min(100, Math.round((bytes / MAX_DOC_BYTES) * 100));
+
+      const label = document.getElementById("docSizeLabel");
+      const bar = document.getElementById("docSizeBar");
+      const saveBtn = document.getElementById("saveProductBtn");
+
+      label.textContent = `${kb} KB / ${maxKb} KB (${pct}%)`;
+      bar.style.width = `${pct}%`;
+
+      if (bytes > MAX_DOC_BYTES) {
+        label.className = "font-bold text-rose-400";
+        bar.className = "h-full bg-rose-500 transition-all duration-200";
+        saveBtn.disabled = true;
+        saveBtn.classList.add("opacity-50", "cursor-not-allowed");
+      } else if (pct >= 80) {
+        label.className = "font-semibold text-amber-300";
+        bar.className = "h-full bg-amber-400 transition-all duration-200";
+        saveBtn.disabled = false;
+        saveBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      } else {
+        label.className = "font-semibold text-emerald-400";
+        bar.className = "h-full bg-emerald-500 transition-all duration-200";
+        saveBtn.disabled = false;
+        saveBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      }
+    }
+
+    function addEditorQuickCheckItem(symptom = "", steps = "") {
+      const container = document.getElementById("editorQuickCheckContainer");
+      const div = document.createElement("div");
+      div.className = "editor-qc-row p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2";
+      div.innerHTML = `
+        <div class="flex items-center gap-2">
+          <input type="text" oninput="updateDocSizeIndicator()" value="${escapeAttr(symptom)}" placeholder="客戶反映狀況（例如：不出水、點不著火）" class="qc-symptom flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white outline-none" />
+          <button type="button" onclick="this.closest('.editor-qc-row').remove(); updateDocSizeIndicator();" class="p-1.5 text-slate-400 hover:text-rose-400" title="移除">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="引導客戶線上自檢步驟..." class="qc-steps w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white outline-none">${escapeHtml(steps)}</textarea>
+      `;
+      container.appendChild(div);
+      lucide.createIcons();
+    }
+
+    function addEditorFaqItem(q = "", a = "") {
+      const container = document.getElementById("editorFaqContainer");
+      const div = document.createElement("div");
+      div.className = "editor-faq-row p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2";
+      div.innerHTML = `
+        <div class="flex items-center gap-2">
+          <input type="text" oninput="updateDocSizeIndicator()" value="${escapeAttr(q)}" placeholder="常見問題內容（Q）" class="faq-q flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white outline-none" />
+          <button type="button" onclick="this.closest('.editor-faq-row').remove(); updateDocSizeIndicator();" class="p-1.5 text-slate-400 hover:text-rose-400" title="移除">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="客服回覆話術／解答（A）" class="faq-a w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white outline-none">${escapeHtml(a)}</textarea>
+      `;
+      container.appendChild(div);
+      lucide.createIcons();
+    }
+
+    function addEditorRepairItem(symptom = "", causes = "", steps = "", solution = "") {
+      const container = document.getElementById("editorRepairContainer");
+      const div = document.createElement("div");
+      div.className = "editor-rep-row p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5";
+      div.innerHTML = `
+        <div class="flex items-center gap-2">
+          <input type="text" oninput="updateDocSizeIndicator()" value="${escapeAttr(symptom)}" placeholder="故障現象（例如：純水流量偏低、點不著火）" class="rep-symptom flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white outline-none" />
+          <button type="button" onclick="this.closest('.editor-rep-row').remove(); updateDocSizeIndicator();" class="p-1.5 text-slate-400 hover:text-rose-400" title="移除">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="可能原因" class="rep-causes px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white outline-none">${escapeHtml(causes)}</textarea>
+          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="現場排查步驟" class="rep-steps px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white outline-none">${escapeHtml(steps)}</textarea>
+          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="維修處理與零件建議" class="rep-solution px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white outline-none">${escapeHtml(solution)}</textarea>
+        </div>
+      `;
+      container.appendChild(div);
+      lucide.createIcons();
+    }
+
+    async function saveProductForm(event) {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+
+      const productData = collectEditorPayload();
+      const bytes = new Blob([JSON.stringify(productData)]).size;
+      if (bytes > MAX_DOC_BYTES) {
+        showToast("照片總容量超過 950 KB 上限，請減少照片張數後再儲存", "error");
+        return;
+      }
+
+      const saveBtn = document.getElementById("saveProductBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "雲端同步中...";
+
+      try {
+        if (state.db && state.user) {
+          const itemRef = doc(state.db, "artifacts", appId, "public", "data", "products", productData.id);
+          await setDoc(itemRef, productData);
+        } else {
+          const exists = state.products.some((p) => p.id === productData.id);
+          state.products = exists
+            ? state.products.map((p) => (p.id === productData.id ? productData : p))
+            : [productData, ...state.products];
+        }
+
+        state.selectedProductId = productData.id;
+        closeProductEditor();
+        renderAll();
+        lucide.createIcons();
+        showToast("已儲存並即時同步至所有裝置！", "success");
+      } catch (err) {
+        console.error("儲存產品失敗:", err);
+        showToast("儲存失敗，請檢查網路連線或縮減照片大小", "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "儲存並即時同步";
+      }
+    }
+
+    // =========================================================================
+    // 11. 備份匯出、彈窗與工具函式
+    // =========================================================================
+    function exportJsonBackup() {
+      if (!requireAdmin()) return;
+      try {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          system: "世磊實業產品知識庫與維修排查查詢系統",
+          products: state.products
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `seilei-kb-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("已匯出 JSON 備份檔", "success");
+      } catch (err) {
+        console.error("匯出失敗:", err);
+        showToast("匯出失敗", "error");
+      }
+    }
+
+    function openDeployGuideModal() {
+      document.getElementById("deployGuideModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeDeployGuideModal() {
+      document.getElementById("deployGuideModal").classList.add("hidden");
+    }
+
+    function openConfirmDialog(title, message, onConfirm) {
+      state.confirmCallback = onConfirm;
+      document.getElementById("confirmDialogTitle").textContent = title;
+      document.getElementById("confirmDialogMessage").textContent = message;
+      document.getElementById("confirmDialogModal").classList.remove("hidden");
+    }
+
+    function closeConfirmDialog() {
+      state.confirmCallback = null;
+      document.getElementById("confirmDialogModal").classList.add("hidden");
+    }
+
+    document.getElementById("confirmDialogOkBtn").addEventListener("click", async () => {
+      const cb = state.confirmCallback;
+      closeConfirmDialog();
+      if (typeof cb === "function") await cb();
+    });
+
+    function copyReplyText(text) {
+      if (!text) return;
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(temp);
+        if (ok) {
+          showToast("已複製回覆話術到剪貼簿", "success");
+        } else {
+          showToast("複製失敗，請手動選取文字", "error");
+        }
+      } catch (err) {
+        showToast("複製失敗，請手動選取文字", "error");
+      }
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styleMap = {
+        success: "bg-emerald-950/95 border-emerald-500/50 text-emerald-200",
+        error: "bg-rose-950/95 border-rose-500/50 text-rose-200",
+        info: "bg-slate-900/95 border-slate-700 text-slate-200"
+      };
+      toast.className = `px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all ${styleMap[type] || styleMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // 將函式掛載到 window 供 HTML inline 事件呼叫
+    Object.assign(window, {
+      selectRole,
+      goHome,
+      backToCatalog,
+      handleAdminClick,
+      closeAdminLoginModal,
+      submitAdminLogin,
+      openChangePasswordModal,
+      closeChangePasswordModal,
+      submitChangePassword,
+      selectMainCategory,
+      selectSubCategory,
+      handleSearchInput,
+      clearSearch,
+      resetFilters,
+      openProductDetail,
+      openPhotoLightbox,
+      closePhotoLightbox,
+      stepLightbox,
+      editCurrentDetailProduct,
+      deleteCurrentDetailProduct,
+      openProductEditor,
+      closeProductEditor,
+      handleMainCategoryChange,
+      handlePhotoFileSelect,
+      addPhotoFromUrl,
+      removeEditorPhoto,
+      moveEditorPhoto,
+      addEditorQuickCheckItem,
+      addEditorFaqItem,
+      addEditorRepairItem,
+      updateDocSizeIndicator,
+      saveProductForm,
+      exportJsonBackup,
+      openDeployGuideModal,
+      closeDeployGuideModal,
+      closeConfirmDialog,
+      copyReplyText
+    });
+
+    // 啟動系統
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      initCloudSystem();
+    });
+  </script>
+</body>
+</html>
