@@ -105,7 +105,7 @@
         <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 shrink-0">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
         </span>
-        <span><strong>管理員編輯模式</strong>：新增產品、分類調整或更改密碼皆會即時同步給所有線上裝置。</span>
+        <span><strong>管理員編輯模式</strong>：新增產品、維修圖庫、分類調整或更改密碼皆會即時同步給所有線上裝置。</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="openProductEditor(null)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition min-h-[38px]">
@@ -126,13 +126,17 @@
         </button>
         <button type="button" onclick="exportJsonBackup()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition min-h-[38px]">
           <i data-lucide="download" class="w-4 h-4"></i>
-          <span>匯出備份</span>
+          <span>匯出資料備份</span>
         </button>
         <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition cursor-pointer min-h-[38px]">
           <i data-lucide="upload" class="w-4 h-4"></i>
-          <span>匯入備份</span>
+          <span>匯入資料備份</span>
           <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
         </label>
+        <button type="button" onclick="backupSourceCode()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-500/25 hover:bg-violet-500/40 text-violet-200 text-xs sm:text-sm font-bold border border-violet-400/40 transition min-h-[38px]" title="下載完整單頁 HTML 網頁程式碼留底">
+          <i data-lucide="file-code-2" class="w-4 h-4"></i>
+          <span>備份程式碼 (.html)</span>
+        </button>
       </div>
     </div>
   </section>
@@ -229,12 +233,12 @@
             <div>
               <h2 class="text-xl font-bold text-white group-hover:text-emerald-300 transition">我是技術人員</h2>
               <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
-                查看使用與安裝技術說明、常見維修狀況，展開掌握現象、可能原因、排查步驟與維修建議。
+                查看使用與安裝技術說明、常見維修狀況與故障部位實拍圖，快速比對排查步驟與維修建議。
               </p>
             </div>
           </div>
           <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-emerald-400">
-            <span>技術安裝說明・現場維修排查案例</span>
+            <span>技術安裝說明・維修排查圖文案例</span>
             <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
           </div>
         </button>
@@ -482,7 +486,7 @@
     </div>
   </div>
 
-  <!-- 3. 大分類與子分類管理 Modal（新增功能） -->
+  <!-- 3. 大分類與子分類管理 Modal -->
   <div id="categoryManagerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full mx-auto my-6 shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
@@ -575,7 +579,7 @@
     </div>
   </div>
 
-  <!-- 5. 新增 / 編輯產品 Modal（含多張照片上限 5 張、設為主圖、即時容量顯示） -->
+  <!-- 5. 新增 / 編輯產品 Modal（含產品主圖與技術維修狀況多張照片） -->
   <div id="productEditorModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full mx-auto my-4 shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between">
@@ -652,7 +656,7 @@
           <!-- 雲端文件容量指示 -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-400">單筆產品資料總容量（上限 950 KB，確保雲端穩定寫入）</span>
+              <span class="text-slate-400">單筆產品資料總容量（含產品照與維修案例照，上限 950 KB）</span>
               <span id="docSizeLabel" class="font-semibold text-emerald-400">0 KB / 950 KB (0%)</span>
             </div>
             <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
@@ -708,11 +712,11 @@
           </div>
         </div>
 
-        <!-- 技術人員視角欄位 -->
+        <!-- 技術人員視角欄位（支援每筆維修案例新增多張參考照片） -->
         <div class="bg-slate-950/50 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
           <h4 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
             <i data-lucide="wrench" class="w-4 h-4"></i>
-            <span>技術人員資訊（使用與安裝技術說明 & 常見維修狀況）</span>
+            <span>技術人員資訊（使用與安裝技術說明 & 常見維修狀況＋多圖對照）</span>
           </h4>
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">使用與安裝技術說明</label>
@@ -721,12 +725,12 @@
 
           <div class="space-y-3 pt-2 border-t border-slate-800/80">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-300">常見維修狀況排查紀錄</span>
+              <span class="text-xs font-semibold text-slate-300">常見維修狀況排查紀錄（每筆案例可上傳多張故障部位／零件實拍圖）</span>
               <button type="button" onclick="addEditorRepairItem()" class="text-xs text-emerald-300 hover:text-emerald-200 flex items-center gap-1 font-semibold">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增維修案例
               </button>
             </div>
-            <div id="editorRepairContainer" class="space-y-3"></div>
+            <div id="editorRepairContainer" class="space-y-4"></div>
           </div>
         </div>
 
@@ -743,7 +747,7 @@
     </div>
   </div>
 
-  <!-- 6. 產品照片全螢幕燈箱 Modal -->
+  <!-- 6. 產品與維修照片全螢幕燈箱 Modal -->
   <div id="photoLightboxModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6">
     <div class="flex items-center justify-between text-white">
       <div id="lightboxCaption" class="text-xs sm:text-sm font-medium text-slate-300"></div>
@@ -765,7 +769,7 @@
       <img
         id="lightboxImage"
         src=""
-        alt="產品實體照片放大檢視"
+        alt="照片放大檢視"
         class="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl border border-slate-800"
       />
 
@@ -884,16 +888,36 @@
       },
       tech: {
         label: "技術人員",
-        desc: "提供使用與安裝技術說明、常見維修狀況（現象 → 可能原因 → 排查步驟 → 維修處理與零件建議）。",
+        desc: "提供使用與安裝技術說明、常見維修狀況（現象 → 可能原因 → 排查步驟 → 維修處理與零件建議＋實拍圖）。",
         badgeClass: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
       }
     };
 
     const DEFAULT_ADMIN_PASSWORD = "1234";
     const MAX_PHOTOS_PER_PRODUCT = 5;
+    const MAX_PHOTOS_PER_REPAIR = 6;
     const MAX_DOC_BYTES = 950 * 1024;
     const LOCAL_PRODUCTS_KEY = "shihlei_kb_products_v2";
     const LOCAL_CONFIG_KEY = "shihlei_kb_config_v2";
+
+    // 向下相容標準化產品資料（確保舊版無 repairCase.photos 欄位也能正常顯示）
+    function normalizeProduct(raw) {
+      const p = { ...raw };
+      p.photos = Array.isArray(p.photos) ? p.photos : [];
+      p.highlights = Array.isArray(p.highlights) ? p.highlights : [];
+      p.quickChecks = Array.isArray(p.quickChecks) ? p.quickChecks : [];
+      p.faqs = Array.isArray(p.faqs) ? p.faqs : [];
+      p.repairCases = Array.isArray(p.repairCases)
+        ? p.repairCases.map((rc) => ({
+            symptom: rc?.symptom || "",
+            causes: rc?.causes || "",
+            steps: rc?.steps || "",
+            solution: rc?.solution || "",
+            photos: Array.isArray(rc?.photos) ? rc.photos : []
+          }))
+        : [];
+      return p;
+    }
 
     // =========================================================================
     // 3. 內建世磊實業產品資料庫（完整型號清單）
@@ -932,7 +956,8 @@
               symptom: "快接頭或濾瓶接縫處滲水",
               causes: "1. PE 水管未插到底或管口切面不平整。\n2. O 型密封圈老化、變形或卡榫未確實扣緊。",
               steps: "Step 1：關閉進水球閥並擦乾周圍水漬，確認滲漏點。\nStep 2：拔除管線檢查切口是否平整，重新剪平並插到底扣上卡榫。\nStep 3：重新開水加壓測試 3 分鐘觀察是否滲漏。",
-              solution: "重新插緊管線或更換老化 O 型環／快接頭零件。"
+              solution: "重新插緊管線或更換老化 O 型環／快接頭零件。",
+              photos: []
             }
           ],
           updatedAt: 1700000001
@@ -968,7 +993,8 @@
               symptom: "出水量明顯變小",
               causes: "1. 第一道前置或主濾芯攔截雜質飽和堵塞。\n2. 進水球閥未全開或鵝頸龍頭出水嘴起泡器堵塞。",
               steps: "Step 1：確認進水球閥全開且管線無折彎。\nStep 2：拆下龍頭出水嘴檢查是否有水垢或泥沙堵塞。\nStep 3：比對濾芯安裝日期與過濾壓降。",
-              solution: "清理龍頭出水嘴並更換堵塞之濾芯（建議備齊該系列專用濾芯組）。"
+              solution: "清理龍頭出水嘴並更換堵塞之濾芯（建議備齊該系列專用濾芯組）。",
+              photos: []
             }
           ],
           updatedAt: 1700000002
@@ -1004,7 +1030,8 @@
               symptom: "無法加熱或觸控龍頭無顯示／無反應",
               causes: "1. 龍頭訊號線接頭鬆脫或受潮。\n2. 過熱保護開關跳脫、加熱管異常或溫控感測器故障。",
               steps: "Step 1：檢查廚下插座供電與龍頭訊號線插接狀態。\nStep 2：斷電後檢測加熱管阻值、溫度感測器與防乾燒保護器。",
-              solution: "重新插緊訊號線或復歸／更換過熱保護器、加熱管或觸控龍頭組件。"
+              solution: "重新插緊訊號線或復歸／更換過熱保護器、加熱管或觸控龍頭組件。",
+              photos: []
             }
           ],
           updatedAt: 1700000003
@@ -1040,7 +1067,8 @@
               symptom: "漏水警報或無法加熱",
               causes: "1. 底部漏水感測器偵測到水氣或接頭滲水。\n2. 加熱器、水位探針結垢或主控板異常。",
               steps: "Step 1：關閉進水並拔除電源，檢查底座漏水盤與管路接頭。\nStep 2：清理水位感測探針水垢，量測加熱管與繼電器輸出。",
-              solution: "排除滲漏並擦乾感測器，必要時清潔水位探針或更換加熱器／控制板。"
+              solution: "排除滲漏並擦乾感測器，必要時清潔水位探針或更換加熱器／控制板。",
+              photos: []
             }
           ],
           updatedAt: 1700000004
@@ -1076,7 +1104,8 @@
               symptom: "不製冷或壓縮機／散熱異常",
               causes: "1. 櫥下通風不良導致冷凝器散熱受阻、過熱保護。\n2. 散熱風扇卡住、溫控感測異常或製冷系統故障。",
               steps: "Step 1：檢查櫥下通風空間與散熱網灰塵堵塞情形。\nStep 2：確認製冷開關、風扇運轉與壓縮機啟動電流。",
-              solution: "清潔散熱器並改善櫃體通風，若風扇或溫控元件故障則更換對應零件。"
+              solution: "清潔散熱器並改善櫃體通風，若風扇或溫控元件故障則更換對應零件。",
+              photos: []
             }
           ],
           updatedAt: 1700000005
@@ -1112,7 +1141,8 @@
               symptom: "加熱速度變慢、跳電或出水有水垢",
               causes: "1. 加熱管表面水垢累積過厚導致熱傳導下降或絕緣劣化。\n2. 進水電磁閥、水位控制器或溫控器異常。",
               steps: "Step 1：斷電後量測加熱管對地絕緣與阻值。\nStep 2：檢視熱缸內部水垢累積與水位感測器作動。",
-              solution: "進行熱缸除垢保養，必要時更換加熱管、進水電磁閥或溫控零件。"
+              solution: "進行熱缸除垢保養，必要時更換加熱管、進水電磁閥或溫控零件。",
+              photos: []
             }
           ],
           updatedAt: 1700000006
@@ -1148,7 +1178,8 @@
               symptom: "殺菌燈不亮或故障警示燈亮起",
               causes: "1. UVC 燈管壽命到期或燈絲燒斷。\n2. 專用鎮流器／變壓器故障或接點氧化。",
               steps: "Step 1：拔除電源確認插座供電與變壓器輸出電壓。\nStep 2：拆檢 UVC 燈管接腳與石英套管是否破損滲水。",
-              solution: "更換全新原廠 UVC 燈管或鎮流器電源模組。"
+              solution: "更換全新原廠 UVC 燈管或鎮流器電源模組。",
+              photos: []
             }
           ],
           updatedAt: 1700000007
@@ -1186,7 +1217,8 @@
               symptom: "純水流量下降、廢水排不停或漏水警示",
               causes: "1. 前置複合濾芯或 800G RO 膜堵塞。\n2. 進水電磁閥關閉不嚴、單向閥失效或高壓開關異常。\n3. 管線快接頭滲水觸發底盤漏水感應器。",
               steps: "Step 1：檢查底盤是否積水及各快接頭氣密性。\nStep 2：量測進水壓力、泵浦工作壓力與廢水比例。\nStep 3：測試關水後電磁閥與單向閥是否完全止水。",
-              solution: "更換堵塞濾芯／RO 膜，或更換進水電磁閥、單向閥與高壓開關。"
+              solution: "更換堵塞濾芯／RO 膜，或更換進水電磁閥、單向閥與高壓開關。",
+              photos: []
             }
           ],
           updatedAt: 1700000008
@@ -1222,7 +1254,8 @@
               symptom: "泵浦頻繁啟停或造水流量低於標準",
               causes: "1. 進水流量不足、前置濾芯堵塞或進水減壓閥設定過低。\n2. 高壓開關靈敏度偏移、單向閥微漏或泵浦壓力衰退。",
               steps: "Step 1：測試進水端動態水壓與流量。\nStep 2：檢查關水後管路保壓狀態，確認單向閥與電磁閥。\nStep 3：檢測 1200G RO 膜通量與泵浦輸出壓力。",
-              solution: "調校進水壓力、更換堵塞濾芯或更換單向閥／高壓開關／增壓泵浦。"
+              solution: "調校進水壓力、更換堵塞濾芯或更換單向閥／高壓開關／增壓泵浦。",
+              photos: []
             }
           ],
           updatedAt: 1700000009
@@ -1258,7 +1291,8 @@
               symptom: "不出熱水、水溫偏低或顯示加熱異常碼",
               causes: "1. 進水流量過低導致即熱保護不啟動加熱。\n2. 即熱加熱體結垢／斷路、NTC 溫度感測器或流量計異常。",
               steps: "Step 1：確認 RO 造水流量與流量計脈衝訊號正常。\nStep 2：斷電後量測即熱加熱模組阻值與進出水 NTC 感測器阻值。",
-              solution: "排除水路流量限制，或更換故障之流量計、NTC 感測器或即熱加熱模組。"
+              solution: "排除水路流量限制，或更換故障之流量計、NTC 感測器或即熱加熱模組。",
+              photos: []
             }
           ],
           updatedAt: 1700000010
@@ -1296,7 +1330,8 @@
               symptom: "無法點火、無火花或熄火安全裝置異常",
               causes: "1. 電池電力不足、微動開關接觸不良或高壓點火器故障。\n2. 熱電偶感應針積碳偏移、老化，或電磁閥作動異常。\n3. DEFENDI 爐頭引火孔被溢出湯汁堵塞。",
               steps: "Step 1：更換電池並清潔疏通 DEFENDI 火蓋引火孔，確認火蓋平整。\nStep 2：按壓旋鈕測試微動開關導通與高壓火花強度。\nStep 3：量測熱電偶熱電動勢輸出與電磁閥吸合狀況。",
-              solution: "清潔爐頭與感應針，必要時更換微動開關、熱電偶、點火器或電磁閥。"
+              solution: "清潔爐頭與感應針，必要時更換微動開關、熱電偶、點火器或電磁閥。",
+              photos: []
             }
           ],
           updatedAt: 1700000011
@@ -1334,7 +1369,8 @@
               symptom: "運轉震動異音大或吸力明顯衰退",
               causes: "1. 風葉沾附過多油垢導致動平衡失調。\n2. 排煙管脫落、壓扁或室外防風罩／止逆閥卡死。\n3. 馬達軸承磨損或啟動電容衰退。",
               steps: "Step 1：斷電後拆開導煙板與濾網，檢查風葉油垢與轉動順暢度。\nStep 2：檢查排煙管連接與止逆閥開合狀態。\nStep 3：測試各段風速電流與運轉噪音來源。",
-              solution: "清洗風葉油垢、重新固定排煙管，若為馬達或電容老化則更換對應零件。"
+              solution: "清洗風葉油垢、重新固定排煙管，若為馬達或電容老化則更換對應零件。",
+              photos: []
             }
           ],
           updatedAt: 1700000012
@@ -1370,7 +1406,8 @@
               symptom: "觸控面板無顯示、按鍵失效或自動跳段",
               causes: "1. 觸控感應板受潮、油氣滲入或靜電干擾。\n2. 主機板電源模組故障或排線接頭氧化鬆脫。",
               steps: "Step 1：斷電靜置 2 分鐘後重新上電觀察自檢狀態。\nStep 2：拆檢觸控顯示板與主控板間的排線連接及受潮狀況。",
-              solution: "清潔乾燥接點並重新插緊排線，若晶片受損則更換觸控顯示板或主控板。"
+              solution: "清潔乾燥接點並重新插緊排線，若晶片受損則更換觸控顯示板或主控板。",
+              photos: []
             }
           ],
           updatedAt: 1700000013
@@ -1406,7 +1443,8 @@
               symptom: "無法開機、風速異常或照明故障",
               causes: "1. 控制按鍵模組或主控板異常。\n2. 電源線束鬆脫、LED 燈組或馬達故障。",
               steps: "Step 1：確認插座供電電壓正常。\nStep 2：檢測控制板輸出至馬達與 LED 燈組之電壓。",
-              solution: "更換故障之控制模組、LED 燈組或馬達組件。"
+              solution: "更換故障之控制模組、LED 燈組或馬達組件。",
+              photos: []
             }
           ],
           updatedAt: 1700000014
@@ -1442,7 +1480,8 @@
               symptom: "拉出不啟動、運轉異音或共振聲",
               causes: "1. 連動微動開關位置偏移或接觸不良。\n2. 機身固定螺絲鬆動與木作櫃體產生共振，或排煙管折彎過多。",
               steps: "Step 1：檢查拉出機構觸發微動開關是否確實壓合。\nStep 2：鎖緊機身與吊櫃固定螺絲並調整排煙管路徑。",
-              solution: "調整／更換微動開關，並加強機身固定與防震處理。"
+              solution: "調整／更換微動開關，並加強機身固定與防震處理。",
+              photos: []
             }
           ],
           updatedAt: 1700000015
@@ -1480,7 +1519,8 @@
               symptom: "上掀門板下垂、無法定位或緩衝失效",
               causes: "1. 上掀氣壓棒／機械撐桿五金老化失壓。\n2. 鉸鏈固定螺絲鬆脫或力矩調整跑掉。",
               steps: "Step 1：檢查左右兩側撐桿與門片鉸鏈螺絲緊固度。\nStep 2：測試門板開合各角度停留力道與緩衝動作。",
-              solution: "重新調校五金力矩並鎖緊螺絲，若撐桿失壓則成對更換上掀五金。"
+              solution: "重新調校五金力矩並鎖緊螺絲，若撐桿失壓則成對更換上掀五金。",
+              photos: []
             }
           ],
           updatedAt: 1700000016
@@ -1516,7 +1556,8 @@
               symptom: "門縫歪斜或滑軌抽拉卡頓",
               causes: "1. 鉸鏈調整螺絲鬆動或長期單邊受力。\n2. 滑軌積塵或滾珠變形。",
               steps: "Step 1：檢查並調整門片三維鉸鏈螺絲使門縫對齊。\nStep 2：清理滑軌並測試負載抽拉順暢度。",
-              solution: "重新校準門片鉸鏈或更換受損滑軌組件。"
+              solution: "重新校準門片鉸鏈或更換受損滑軌組件。",
+              photos: []
             }
           ],
           updatedAt: 1700000017
@@ -1552,7 +1593,8 @@
               symptom: "五金鬆動或內部電源模組異常",
               causes: "1. 長期放置重型家電導致滑軌或鉸鏈螺絲鬆動。\n2. 過載保護器跳脫或電源端子接觸不良。",
               steps: "Step 1：檢查承重滑軌與櫃體固定螺絲。\nStep 2：斷電檢測櫃內電源插座與過載保護開關。",
-              solution: "鎖固加強五金或更換故障之插座／過載保護開關。"
+              solution: "鎖固加強五金或更換故障之插座／過載保護開關。",
+              photos: []
             }
           ],
           updatedAt: 1700000018
@@ -1588,7 +1630,8 @@
               symptom: "黑玻門板開合歪斜或緩衝異常",
               causes: "1. 玻璃門重量較高，長期使用後鉸鏈或撐桿微調偏移。",
               steps: "Step 1：檢查鉸鏈阻尼器與固定座螺絲。\nStep 2：微調門縫水平與緩衝閉合速度。",
-              solution: "重新校準並鎖緊重型鉸鏈／撐桿五金。"
+              solution: "重新校準並鎖緊重型鉸鏈／撐桿五金。",
+              photos: []
             }
           ],
           updatedAt: 1700000019
@@ -1624,7 +1667,8 @@
               symptom: "抽屜緩衝回彈失效或左右不平",
               causes: "1. 滑軌底部卡扣未完全卡入或緩衝器耗損。\n2. 抽屜面板調整偏心輪鬆動。",
               steps: "Step 1：拆下抽屜檢查左右滑軌同步桿與緩衝器。\nStep 2：重新扣合滑軌並微調面板高度與縫隙。",
-              solution: "重新安裝定位或更換同規格緩衝滑軌組。"
+              solution: "重新安裝定位或更換同規格緩衝滑軌組。",
+              photos: []
             }
           ],
           updatedAt: 1700000020
@@ -1660,7 +1704,8 @@
               symptom: "滑軌異音或緩衝器故障",
               causes: "1. 滑軌軌道積灰或長期超重使用。",
               steps: "Step 1：清理軌道並測試滑軌阻尼順暢度。",
-              solution: "清潔潤滑或更換緩衝滑軌組件。"
+              solution: "清潔潤滑或更換緩衝滑軌組件。",
+              photos: []
             }
           ],
           updatedAt: 1700000021
@@ -1681,7 +1726,7 @@
           quickChecks: [
             {
               symptom: "下開門板開啟到底時有傾角或鬆動",
-              steps: "1. 請客戶避免在開啟的下開門板上重壓或放置過重鍋具。\n2. 檢查兩側下開支撐臂固定螺絲是否鬆動。"
+              steps: "1. 請客戶避免在開啟的下開門板上重壓或放置過重鍋具。\n2. 檢查兩側下開支撐臂固定螺絲是否有鬆動。"
             }
           ],
           faqs: [
@@ -1696,7 +1741,8 @@
               symptom: "下開支撐五金鬆脫或關門不密合",
               causes: "1. 支撐臂固定螺絲鬆動或側板固定孔位擴孔。",
               steps: "Step 1：檢查左右支撐五金與底部鉸鏈螺絲。\nStep 2：調整支撐角度使門板完全閉合齊平。",
-              solution: "加固螺絲孔位並重新校準下開支撐五金。"
+              solution: "加固螺絲孔位並重新校準下開支撐五金。",
+              photos: []
             }
           ],
           updatedAt: 1700000022
@@ -1734,7 +1780,8 @@
               symptom: "不出蒸氣、加熱異常或跳出感測錯誤碼",
               causes: "1. 水箱微動開關未觸發、抽水蠕動泵故障或蒸發盤水垢堵塞。\n2. 加熱管斷路、NTC 溫度感測器或主控板異常。",
               steps: "Step 1：測試水箱到位感應開關與水泵進水動作。\nStep 2：斷電後量測上下／環形加熱管與蒸發盤加熱器阻值。\nStep 3：檢查門鎖微動開關與散熱風扇運轉。",
-              solution: "進行蒸發系統除垢或更換故障之水泵、加熱管、感測器或控制板。"
+              solution: "進行蒸發系統除垢或更換故障之水泵、加熱管、感測器或控制板。",
+              photos: []
             }
           ],
           updatedAt: 1700000023
@@ -1770,7 +1817,8 @@
               symptom: "蒸氣量不足、門封漏氣或風扇異音",
               causes: "1. 門封矽膠條老化變形或沾附油垢。\n2. 蒸氣產生器水垢堵塞或散熱／熱風馬達軸承磨損。",
               steps: "Step 1：檢查爐門密合度與矽膠封條彈性。\nStep 2：執行除垢程序並檢測水路、風扇馬達與溫控迴路。",
-              solution: "更換門封條、清潔水垢或更換故障之風扇馬達／蒸氣模組。"
+              solution: "更換門封條、清潔水垢或更換故障之風扇馬達／蒸氣模組。",
+              photos: []
             }
           ],
           updatedAt: 1700000024
@@ -1808,7 +1856,8 @@
               symptom: "不加熱、門開關異常或跳保險絲",
               causes: "1. 門聯鎖微動開關組（主／副／監控開關）不同步或燒毀。\n2. 高壓保險絲熔斷、磁控管、高壓二極體或變壓器故障。",
               steps: "Step 1：切斷電源並對高壓電容安全放電。\nStep 2：依序量測三組門微動開關導通邏輯與高壓保險絲。\nStep 3：檢測磁控管燈絲阻值、對地絕緣與燒烤加熱管。",
-              solution: "成組校準更換門微動開關，或更換熔斷之高壓保險絲／磁控管組件。"
+              solution: "成組校準更換門微動開關，或更換熔斷之高壓保險絲／磁控管組件。",
+              photos: []
             }
           ],
           updatedAt: 1700000025
@@ -1846,7 +1895,8 @@
               symptom: "顯示過熱代碼、功率自動降載或單區不加熱",
               causes: "1. 廚下散熱通風不良或散熱風扇積塵卡住導致 IGBT 過熱保護。\n2. 功率驅動板（IGBT 模組）、線圈盤感溫器或電源板異常。",
               steps: "Step 1：檢查廚下散熱風道淨空與底部散熱風扇運轉。\nStep 2：量測 220V 輸入電壓穩定度。\nStep 3：斷電拆機檢測線圈盤 NTC 阻值與功率模組狀態。",
-              solution: "改善櫃體散熱通風、清理或更換散熱風扇，必要時更換功率驅動板。"
+              solution: "改善櫃體散熱通風、清理或更換散熱風扇，必要時更換功率驅動板。",
+              photos: []
             }
           ],
           updatedAt: 1700000026
@@ -1882,7 +1932,8 @@
               symptom: "無顯示、跳電或檢鍋異常",
               causes: "1. 電源接線端子鬆動或功率板 IGBT 擊穿短路。\n2. 觸控顯示板排線異常或線圈盤感測器故障。",
               steps: "Step 1：斷電後檢查電源接線盒與輸入電壓。\nStep 2：拆檢功率板 IGBT、整流橋與觸控排線連接。",
-              solution: "緊固電源端子或更換故障之功率板／觸控顯示模組。"
+              solution: "緊固電源端子或更換故障之功率板／觸控顯示模組。",
+              photos: []
             }
           ],
           updatedAt: 1700000027
@@ -1909,7 +1960,9 @@
       categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
       products: [],
       editorPhotos: [],
-      lightboxProductId: null,
+      editorRepairPhotos: {}, // { [rowKey]: string[] } 存放每個維修案例的多張照片
+      lightboxPhotos: [],
+      lightboxTitle: "",
       lightboxIndex: 0,
       confirmCallback: null
     };
@@ -1931,14 +1984,14 @@
         if (rawProds) {
           const parsedProds = JSON.parse(rawProds);
           if (Array.isArray(parsedProds) && parsedProds.length > 0) {
-            state.products = parsedProds;
+            state.products = parsedProds.map(normalizeProduct);
             return;
           }
         }
       } catch (e) {
         console.warn("讀取本機備援資料失敗:", e);
       }
-      state.products = createSeileiInitialProducts();
+      state.products = createSeileiInitialProducts().map(normalizeProduct);
       saveLocalFallback();
     }
 
@@ -2038,7 +2091,7 @@
 
             const list = [];
             snapshot.forEach((d) => {
-              list.push({ id: d.id, ...d.data() });
+              list.push(normalizeProduct({ id: d.id, ...d.data() }));
             });
             list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
             state.products = list;
@@ -2256,7 +2309,7 @@
           renderProductDetail();
           lucide.createIcons();
         }
-        showToast("管理員已登入，可進行產品、分類與密碼管理", "success");
+        showToast("管理員已登入，可進行產品、維修圖庫、分類與程式碼備份管理", "success");
       } else {
         document.getElementById("adminLoginError").classList.remove("hidden");
       }
@@ -2502,14 +2555,12 @@
         return;
       }
 
-      // 保持順序重建 categories 物件
       const rebuilt = {};
       Object.keys(state.categories).forEach((key) => {
         rebuilt[key === oldName ? newName : key] = state.categories[key];
       });
       state.categories = rebuilt;
 
-      // 同步更新所有屬於該大分類的產品
       const affectedProducts = state.products.filter((p) => p.mainCategory === oldName);
       affectedProducts.forEach((p) => {
         p.mainCategory = newName;
@@ -2715,7 +2766,6 @@
         ${mainBtnsHtml}
       `;
 
-      // 動態子分類 Chips
       let subCategories = [];
       if (state.selectedMainCat === "ALL") {
         const merged = [];
@@ -2810,7 +2860,6 @@
 
         const snippet = getRoleCardSnippet(p, state.currentRole);
 
-        // 管理員登入時，卡片上直接顯示編輯與刪除快捷鍵
         const cardAdminBar = state.isAdmin
           ? `<div class="flex items-center gap-2 pt-2 border-t border-slate-800/80" onclick="event.stopPropagation()">
                <button type="button" onclick="openProductEditorById('${escapeAttr(p.id)}')" class="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-bold transition">
@@ -2870,15 +2919,17 @@
         return `<span class="text-violet-300 font-semibold">助理重點：</span>${qcCount} 項線上排障・${faqCount} 則常見問答`;
       }
       if (role === "tech") {
-        const repCount = (product.repairCases || []).length;
-        return `<span class="text-emerald-300 font-semibold">技術重點：</span>安裝技術說明・${repCount} 筆維修排查案例`;
+        const repairs = product.repairCases || [];
+        const photoTotal = repairs.reduce((sum, r) => sum + (Array.isArray(r.photos) ? r.photos.length : 0), 0);
+        const photoTag = photoTotal > 0 ? `（含 ${photoTotal} 張排查圖）` : "";
+        return `<span class="text-emerald-300 font-semibold">技術重點：</span>安裝說明・${repairs.length} 筆維修案例${photoTag}`;
       }
       const firstHighlight = (product.highlights && product.highlights[0]) || "快速掌握型號特色與銷售重點";
       return `<span class="text-sky-300 font-semibold">銷售重點：</span>${escapeHtml(firstHighlight)}`;
     }
 
     // =========================================================================
-    // 11. 產品詳情頁與全螢幕放大燈箱
+    // 11. 產品詳情頁與全螢幕放大燈箱（支援產品圖庫與維修案例圖庫）
     // =========================================================================
     function openProductDetail(productId) {
       const exists = state.products.some((p) => p.id === productId);
@@ -2918,7 +2969,7 @@
         const thumbs = photos.map((src, idx) => `
           <button
             type="button"
-            onclick="openPhotoLightbox('${escapeAttr(product.id)}', ${idx})"
+            onclick="openProductGalleryLightbox('${escapeAttr(product.id)}', ${idx})"
             class="group relative aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-800 hover:border-sky-400 transition focus:outline-none"
           >
             <img
@@ -3075,39 +3126,85 @@
       } else if (role === "tech") {
         const repairs = Array.isArray(product.repairCases) ? product.repairCases : [];
         const repairCardsHtml = repairs.length
-          ? repairs.map((r, idx) => `
-              <details open class="group bg-slate-950/80 border border-slate-800 open:border-emerald-500/40 rounded-xl overflow-hidden transition">
-                <summary class="cursor-pointer list-none p-4 flex items-center justify-between gap-3 hover:bg-slate-900/60 transition">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
-                      故障現象 ${idx + 1}
-                    </span>
-                    <span class="text-sm font-bold text-white truncate">${escapeHtml(r.symptom)}</span>
+          ? repairs.map((r, idx) => {
+              const rPhotos = Array.isArray(r.photos) ? r.photos : [];
+              const photoCountBadge = rPhotos.length > 0
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">
+                     <i data-lucide="camera" class="w-3 h-3"></i> ${rPhotos.length} 張參考圖
+                   </span>`
+                : "";
+
+              const repairPhotosSection = rPhotos.length > 0
+                ? `<div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+                     <div class="flex items-center justify-between">
+                       <p class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+                         <i data-lucide="images" class="w-4 h-4"></i>
+                         <span>故障部位／零件構造實拍圖（點擊放大檢視）</span>
+                       </p>
+                       <span class="text-[11px] text-slate-400">共 ${rPhotos.length} 張</span>
+                     </div>
+                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                       ${rPhotos.map((src, pIdx) => `
+                         <button
+                           type="button"
+                           onclick="openRepairGalleryLightbox('${escapeAttr(product.id)}', ${idx}, ${pIdx})"
+                           class="group relative aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-700 hover:border-emerald-400 transition focus:outline-none"
+                         >
+                           <img
+                             src="${escapeAttr(src)}"
+                             alt="維修參考照 ${pIdx + 1}"
+                             onerror="this.src='https://placehold.co/600x400/0f172a/94a3b8?text=Photo+Error'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-200"
+                           />
+                           <div class="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition flex items-center justify-center">
+                             <span class="opacity-0 group-hover:opacity-100 px-2 py-1 rounded-lg bg-slate-950/90 text-white text-[11px] font-semibold flex items-center gap-1">
+                               <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> 放大圖 ${pIdx + 1}
+                             </span>
+                           </div>
+                         </button>
+                       `).join("")}
+                     </div>
+                   </div>`
+                : "";
+
+              return `
+                <details open class="group bg-slate-950/80 border border-slate-800 open:border-emerald-500/40 rounded-xl overflow-hidden transition">
+                  <summary class="cursor-pointer list-none p-4 flex items-center justify-between gap-3 hover:bg-slate-900/60 transition">
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                      <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                        故障現象 ${idx + 1}
+                      </span>
+                      <span class="text-sm font-bold text-white truncate">${escapeHtml(r.symptom)}</span>
+                      ${photoCountBadge}
+                    </div>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0"></i>
+                  </summary>
+                  <div class="px-4 pb-4 pt-3 border-t border-slate-800/80 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                      <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+                        <p class="font-bold text-amber-300 flex items-center gap-1.5">
+                          <i data-lucide="alert-triangle" class="w-4 h-4"></i> 可能原因
+                        </p>
+                        <p class="text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(r.causes || "")}</p>
+                      </div>
+                      <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+                        <p class="font-bold text-sky-300 flex items-center gap-1.5">
+                          <i data-lucide="list-checks" class="w-4 h-4"></i> 現場排查步驟
+                        </p>
+                        <p class="text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(r.steps || "")}</p>
+                      </div>
+                      <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+                        <p class="font-bold text-emerald-300 flex items-center gap-1.5">
+                          <i data-lucide="wrench" class="w-4 h-4"></i> 維修處理與零件建議
+                        </p>
+                        <p class="text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(r.solution || "")}</p>
+                      </div>
+                    </div>
+                    ${repairPhotosSection}
                   </div>
-                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0"></i>
-                </summary>
-                <div class="px-4 pb-4 pt-2 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
-                  <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
-                    <p class="font-bold text-amber-300 flex items-center gap-1.5">
-                      <i data-lucide="alert-triangle" class="w-4 h-4"></i> 可能原因
-                    </p>
-                    <p class="text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(r.causes || "")}</p>
-                  </div>
-                  <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
-                    <p class="font-bold text-sky-300 flex items-center gap-1.5">
-                      <i data-lucide="list-checks" class="w-4 h-4"></i> 現場排查步驟
-                    </p>
-                    <p class="text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(r.steps || "")}</p>
-                  </div>
-                  <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
-                    <p class="font-bold text-emerald-300 flex items-center gap-1.5">
-                      <i data-lucide="wrench" class="w-4 h-4"></i> 維修處理與零件建議
-                    </p>
-                    <p class="text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(r.solution || "")}</p>
-                  </div>
-                </div>
-              </details>
-            `).join("")
+                </details>
+              `;
+            }).join("")
           : '<p class="text-xs text-slate-400">尚未新增常見維修狀況案例。</p>';
 
         roleSpecificHtml = `
@@ -3124,7 +3221,7 @@
               <div class="flex items-center justify-between">
                 <h2 class="text-base sm:text-lg font-bold text-emerald-300 flex items-center gap-2">
                   <i data-lucide="stethoscope" class="w-5 h-5"></i>
-                  <span>常見維修狀況（現象 → 可能原因 → 排查步驟 → 維修處理與零件建議）</span>
+                  <span>常見維修狀況（現象 → 可能原因 → 排查步驟 → 維修處理＋現場圖庫）</span>
                 </h2>
                 <span class="text-xs text-slate-400">${repairs.length} 筆</span>
               </div>
@@ -3137,37 +3234,62 @@
       container.innerHTML = introCardHtml + photoCardHtml + roleSpecificHtml;
     }
 
-    function openPhotoLightbox(productId, index) {
-      const product = state.products.find((p) => p.id === productId);
-      if (!product || !Array.isArray(product.photos) || product.photos.length === 0) return;
-
-      state.lightboxProductId = productId;
-      state.lightboxIndex = Math.max(0, Math.min(index, product.photos.length - 1));
+    function openLightboxWithCollection(photos, title, index) {
+      if (!Array.isArray(photos) || photos.length === 0) return;
+      state.lightboxPhotos = photos;
+      state.lightboxTitle = title;
+      state.lightboxIndex = Math.max(0, Math.min(index, photos.length - 1));
       updateLightboxView();
       document.getElementById("photoLightboxModal").classList.remove("hidden");
       lucide.createIcons();
     }
 
+    function openProductGalleryLightbox(productId, index) {
+      const product = state.products.find((p) => p.id === productId);
+      if (!product || !Array.isArray(product.photos)) return;
+      openLightboxWithCollection(
+        product.photos,
+        `${product.model}（${product.name}）— 產品實體照片`,
+        index
+      );
+    }
+
+    function openRepairGalleryLightbox(productId, repairIndex, photoIndex) {
+      const product = state.products.find((p) => p.id === productId);
+      if (!product || !Array.isArray(product.repairCases)) return;
+      const rc = product.repairCases[repairIndex];
+      if (!rc || !Array.isArray(rc.photos)) return;
+      openLightboxWithCollection(
+        rc.photos,
+        `${product.model}｜維修案例：${rc.symptom || `現象 ${repairIndex + 1}`}`,
+        photoIndex
+      );
+    }
+
     function closePhotoLightbox() {
       document.getElementById("photoLightboxModal").classList.add("hidden");
-      state.lightboxProductId = null;
+      state.lightboxPhotos = [];
     }
 
     function stepLightbox(delta) {
-      const product = state.products.find((p) => p.id === state.lightboxProductId);
-      if (!product || !product.photos || product.photos.length === 0) return;
-      const total = product.photos.length;
+      if (!state.lightboxPhotos || state.lightboxPhotos.length === 0) return;
+      const total = state.lightboxPhotos.length;
       state.lightboxIndex = (state.lightboxIndex + delta + total) % total;
       updateLightboxView();
     }
 
-    function updateLightboxView() {
-      const product = state.products.find((p) => p.id === state.lightboxProductId);
-      if (!product || !product.photos || product.photos.length === 0) return;
+    function selectLightboxIndex(idx) {
+      if (!state.lightboxPhotos || state.lightboxPhotos.length === 0) return;
+      state.lightboxIndex = Math.max(0, Math.min(idx, state.lightboxPhotos.length - 1));
+      updateLightboxView();
+    }
 
-      const photos = product.photos;
+    function updateLightboxView() {
+      const photos = state.lightboxPhotos;
+      if (!photos || photos.length === 0) return;
+
       document.getElementById("lightboxImage").src = photos[state.lightboxIndex];
-      document.getElementById("lightboxCaption").textContent = `${product.model}（${product.name}）— 第 ${state.lightboxIndex + 1} / ${photos.length} 張`;
+      document.getElementById("lightboxCaption").textContent = `${state.lightboxTitle}（第 ${state.lightboxIndex + 1} / ${photos.length} 張）`;
 
       const strip = document.getElementById("lightboxThumbStrip");
       strip.innerHTML = photos.map((src, idx) => {
@@ -3175,7 +3297,7 @@
           ? "border-sky-400 ring-2 ring-sky-400/40 opacity-100"
           : "border-slate-700 opacity-60 hover:opacity-100";
         return `
-          <button type="button" onclick="openPhotoLightbox('${escapeAttr(product.id)}', ${idx})" class="w-14 h-10 rounded-lg overflow-hidden border ${activeClass} shrink-0 transition">
+          <button type="button" onclick="selectLightboxIndex(${idx})" class="w-14 h-10 rounded-lg overflow-hidden border ${activeClass} shrink-0 transition">
             <img src="${escapeAttr(src)}" alt="縮圖 ${idx + 1}" class="w-full h-full object-cover" />
           </button>
         `;
@@ -3183,7 +3305,7 @@
     }
 
     // =========================================================================
-    // 12. 管理員產品編輯器（新增、編輯、刪除、照片壓縮與主圖排序）
+    // 12. 管理員產品編輯器（含產品照片與維修案例多張照片上傳）
     // =========================================================================
     function openProductEditorById(productId) {
       if (!requireAdmin()) return;
@@ -3258,6 +3380,7 @@
       document.getElementById("photoUrlInput").value = "";
 
       state.editorPhotos = isEdit && Array.isArray(product.photos) ? [...product.photos] : [];
+      state.editorRepairPhotos = {};
       renderEditorPhotos();
 
       const qcContainer = document.getElementById("editorQuickCheckContainer");
@@ -3274,8 +3397,8 @@
       repContainer.innerHTML = "";
       const reps = isEdit && Array.isArray(product.repairCases) && product.repairCases.length
         ? product.repairCases
-        : [{ symptom: "", causes: "", steps: "", solution: "" }];
-      reps.forEach((r) => addEditorRepairItem(r.symptom, r.causes, r.steps, r.solution));
+        : [{ symptom: "", causes: "", steps: "", solution: "", photos: [] }];
+      reps.forEach((r) => addEditorRepairItem(r.symptom, r.causes, r.steps, r.solution, r.photos || []));
 
       updateDocSizeIndicator();
       document.getElementById("productEditorModal").classList.remove("hidden");
@@ -3285,13 +3408,13 @@
     function closeProductEditor() {
       document.getElementById("productEditorModal").classList.add("hidden");
       state.editorPhotos = [];
+      state.editorRepairPhotos = {};
     }
 
     function populateMainCategorySelect(preferredMain, preferredSub) {
       const mainSelect = document.getElementById("editMainCategory");
       const mainKeys = Object.keys(state.categories);
 
-      // 若產品原本的分類已被刪除，臨時加上選項以免遺失
       const options = [...mainKeys];
       if (preferredMain && !options.includes(preferredMain)) {
         options.push(preferredMain);
@@ -3484,13 +3607,20 @@
         .filter((f) => f.q || f.a);
 
       const repairCases = Array.from(document.querySelectorAll(".editor-rep-row"))
-        .map((row) => ({
-          symptom: row.querySelector(".rep-symptom").value.trim(),
-          causes: row.querySelector(".rep-causes").value.trim(),
-          steps: row.querySelector(".rep-steps").value.trim(),
-          solution: row.querySelector(".rep-solution").value.trim()
-        }))
-        .filter((r) => r.symptom || r.causes || r.steps || r.solution);
+        .map((row) => {
+          const rowKey = row.getAttribute("data-repair-key");
+          const photos = Array.isArray(state.editorRepairPhotos[rowKey])
+            ? [...state.editorRepairPhotos[rowKey]]
+            : [];
+          return {
+            symptom: row.querySelector(".rep-symptom").value.trim(),
+            causes: row.querySelector(".rep-causes").value.trim(),
+            steps: row.querySelector(".rep-steps").value.trim(),
+            solution: row.querySelector(".rep-solution").value.trim(),
+            photos
+          };
+        })
+        .filter((r) => r.symptom || r.causes || r.steps || r.solution || r.photos.length > 0);
 
       return {
         id: existingId || `seilei-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -3575,25 +3705,172 @@
       lucide.createIcons();
     }
 
-    function addEditorRepairItem(symptom = "", causes = "", steps = "", solution = "") {
+    // 新增技術維修狀況項目（支援每筆案例上傳多張照片或貼入網址）
+    function addEditorRepairItem(symptom = "", causes = "", steps = "", solution = "", initialPhotos = []) {
       const container = document.getElementById("editorRepairContainer");
+      const rowKey = `rep_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      state.editorRepairPhotos[rowKey] = Array.isArray(initialPhotos) ? [...initialPhotos] : [];
+
       const div = document.createElement("div");
-      div.className = "editor-rep-row p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5";
+      div.className = "editor-rep-row p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3";
+      div.setAttribute("data-repair-key", rowKey);
       div.innerHTML = `
         <div class="flex items-center gap-2">
-          <input type="text" oninput="updateDocSizeIndicator()" value="${escapeAttr(symptom)}" placeholder="故障現象（例如：純水流量偏低、點不著火）" class="rep-symptom flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white outline-none" />
-          <button type="button" onclick="this.closest('.editor-rep-row').remove(); updateDocSizeIndicator();" class="p-1.5 text-slate-400 hover:text-rose-400" title="移除">
+          <input type="text" oninput="updateDocSizeIndicator()" value="${escapeAttr(symptom)}" placeholder="故障現象（例如：純水流量偏低、點不著火）" class="rep-symptom flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white outline-none focus:border-emerald-500" />
+          <button type="button" onclick="removeEditorRepairRow('${rowKey}')" class="p-1.5 text-slate-400 hover:text-rose-400" title="移除此維修案例">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="可能原因" class="rep-causes px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white outline-none">${escapeHtml(causes)}</textarea>
-          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="現場排查步驟" class="rep-steps px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white outline-none">${escapeHtml(steps)}</textarea>
-          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="維修處理與零件建議" class="rep-solution px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white outline-none">${escapeHtml(solution)}</textarea>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="可能原因" class="rep-causes px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500">${escapeHtml(causes)}</textarea>
+          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="現場排查步驟" class="rep-steps px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500">${escapeHtml(steps)}</textarea>
+          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="維修處理與零件建議" class="rep-solution px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500">${escapeHtml(solution)}</textarea>
+        </div>
+
+        <!-- 該維修案例的多張故障／零件實拍圖管理區 -->
+        <div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+              <span>維修案例實拍照片（最多 ${MAX_PHOTOS_PER_REPAIR} 張，供技術員現場比對構造與異常位置）</span>
+            </span>
+            <label class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold cursor-pointer transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>上傳／拍攝多張照片</span>
+              <input type="file" accept="image/*" multiple onchange="handleRepairPhotoFileSelect(event, '${rowKey}')" class="hidden" />
+            </label>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              type="url"
+              placeholder="或貼上故障部位圖片網址（https://...）"
+              class="rep-photo-url-input flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500"
+            />
+            <button
+              type="button"
+              onclick="addRepairPhotoFromUrl(this, '${rowKey}')"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition shrink-0"
+            >
+              加入圖片網址
+            </button>
+          </div>
+
+          <div id="rep-photo-grid-${rowKey}" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
         </div>
       `;
       container.appendChild(div);
+      renderEditorRepairPhotos(rowKey);
       lucide.createIcons();
+    }
+
+    function removeEditorRepairRow(rowKey) {
+      delete state.editorRepairPhotos[rowKey];
+      const rowEl = document.querySelector(`.editor-rep-row[data-repair-key="${rowKey}"]`);
+      if (rowEl) rowEl.remove();
+      updateDocSizeIndicator();
+    }
+
+    async function handleRepairPhotoFileSelect(event, rowKey) {
+      if (!requireAdmin()) {
+        event.target.value = "";
+        return;
+      }
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      const currentList = state.editorRepairPhotos[rowKey] || [];
+      const remainSlots = MAX_PHOTOS_PER_REPAIR - currentList.length;
+      if (remainSlots <= 0) {
+        event.target.value = "";
+        showToast(`單筆維修案例最多可上傳 ${MAX_PHOTOS_PER_REPAIR} 張照片`, "error");
+        return;
+      }
+
+      const targetFiles = files.slice(0, remainSlots);
+      let addedCount = 0;
+
+      for (const file of targetFiles) {
+        if (!file.type.startsWith("image/")) continue;
+        try {
+          // 維修排查細節圖壓縮至 800px / JPEG 0.75，兼顧清晰度與雲端容量
+          const compressed = await compressImageFile(file, 800, 0.75);
+          state.editorRepairPhotos[rowKey].push(compressed);
+          addedCount++;
+        } catch (err) {
+          console.error("維修照片壓縮失敗:", err);
+          showToast(`圖片「${file.name}」處理失敗`, "error");
+        }
+      }
+
+      if (files.length > remainSlots) {
+        showToast(`單筆維修案例上限 ${MAX_PHOTOS_PER_REPAIR} 張，已匯入前 ${addedCount} 張`, "info");
+      } else if (addedCount > 0) {
+        showToast(`已為此維修案例新增 ${addedCount} 張照片`, "success");
+      }
+
+      event.target.value = "";
+      renderEditorRepairPhotos(rowKey);
+      updateDocSizeIndicator();
+      lucide.createIcons();
+    }
+
+    function addRepairPhotoFromUrl(btnEl, rowKey) {
+      if (!requireAdmin()) return;
+      const currentList = state.editorRepairPhotos[rowKey] || [];
+      if (currentList.length >= MAX_PHOTOS_PER_REPAIR) {
+        showToast(`單筆維修案例最多可放 ${MAX_PHOTOS_PER_REPAIR} 張照片`, "error");
+        return;
+      }
+      const rowEl = btnEl.closest(".editor-rep-row");
+      const input = rowEl ? rowEl.querySelector(".rep-photo-url-input") : null;
+      const url = input ? input.value.trim() : "";
+      if (!url) {
+        showToast("請先輸入圖片網址", "error");
+        return;
+      }
+      if (!/^https?:\/\//i.test(url)) {
+        showToast("請輸入有效的 http:// 或 https:// 圖片網址", "error");
+        return;
+      }
+      state.editorRepairPhotos[rowKey].push(url);
+      if (input) input.value = "";
+      renderEditorRepairPhotos(rowKey);
+      updateDocSizeIndicator();
+      lucide.createIcons();
+      showToast("已加入維修圖片網址", "success");
+    }
+
+    function removeEditorRepairPhoto(rowKey, idx) {
+      if (!Array.isArray(state.editorRepairPhotos[rowKey])) return;
+      state.editorRepairPhotos[rowKey].splice(idx, 1);
+      renderEditorRepairPhotos(rowKey);
+      updateDocSizeIndicator();
+      lucide.createIcons();
+    }
+
+    function renderEditorRepairPhotos(rowKey) {
+      const grid = document.getElementById(`rep-photo-grid-${rowKey}`);
+      if (!grid) return;
+      const photos = state.editorRepairPhotos[rowKey] || [];
+      if (photos.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-[11px] text-slate-500">尚未加入此維修案例的參考照片。</p>`;
+        return;
+      }
+      grid.innerHTML = photos.map((src, idx) => `
+        <div class="relative group aspect-video rounded-lg overflow-hidden bg-slate-950 border border-slate-700">
+          <img src="${escapeAttr(src)}" alt="維修照 ${idx + 1}" class="w-full h-full object-cover" />
+          <button
+            type="button"
+            onclick="removeEditorRepairPhoto('${rowKey}', ${idx})"
+            class="absolute top-1 right-1 p-1 rounded-md bg-rose-600/90 hover:bg-rose-500 text-white shadow"
+            title="刪除此張維修照片"
+          >
+            <i data-lucide="trash-2" class="w-3 h-3"></i>
+          </button>
+          <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[10px] text-slate-200">圖 ${idx + 1}</span>
+        </div>
+      `).join("");
     }
 
     async function saveProductForm(event) {
@@ -3603,7 +3880,7 @@
       const productData = collectEditorPayload();
       const bytes = new Blob([JSON.stringify(productData)]).size;
       if (bytes > MAX_DOC_BYTES) {
-        showToast("照片總容量超過 950 KB 上限，請減少照片張數後再儲存", "error");
+        showToast("單筆產品總容量超過 950 KB 上限，請減少照片張數後再儲存", "error");
         return;
       }
 
@@ -3637,11 +3914,71 @@
     }
 
     // =========================================================================
-    // 13. 一鍵補齊世磊型號 & JSON 備份匯出／匯入
+    // 13. 管理員一鍵備份完整程式碼 (.html)、補齊世磊型號與 JSON 資料備份
     // =========================================================================
+    function backupSourceCode() {
+      if (!requireAdmin()) return;
+      try {
+        // 複製目前整份文件節點並清理動態注入的暫存內容，還原乾淨可獨立運行的單頁 HTML
+        const clonedHtml = document.documentElement.cloneNode(true);
+
+        const manifestLink = clonedHtml.querySelector("#pwaManifestLink");
+        if (manifestLink) manifestLink.removeAttribute("href");
+
+        const toastBox = clonedHtml.querySelector("#toastContainer");
+        if (toastBox) toastBox.innerHTML = "";
+
+        const syncBadge = clonedHtml.querySelector("#syncStatusBadge");
+        if (syncBadge) {
+          syncBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0";
+          syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>雲端連線中...`;
+        }
+
+        // 確保備份出來的程式碼預設為未登入管理員與首頁初始視圖
+        const adminToolbar = clonedHtml.querySelector("#adminToolbar");
+        if (adminToolbar) adminToolbar.classList.add("hidden");
+
+        const adminBtn = clonedHtml.querySelector("#adminActionBtn");
+        if (adminBtn) {
+          adminBtn.className = "flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-slate-900/90 hover:bg-slate-800 text-slate-300 border-slate-800 min-h-[40px]";
+        }
+        const adminLabel = clonedHtml.querySelector("#adminBtnLabel");
+        if (adminLabel) adminLabel.textContent = "管理員";
+
+        const homeView = clonedHtml.querySelector("#roleSelectionView");
+        const catalogView = clonedHtml.querySelector("#catalogView");
+        const detailView = clonedHtml.querySelector("#productDetailView");
+        if (homeView) homeView.classList.remove("hidden");
+        if (catalogView) catalogView.classList.add("hidden");
+        if (detailView) detailView.classList.add("hidden");
+
+        ["adminLoginModal", "changePasswordModal", "categoryManagerModal", "renameMainCategoryModal", "productEditorModal", "photoLightboxModal", "confirmDialogModal"].forEach((id) => {
+          const modal = clonedHtml.querySelector(`#${id}`);
+          if (modal) modal.classList.add("hidden");
+        });
+
+        const fullHtmlSource = "<!DOCTYPE html>\n" + clonedHtml.outerHTML;
+        const blob = new Blob([fullHtmlSource], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `shihlei-kb-source-${dateTag}.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast("已成功下載完整單頁 HTML 程式碼備份檔！", "success");
+      } catch (err) {
+        console.error("備份程式碼失敗:", err);
+        showToast("備份程式碼失敗，請稍後再試", "error");
+      }
+    }
+
     async function syncMissingSeileiProducts() {
       if (!requireAdmin()) return;
-      const defaults = createSeileiInitialProducts();
+      const defaults = createSeileiInitialProducts().map(normalizeProduct);
       const existingModels = new Set(state.products.map((p) => (p.model || "").trim().toUpperCase()));
       const missing = defaults.filter((item) => !existingModels.has((item.model || "").trim().toUpperCase()));
 
@@ -3683,12 +4020,12 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `shihlei-kb-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `shihlei-kb-data-backup-${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast("已匯出完整 JSON 備份檔（含分類與產品）", "success");
+        showToast("已匯出完整 JSON 資料備份檔（含分類、產品與維修圖庫）", "success");
       } catch (err) {
         console.error("匯出失敗:", err);
         showToast("匯出失敗", "error");
@@ -3707,7 +4044,7 @@
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          const importedProducts = Array.isArray(parsed.products) ? parsed.products : [];
+          const importedProducts = Array.isArray(parsed.products) ? parsed.products.map(normalizeProduct) : [];
           const importedCats = parsed.categories && typeof parsed.categories === "object" ? parsed.categories : null;
 
           if (importedProducts.length === 0) {
@@ -3716,7 +4053,7 @@
           }
 
           openConfirmDialog(
-            "匯入 JSON 備份",
+            "匯入 JSON 資料備份",
             `即將匯入 ${importedProducts.length} 項產品${importedCats ? "與分類設定" : ""}並同步至雲端（相同 ID 將會更新）。確定繼續嗎？`,
             async () => {
               if (importedCats) {
@@ -3830,7 +4167,7 @@
         .replace(/>/g, "&gt;");
     }
 
-    // 掛載全域事件處理函式
+    // 掛載所有互動事件至 window 確保按鈕點擊正常運作
     Object.assign(window, {
       selectRole,
       goHome,
@@ -3858,9 +4195,11 @@
       clearSearch,
       resetFilters,
       openProductDetail,
-      openPhotoLightbox,
+      openProductGalleryLightbox,
+      openRepairGalleryLightbox,
       closePhotoLightbox,
       stepLightbox,
+      selectLightboxIndex,
       openProductEditorById,
       deleteProductById,
       editCurrentDetailProduct,
@@ -3875,8 +4214,13 @@
       addEditorQuickCheckItem,
       addEditorFaqItem,
       addEditorRepairItem,
+      removeEditorRepairRow,
+      handleRepairPhotoFileSelect,
+      addRepairPhotoFromUrl,
+      removeEditorRepairPhoto,
       updateDocSizeIndicator,
       saveProductForm,
+      backupSourceCode,
       syncMissingSeileiProducts,
       exportJsonBackup,
       importJsonBackup,
