@@ -124,6 +124,10 @@
           <i data-lucide="key-round" class="w-4 h-4"></i>
           <span>更改密碼</span>
         </button>
+        <button type="button" onclick="migrateBase64PhotosToStorage()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-500/25 hover:bg-teal-500/40 text-teal-200 text-xs sm:text-sm font-bold border border-teal-400/40 transition min-h-[38px]" title="將所有產品中既有的 Base64 舊照片自動轉移至 Firebase Storage 雲端空間，降低資料庫體積">
+          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+          <span>舊照片轉存雲端</span>
+        </button>
         <button type="button" onclick="exportJsonBackup()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition min-h-[38px]">
           <i data-lucide="download" class="w-4 h-4"></i>
           <span>匯出資料備份</span>
@@ -819,6 +823,12 @@
       collection,
       writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getStorage,
+      ref as storageRef,
+      uploadBytes,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
     // =========================================================================
     // 1. 動態生成 PWA Manifest（支援手機加到主畫面）
@@ -1947,6 +1957,7 @@
     const state = {
       db: null,
       auth: null,
+      storage: null,
       user: null,
       cloudConnected: false,
       currentRole: null,
@@ -2022,6 +2033,7 @@
         const app = initializeApp(firebaseConfig);
         state.auth = getAuth(app);
         state.db = getFirestore(app);
+        state.storage = getStorage(app);
 
         if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
           await signInWithCustomToken(state.auth, __initial_auth_token);
@@ -3411,19 +3423,28 @@
       state.editorRepairPhotos = {};
     }
 
-    function populateMainCategorySelect(preferredMain, preferredSub) {
+    // 確保大分類／子分類連動下拉選單函式完整存在
+    function populateMainCategorySelect(selectedMain, selectedSub) {
       const mainSelect = document.getElementById("editMainCategory");
-      const mainKeys = Object.keys(state.categories);
+      if (!mainSelect) return;
+      const mainCats = Object.keys(state.categories);
+      mainSelect.innerHTML = mainCats
+        .map((c) => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`)
+        .join("");
 
-      const options = [...mainKeys];
-      if (preferredMain && !options.includes(preferredMain)) {
-        options.push(preferredMain);
-      }
+      const targetMain = selectedMain && mainCats.includes(selectedMain) ? selectedMain : (mainCats[0] || "");
+      mainSelect.value = targetMain;
+      populateSubCategorySelect(targetMain, selectedSub);
+    }
 
-      mainSelect.innerHTML = options.map((m) => `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`).join("");
-      const selectedMain = preferredMain && options.includes(preferredMain) ? preferredMain : (options[0] || "");
-      mainSelect.value = selectedMain;
-      populateSubCategorySelect(selectedMain, preferredSub);
+    function populateSubCategorySelect(mainCat, selectedSub) {
+      const subSelect = document.getElementById("editSubCategory");
+      if (!subSelect) return;
+      const subs = state.categories[mainCat] || ["一般款式"];
+      subSelect.innerHTML = subs
+        .map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`)
+        .join("");
+      subSelect.value = selectedSub && subs.includes(selectedSub) ? selectedSub : (subs[0] || "");
     }
 
     function handleMainCategoryChange() {
@@ -3431,21 +3452,32 @@
       populateSubCategorySelect(mainCat, null);
     }
 
-    function populateSubCategorySelect(mainCat, preferredSub) {
-      const select = document.getElementById("editSubCategory");
-      const subs = [...(state.categories[mainCat] || [])];
-      if (preferredSub && !subs.includes(preferredSub)) {
-        subs.push(preferredSub);
+    // 圖片等比例壓縮並優先上傳至 Firebase Storage（只存輕量網址進 Firestore）
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(",");
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+      const binary = atob(parts[1]);
+      const len = binary.length;
+      const u8 = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        u8[i] = binary.charCodeAt(i);
       }
-      select.innerHTML = subs.map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("");
-      if (preferredSub && subs.includes(preferredSub)) {
-        select.value = preferredSub;
-      } else if (subs.length > 0) {
-        select.value = subs[0];
-      }
+      return new Blob([u8], { type: mime });
     }
 
-    // 圖片等比例壓縮（最大寬度 900px，JPEG 品質 0.78，最多 5 張）
+    async function uploadCompressedImageToStorage(dataUrl, folderPrefix) {
+      if (!state.storage || !state.user) {
+        throw new Error("Storage 尚未連線或未登入驗證");
+      }
+      const blob = dataUrlToBlob(dataUrl);
+      const safeFolder = String(folderPrefix || "products").replace(/[^a-zA-Z0-9_-]/g, "_");
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const targetRef = storageRef(state.storage, `shihlei-kb/${safeFolder}/${fileName}`);
+      await uploadBytes(targetRef, blob, { contentType: "image/jpeg" });
+      return await getDownloadURL(targetRef);
+    }
+
     async function handlePhotoFileSelect(event) {
       if (!requireAdmin()) {
         event.target.value = "";
@@ -3463,12 +3495,22 @@
 
       const targetFiles = files.slice(0, remainSlots);
       let addedCount = 0;
+      let fallbackBase64Count = 0;
+
+      showToast(`正在壓縮並上傳 ${targetFiles.length} 張實體照片...`, "info");
 
       for (const file of targetFiles) {
         if (!file.type.startsWith("image/")) continue;
         try {
-          const compressedDataUrl = await compressImageFile(file, 900, 0.78);
-          state.editorPhotos.push(compressedDataUrl);
+          const compressedDataUrl = await compressImageFile(file, 1000, 0.8);
+          try {
+            const downloadUrl = await uploadCompressedImageToStorage(compressedDataUrl, "products");
+            state.editorPhotos.push(downloadUrl);
+          } catch (storageErr) {
+            console.warn("Firebase Storage 上傳失敗，自動改用壓縮 Base64 備援:", storageErr);
+            state.editorPhotos.push(compressedDataUrl);
+            fallbackBase64Count++;
+          }
           addedCount++;
         } catch (err) {
           console.error("圖片壓縮失敗:", err);
@@ -3478,8 +3520,10 @@
 
       if (files.length > remainSlots) {
         showToast(`已達上限 ${MAX_PHOTOS_PER_PRODUCT} 張，僅匯入前 ${addedCount} 張`, "info");
+      } else if (fallbackBase64Count > 0) {
+        showToast(`已新增 ${addedCount} 張照片（Storage 未啟用，暫存為壓縮格式）`, "info");
       } else if (addedCount > 0) {
-        showToast(`已新增 ${addedCount} 張實體照片（已自動壓縮優化）`, "success");
+        showToast(`已成功上傳 ${addedCount} 張照片至雲端 Storage！`, "success");
       }
 
       event.target.value = "";
@@ -3650,7 +3694,15 @@
       const bar = document.getElementById("docSizeBar");
       const saveBtn = document.getElementById("saveProductBtn");
 
-      label.textContent = `${kb} KB / ${maxKb} KB (${pct}%)`;
+      const base64Count =
+        (payload.photos || []).filter((s) => typeof s === "string" && s.startsWith("data:image/")).length +
+        (payload.repairCases || []).reduce(
+          (sum, rc) => sum + (rc.photos || []).filter((s) => typeof s === "string" && s.startsWith("data:image/")).length,
+          0
+        );
+
+      const storageNote = base64Count > 0 ? `｜內含 ${base64Count} 張未轉存舊圖` : "｜雲端輕量網址模式";
+      label.textContent = `${kb} KB / ${maxKb} KB (${pct}%)${storageNote}`;
       bar.style.width = `${pct}%`;
 
       if (bytes > MAX_DOC_BYTES) {
@@ -3789,13 +3841,23 @@
 
       const targetFiles = files.slice(0, remainSlots);
       let addedCount = 0;
+      let fallbackBase64Count = 0;
+
+      showToast(`正在壓縮並上傳 ${targetFiles.length} 張維修參考圖...`, "info");
 
       for (const file of targetFiles) {
         if (!file.type.startsWith("image/")) continue;
         try {
-          // 維修排查細節圖壓縮至 800px / JPEG 0.75，兼顧清晰度與雲端容量
-          const compressed = await compressImageFile(file, 800, 0.75);
-          state.editorRepairPhotos[rowKey].push(compressed);
+          // 維修排查細節圖壓縮至 900px / JPEG 0.78，兼顧清晰度與傳輸速度
+          const compressed = await compressImageFile(file, 900, 0.78);
+          try {
+            const downloadUrl = await uploadCompressedImageToStorage(compressed, "repairs");
+            state.editorRepairPhotos[rowKey].push(downloadUrl);
+          } catch (storageErr) {
+            console.warn("Firebase Storage 上傳失敗，自動改用壓縮 Base64 備援:", storageErr);
+            state.editorRepairPhotos[rowKey].push(compressed);
+            fallbackBase64Count++;
+          }
           addedCount++;
         } catch (err) {
           console.error("維修照片壓縮失敗:", err);
@@ -3805,8 +3867,10 @@
 
       if (files.length > remainSlots) {
         showToast(`單筆維修案例上限 ${MAX_PHOTOS_PER_REPAIR} 張，已匯入前 ${addedCount} 張`, "info");
+      } else if (fallbackBase64Count > 0) {
+        showToast(`已新增 ${addedCount} 張照片（Storage 未啟用，暫存為壓縮格式）`, "info");
       } else if (addedCount > 0) {
-        showToast(`已為此維修案例新增 ${addedCount} 張照片`, "success");
+        showToast(`已成功上傳 ${addedCount} 張維修照片至雲端 Storage！`, "success");
       }
 
       event.target.value = "";
@@ -4005,6 +4069,122 @@
         console.error("補齊型號失敗:", err);
         showToast("補齊型號時發生錯誤，請檢查雲端連線", "error");
       }
+    }
+
+    // 將既有的 Base64 舊照片批次遷移至 Firebase Storage，大幅縮減 Firestore 文件體積
+    async function migrateBase64PhotosToStorage() {
+      if (!requireAdmin()) return;
+      if (!state.storage || !state.user) {
+        showToast("Firebase Storage 尚未連線，無法執行遷移", "error");
+        return;
+      }
+
+      const isBase64Img = (str) => typeof str === "string" && str.startsWith("data:image/");
+      let totalFound = 0;
+
+      state.products.forEach((p) => {
+        (p.photos || []).forEach((src) => {
+          if (isBase64Img(src)) totalFound++;
+        });
+        (p.repairCases || []).forEach((rc) => {
+          (rc.photos || []).forEach((src) => {
+            if (isBase64Img(src)) totalFound++;
+          });
+        });
+      });
+
+      if (totalFound === 0) {
+        showToast("太棒了！目前所有產品與維修照片皆已是輕量網址格式，無需遷移。", "success");
+        return;
+      }
+
+      openConfirmDialog(
+        "舊照片轉存雲端 Storage",
+        `偵測到 ${totalFound} 張舊版 Base64 照片（佔用資料庫空間）。\n確定要全部自動轉存到 Firebase Storage 並換成輕量網址嗎？`,
+        async () => {
+          let migratedCount = 0;
+          let failedCount = 0;
+          showToast(`開始遷移 ${totalFound} 張舊照片，請稍候...`, "info");
+
+          try {
+            const updatedProducts = [];
+            for (const prod of state.products) {
+              let changed = false;
+              const newPhotos = [];
+              for (const src of (prod.photos || [])) {
+                if (isBase64Img(src)) {
+                  try {
+                    const url = await uploadCompressedImageToStorage(src, "products");
+                    newPhotos.push(url);
+                    migratedCount++;
+                    changed = true;
+                  } catch (e) {
+                    console.warn("產品照遷移失敗，保留原圖:", e);
+                    newPhotos.push(src);
+                    failedCount++;
+                  }
+                } else {
+                  newPhotos.push(src);
+                }
+              }
+
+              const newRepairCases = [];
+              for (const rc of (prod.repairCases || [])) {
+                const newRcPhotos = [];
+                for (const src of (rc.photos || [])) {
+                  if (isBase64Img(src)) {
+                    try {
+                      const url = await uploadCompressedImageToStorage(src, "repairs");
+                      newRcPhotos.push(url);
+                      migratedCount++;
+                      changed = true;
+                    } catch (e) {
+                      console.warn("維修照遷移失敗，保留原圖:", e);
+                      newRcPhotos.push(src);
+                      failedCount++;
+                    }
+                  } else {
+                    newRcPhotos.push(src);
+                  }
+                }
+                newRepairCases.push({ ...rc, photos: newRcPhotos });
+              }
+
+              if (changed) {
+                const updated = {
+                  ...prod,
+                  photos: newPhotos,
+                  repairCases: newRepairCases,
+                  updatedAt: Date.now()
+                };
+                updatedProducts.push(updated);
+                if (state.db && state.user) {
+                  const ref = doc(state.db, "artifacts", appId, "public", "data", "products", updated.id);
+                  await setDoc(ref, updated);
+                }
+              }
+            }
+
+            if (updatedProducts.length > 0) {
+              const map = new Map(state.products.map((p) => [p.id, p]));
+              updatedProducts.forEach((p) => map.set(p.id, p));
+              state.products = Array.from(map.values());
+              saveLocalFallback();
+              renderAll();
+              lucide.createIcons();
+            }
+
+            if (failedCount === 0) {
+              showToast(`遷移完成！已成功將 ${migratedCount} 張舊照片轉存至 Storage，資料庫已大幅瘦身。`, "success");
+            } else {
+              showToast(`已完成 ${migratedCount} 張，失敗 ${failedCount} 張（請確認 Firebase Storage 規則已開放寫入）。`, "info");
+            }
+          } catch (err) {
+            console.error("遷移過程發生錯誤:", err);
+            showToast("遷移過程中發生錯誤，請檢查網路與 Storage 權限", "error");
+          }
+        }
+      );
     }
 
     function exportJsonBackup() {
@@ -4222,6 +4402,7 @@
       saveProductForm,
       backupSourceCode,
       syncMissingSeileiProducts,
+      migrateBase64PhotosToStorage,
       exportJsonBackup,
       importJsonBackup,
       closeConfirmDialog,
