@@ -1331,11 +1331,20 @@
           <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 space-y-3"><h2 class="text-lg font-bold text-emerald-300">常見維修狀況</h2>${(product.repairCases || []).map((r, idx) => `
             <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
               <p class="text-sm font-bold text-white">故障 ${idx + 1}：${escapeHtml(r.symptom)}</p>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-300">
-                <div class="p-3 rounded-lg bg-slate-900"><strong class="text-amber-300 block mb-1">可能原因</strong>${escapeHtml(r.causes || "")}</div>
-                <div class="p-3 rounded-lg bg-slate-900"><strong class="text-sky-300 block mb-1">排查步驟</strong>${escapeHtml(r.steps || "")}</div>
-                <div class="p-3 rounded-lg bg-slate-900"><strong class="text-emerald-300 block mb-1">維修處理</strong>${escapeHtml(r.solution || "")}</div>
-              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-300">
+  <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
+    <strong class="text-amber-300 block mb-1.5">可能原因</strong>
+    <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.causes || "—")}</p>
+  </div>
+  <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
+    <strong class="text-sky-300 block mb-1.5">排查步驟</strong>
+    <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.steps || "—")}</p>
+  </div>
+  <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
+    <strong class="text-emerald-300 block mb-1.5">維修處理</strong>
+    <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.solution || "—")}</p>
+  </div>
+</div>
               ${(r.photos && r.photos.length) ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${r.photos.map((src, pIdx) => `<button type="button" onclick="openRepairGalleryLightbox('${escapeAttr(product.id)}',${idx},${pIdx})" class="aspect-video rounded-lg overflow-hidden border border-slate-700"><img src="${escapeAttr(src)}" loading="lazy" decoding="async" class="w-full h-full object-cover" /></button>`).join("")}</div>` : ""}
             </div>`).join("")}</div>
         </div>`;
