@@ -48,12 +48,6 @@ if (typeof __firebase_config !== "undefined" && __firebase_config) {
   }
 }
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import {
-  getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, writeBatch
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
 // PWA Manifest
 (function setupPwaManifest() {
   try {
