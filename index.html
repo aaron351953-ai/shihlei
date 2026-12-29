@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#080c14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -40,15 +40,28 @@
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
-    body {
+    html, body {
       background-color: #080c14;
       color: #f1f5f9;
       overflow-x: hidden;
+      /* 避免 iOS 雙指縮放與點擊輸入框時自動放大 */
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
     .glass-header {
       background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
+    }
+    /* iOS 對 font-size < 16px 的 input 會強制放大頁面，統一至少 16px */
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+    @media (min-width: 640px) {
+      input, textarea, select {
+        font-size: 0.875rem !important;
+      }
     }
   </style>
 </head>
@@ -79,9 +92,9 @@
 
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <div id="headerRoleIndicator" class="hidden md:flex items-center gap-1 bg-slate-900/95 p-1 rounded-xl border border-slate-800">
-          <button type="button" data-role-pill="sales" onclick="selectRole('sales')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">業務</button>
-          <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">助理</button>
           <button type="button" data-role-pill="tech" onclick="selectRole('tech')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">技術</button>
+          <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">助理</button>
+          <button type="button" data-role-pill="sales" onclick="selectRole('sales')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">業務</button>
         </div>
 
         <button
@@ -169,18 +182,19 @@
     <section id="roleSelectionView" class="space-y-8">
       <div class="text-center max-w-2xl mx-auto space-y-3 pt-2">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-        <button type="button" onclick="selectRole('sales')" class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/60 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-sky-500/10 flex flex-col justify-between min-h-[225px]">
+        <!-- 技術人員優先（最常用） -->
+        <button type="button" onclick="selectRole('tech')" class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-emerald-500/40 hover:border-emerald-400/70 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-emerald-500/10 flex flex-col justify-between min-h-[225px] ring-1 ring-emerald-500/20">
           <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center group-hover:scale-105 transition">
-              <i data-lucide="briefcase" class="w-6 h-6"></i>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition">
+              <i data-lucide="wrench" class="w-6 h-6"></i>
             </div>
             <div>
-              <h2 class="text-xl font-bold text-white group-hover:text-sky-300 transition">我是業務</h2>
-              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">快速檢視產品實體照片、產品簡介與核心銷售重點，在客戶面前精準介紹機型特色。</p>
+              <h2 class="text-xl font-bold text-white group-hover:text-emerald-300 transition">我是技術人員</h2>
+              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">查看使用與安裝技術說明、常見維修狀況與故障部位實拍圖，快速比對排查步驟與維修建議。</p>
             </div>
           </div>
-          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-sky-400">
-            <span>實體照片・產品簡介・銷售重點</span>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-emerald-400">
+            <span>技術安裝說明・維修排查圖文案例</span>
             <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
           </div>
         </button>
@@ -201,18 +215,18 @@
           </div>
         </button>
 
-        <button type="button" onclick="selectRole('tech')" class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/60 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-emerald-500/10 flex flex-col justify-between min-h-[225px]">
+        <button type="button" onclick="selectRole('sales')" class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/60 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-sky-500/10 flex flex-col justify-between min-h-[225px]">
           <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition">
-              <i data-lucide="wrench" class="w-6 h-6"></i>
+            <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center group-hover:scale-105 transition">
+              <i data-lucide="briefcase" class="w-6 h-6"></i>
             </div>
             <div>
-              <h2 class="text-xl font-bold text-white group-hover:text-emerald-300 transition">我是技術人員</h2>
-              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">查看使用與安裝技術說明、常見維修狀況與故障部位實拍圖，快速比對排查步驟與維修建議。</p>
+              <h2 class="text-xl font-bold text-white group-hover:text-sky-300 transition">我是業務</h2>
+              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">快速檢視產品實體照片、產品簡介與核心銷售重點，在客戶面前精準介紹機型特色。</p>
             </div>
           </div>
-          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-emerald-400">
-            <span>技術安裝說明・維修排查圖文案例</span>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-sky-400">
+            <span>實體照片・產品簡介・銷售重點</span>
             <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
           </div>
         </button>
@@ -265,9 +279,9 @@
         </div>
 
         <div class="flex md:hidden items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 w-full sm:w-auto justify-between">
-          <button type="button" data-role-pill="sales" onclick="selectRole('sales')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">業務</button>
-          <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">助理</button>
           <button type="button" data-role-pill="tech" onclick="selectRole('tech')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">技術</button>
+          <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">助理</button>
+          <button type="button" data-role-pill="sales" onclick="selectRole('sales')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">業務</button>
         </div>
       </div>
 
@@ -278,8 +292,8 @@
             id="searchInput"
             type="text"
             oninput="handleSearchInput(this.value)"
-            placeholder="搜尋型號、名稱、常見問題或故障關鍵字（例如：RO-80、GH9055、點不著火、出水變小）..."
-            class="w-full pl-11 pr-10 py-3 rounded-xl bg-slate-950 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-sm text-white placeholder-slate-500 outline-none transition"
+            placeholder="搜尋型號、故障症狀或問題（例如：不出水、跳電、紅火、點不著火）..."
+            class="w-full pl-11 pr-10 py-3 rounded-xl bg-slate-950 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-base sm:text-sm text-white placeholder-slate-500 outline-none transition"
           />
           <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1" title="清除搜尋">
             <i data-lucide="x-circle" class="w-4 h-4"></i>
