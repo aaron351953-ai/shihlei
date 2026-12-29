@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#080c14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- black：不透明狀態列，主畫面 App 模式頂部按鈕才點得到 -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="世磊知識庫" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>世磊實業｜產品知識庫與維修排查查詢系統</title>
 
   <!-- 動態產生 PWA Manifest 支援手機加入主畫面 -->
@@ -40,23 +42,38 @@
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    html {
+      background-color: #080c14;
+      /* 舊版 iOS 用 constant，新版用 env */
+      --sat: constant(safe-area-inset-top);
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: constant(safe-area-inset-bottom);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
     html, body {
       background-color: #080c14;
       color: #f1f5f9;
       overflow-x: hidden;
-      /* 避免 iOS 雙指縮放與點擊輸入框時自動放大 */
       touch-action: manipulation;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
     }
+    /* iOS 加入主畫面（standalone）時強制預留頂部安全區 */
+    body.is-ios-standalone {
+      padding-top: var(--sat);
+    }
+    body.is-ios-standalone header.glass-header {
+      /* standalone 時 body 已 padding，header 不再重複加，避免雙倍空白 */
+      padding-top: 0;
+      top: 0;
+    }
     .glass-header {
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.95);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      /* iPhone 瀏海／動態島安全區，避免頂部按鈕點不到 */
-      padding-top: env(safe-area-inset-top, 0px);
+      /* Safari 網頁模式：頂部安全區 */
+      padding-top: var(--sat);
     }
-    /* 確保頂部導覽可點擊，不被其他層蓋住 */
     header.glass-header {
       position: sticky;
       top: 0;
@@ -68,8 +85,12 @@
       pointer-events: auto;
       position: relative;
       z-index: 1;
+      -webkit-tap-highlight-color: transparent;
     }
-    /* iOS 對 font-size < 16px 的 input 會強制放大頁面，統一至少 16px */
+    /* 底部安全區（Home Indicator） */
+    body {
+      padding-bottom: var(--sab);
+    }
     input, textarea, select {
       font-size: 16px !important;
     }
@@ -79,6 +100,22 @@
       }
     }
   </style>
+  <script>
+    // 儘早偵測 iOS 主畫面 App 模式，避免頂部被狀態列遮住
+    (function () {
+      try {
+        var standalone = window.navigator.standalone === true
+          || window.matchMedia('(display-mode: standalone)').matches
+          || window.matchMedia('(display-mode: fullscreen)').matches;
+        if (standalone) document.documentElement.classList.add('is-ios-standalone');
+        if (standalone) document.addEventListener('DOMContentLoaded', function () {
+          document.body.classList.add('is-ios-standalone');
+        });
+        // 若 body 已存在
+        if (standalone && document.body) document.body.classList.add('is-ios-standalone');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
 
