@@ -715,14 +715,58 @@ function renderCategoryFilters() {
     subs.map((s) => `<button type="button" onclick="selectSubCategory('${escapeAttr(s)}')" class="${chipCls(state.selectedSubCat === s)}">${escapeHtml(s)}</button>`).join("");
 }
 
+/** 將產品可搜尋文字組成一個字串（含維修症狀、FAQ、快查等） */
+function buildProductSearchText(p) {
+  const parts = [
+    p.model,
+    p.name,
+    p.mainCategory,
+    p.subCategory,
+    p.intro,
+    p.usageGuide,
+    Array.isArray(p.highlights) ? p.highlights.join(" ") : p.highlights
+  ];
+  // 維修案例：症狀、原因、步驟、應備物品
+  (p.repairCases || []).forEach((rc) => {
+    parts.push(rc.symptom, rc.causes, rc.steps, rc.solution);
+  });
+  // FAQ
+  (p.faqs || []).forEach((f) => {
+    parts.push(f.q, f.a);
+  });
+  // 快速自檢
+  (p.quickChecks || []).forEach((qc) => {
+    parts.push(qc.symptom, qc.steps);
+  });
+  // SOP
+  (p.sopSteps || []).forEach((s) => {
+    if (typeof s === "string") parts.push(s);
+    else if (s) parts.push(s.title, s.content, s.notes, s.step);
+  });
+  return parts.filter(Boolean).join(" ").toLowerCase();
+}
+
 function getFilteredProducts() {
-  const q = state.searchQuery.toLowerCase();
+  const q = (state.searchQuery || "").trim().toLowerCase();
+  // 支援多關鍵字（空白分隔，需全部命中）
+  const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
   return state.products.filter((p) => {
     if (state.selectedMainCat !== "ALL" && p.mainCategory !== state.selectedMainCat) return false;
     if (state.selectedSubCat !== "ALL" && p.subCategory !== state.selectedSubCat) return false;
-    if (!q) return true;
-    return [p.model, p.name, p.mainCategory, p.subCategory, p.intro].some((x) => (x || "").toLowerCase().includes(q));
+    if (!tokens.length) return true;
+    const hay = buildProductSearchText(p);
+    return tokens.every((t) => hay.includes(t));
   });
+}
+
+function getMatchedRepairSymptoms(p, tokens) {
+  if (!tokens.length) return [];
+  const hits = [];
+  (p.repairCases || []).forEach((rc) => {
+    const blob = [rc.symptom, rc.causes, rc.steps, rc.solution].filter(Boolean).join(" ").toLowerCase();
+    if (tokens.some((t) => blob.includes(t))) hits.push(rc.symptom || "");
+  });
+  return hits.filter(Boolean).slice(0, 3);
 }
 
 function renderProductGrid() {
@@ -732,11 +776,19 @@ function renderProductGrid() {
   const empty = document.getElementById("emptyCatalogState");
   if (!list.length) { grid.innerHTML = ""; empty.classList.remove("hidden"); return; }
   empty.classList.add("hidden");
+  const q = (state.searchQuery || "").trim().toLowerCase();
+  const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
   grid.innerHTML = list.map((p) => {
     const hasPhoto = p.photos && p.photos.length > 0;
+    const matchedSymptoms = getMatchedRepairSymptoms(p, tokens);
     const img = hasPhoto
       ? `<img src="${escapeAttr(p.photos[0])}" loading="lazy" decoding="async" alt="${escapeAttr(p.model)}" class="w-full h-40 object-cover rounded-xl border border-slate-800" />`
       : `<div class="w-full h-40 rounded-xl bg-slate-950/90 border border-dashed border-slate-800 flex flex-col items-center justify-center text-slate-500 gap-1.5"><i data-lucide="image" class="w-6 h-6"></i><span class="text-xs">尚無實機照片</span></div>`;
+    const symptomTags = matchedSymptoms.length
+      ? `<div class="flex flex-wrap gap-1.5 pt-1">${matchedSymptoms.map((s) =>
+          `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/30 text-[11px] font-medium">🔧 ${escapeHtml(s)}</span>`
+        ).join("")}</div>`
+      : "";
     return `
       <article onclick="openProductDetail('${escapeAttr(p.id)}')" class="group cursor-pointer bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/50 rounded-2xl p-4 flex flex-col justify-between gap-4 transition-all">
         <div class="space-y-3">
@@ -749,7 +801,7 @@ function renderProductGrid() {
             <h3 class="text-base sm:text-lg font-extrabold text-white group-hover:text-sky-300">${escapeHtml(p.model)}</h3>
             <p class="text-xs sm:text-sm text-slate-300 mt-0.5">${escapeHtml(p.name)}</p>
           </div>
-          <p class="text-xs text-slate-400 line-clamp-2">${escapeHtml(p.intro || "")}</p>
+          ${symptomTags || `<p class="text-xs text-slate-400 line-clamp-2">${escapeHtml(p.intro || "")}</p>`}
         </div>
         ${state.isAdmin ? `<div class="flex gap-2 pt-2 border-t border-slate-800" onclick="event.stopPropagation()">
           <button type="button" onclick="openProductEditorById('${escapeAttr(p.id)}')" class="flex-1 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-bold">編輯</button>
