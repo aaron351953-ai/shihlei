@@ -103,7 +103,7 @@
         <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 shrink-0">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
         </span>
-        <span><strong>管理員編輯模式</strong>：圖片會自動轉傳至 Cloudinary（<code>shihlei</code>），並即時同步至所有裝置。</span>
+        <span><strong>管理員編輯模式</strong>：圖片自動轉傳 Cloudinary（<code>wfjmatip</code> / <code>shihlei</code>），支援將維修問題一鍵複製到其他型號。</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="openProductEditor(null)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition min-h-[38px]">
@@ -482,7 +482,7 @@
                 <span>產品實體照片（最多 5 張・自動轉傳 Cloudinary）</span>
               </h4>
               <p id="cloudinaryUploadStatus" class="text-xs text-slate-400 mt-0.5">
-                Preset: <code class="text-sky-300">shihlei</code> / Folder: <code class="text-sky-300">shihlei</code>（Unsigned）
+                Cloud: <code class="text-sky-300">wfjmatip</code> / Preset: <code class="text-sky-300">shihlei</code> / Folder: <code class="text-sky-300">shihlei</code>
               </p>
             </div>
             <label class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer transition">
@@ -613,6 +613,67 @@
     </div>
   </div>
 
+  <!-- 8. 複製維修問題到其他型號 Modal -->
+  <div id="copyRepairModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="copy-plus" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-white truncate">複製維修問題到其他型號</h3>
+            <p id="copyRepairSourceLabel" class="text-xs text-slate-400 truncate"></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCopyRepairModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300 space-y-1">
+          <p class="font-bold text-emerald-300" id="copyRepairPreviewSymptom"></p>
+          <p class="text-slate-400">勾選下方要同步套用的產品型號，按下確認後將會把此筆故障（含原因、排查步驟、維修處理與 Cloudinary 照片）一併複製過去。</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="copyRepairSearchInput"
+            type="text"
+            oninput="renderCopyRepairTargetList()"
+            placeholder="搜尋型號、名稱或分類..."
+            class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 text-xs sm:text-sm text-white outline-none"
+          />
+          <button
+            type="button"
+            onclick="selectSameSubCategoryTargets()"
+            class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-bold transition shrink-0"
+          >
+            全選同子分類
+          </button>
+          <button
+            type="button"
+            onclick="clearCopyRepairTargets()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition shrink-0"
+          >
+            清除勾選
+          </button>
+        </div>
+
+        <div id="copyRepairTargetList" class="max-h-64 overflow-y-auto space-y-2 pr-1"></div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <span id="copyRepairSelectedCount" class="text-xs text-slate-400">已勾選 <strong class="text-white">0</strong> 個型號</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeCopyRepairModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium">取消</button>
+            <button type="button" id="confirmCopyRepairBtn" onclick="executeCopyRepairToTargets()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold shadow">確認複製並同步</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script type="module">
@@ -624,7 +685,6 @@
 
     // =========================================================================
     // Cloudinary 設定（Unsigned 自動轉傳）
-    // 請填入你的 cloudName（uploadPreset 與 folder 已依你的設定填入 shihlei）
     // =========================================================================
     const CLOUDINARY_CONFIG = {
       cloudName: "wfjmatip",
@@ -737,7 +797,7 @@
           quickChecks: [{ symptom: "龍頭不出水或出水量變小", steps: "1. 確認進水球閥是否全開、電源是否插好。\n2. 查看濾芯壽命燈號。\n3. 斷電 1 分鐘重啟測試。" }],
           faqs: [{ q: "RO-80 製水時有馬達聲與排水聲正常嗎？", a: "您好，直出式 RO 機取水時會加壓造水並同步排廢水，關水後會自動停止，屬正常運作。" }],
           usageGuide: "• 進水壓力需在規範範圍內，廢水管不可反折堵塞。\n• 換芯後請執行復位與放水沖洗。",
-          repairCases: [{ symptom: "純水流量下降或廢水排不停", causes: "濾芯堵塞、電磁閥或單向閥異常。", steps: "Step 1：檢查底盤與接頭。\nStep 2：量測進水與泵浦壓力。", solution: "更換濾芯、電磁閥、單向閥或高壓開關。", photos: [] }],
+          repairCases: [{ symptom: "純水流量下降或廢水排不停", causes: "1. 濾芯堵塞。\n2. 電磁閥或單向閥異常。", steps: "Step 1：檢查底盤與接頭。\nStep 2：量測進水與泵浦壓力。", solution: "更換濾芯、電磁閥、單向閥或高壓開關。", photos: [] }],
           updatedAt: 1700000008
         },
         {
@@ -752,7 +812,7 @@
           quickChecks: [{ symptom: "點不著火或放手熄火", steps: "1. 確認瓦斯總開關與電池電力。\n2. 確認火蓋放平、感應針無油垢。\n3. 點著後按住旋鈕 3～5 秒。" }],
           faqs: [{ q: "黑晶玻璃面板如何清潔？", a: "您好，待完全冷卻後以中性清潔劑與軟布擦拭，勿用鋼絲球或冷水激沖。" }],
           usageGuide: "• 核對氣源規格（NG1 / LPG）並做氣密測漏。\n• 廚櫃下方需預留進氣空間。",
-          repairCases: [{ symptom: "無火花或熄火安全異常", causes: "電池不足、微動開關、熱電偶或電磁閥異常。", steps: "Step 1：更換電池並清火蓋。\nStep 2：量測熱電偶與點火器。", solution: "清潔或更換對應點火／感應零件。", photos: [] }],
+          repairCases: [{ symptom: "無火花或熄火安全異常", causes: "1. 電池不足。\n2. 微動開關、熱電偶或電磁閥異常。", steps: "Step 1：更換電池並清火蓋。\nStep 2：量測熱電偶與點火器。", solution: "清潔或更換對應點火／感應零件。", photos: [] }],
           updatedAt: 1700000011
         }
       ];
@@ -779,7 +839,11 @@
       lightboxPhotos: [],
       lightboxTitle: "",
       lightboxIndex: 0,
-      confirmCallback: null
+      confirmCallback: null,
+      // 複製維修問題到其他型號狀態
+      copyRepairSourceProductId: null,
+      copyRepairData: null,
+      copyRepairSelectedIds: new Set()
     };
 
     // =========================================================================
@@ -802,7 +866,7 @@
         if (state.uploadingCount > 0) {
           statusEl.innerHTML = `<span class="text-amber-300 font-semibold">⏳ Cloudinary 上傳中（剩餘 ${state.uploadingCount} 張）... ${escapeHtml(statusText)}</span>`;
         } else {
-          statusEl.innerHTML = `Preset: <code class="text-sky-300">${escapeHtml(CLOUDINARY_CONFIG.uploadPreset)}</code> / Folder: <code class="text-sky-300">${escapeHtml(CLOUDINARY_CONFIG.folder)}</code>（Unsigned）`;
+          statusEl.innerHTML = `Cloud: <code class="text-sky-300">${escapeHtml(CLOUDINARY_CONFIG.cloudName)}</code> / Preset: <code class="text-sky-300">${escapeHtml(CLOUDINARY_CONFIG.uploadPreset)}</code> / Folder: <code class="text-sky-300">${escapeHtml(CLOUDINARY_CONFIG.folder)}</code>`;
         }
       }
 
@@ -1318,35 +1382,53 @@
         roleHtml = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-slate-900/90 border border-violet-500/30 rounded-2xl p-6 space-y-3"><h2 class="text-lg font-bold text-violet-300">簡易線上故障排除</h2>${(product.quickChecks || []).map((qc) => {
             const reply = `【${product.model} 線上排查｜${qc.symptom}】\n${qc.steps}`;
-            return `<div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2"><div class="flex justify-between gap-2"><p class="text-sm font-bold text-violet-200">${escapeHtml(qc.symptom)}</p><button type="button" data-copy-text="${escapeAttr(reply)}" onclick="copyReplyFromBtn(this)" class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300 text-xs font-semibold shrink-0">複製</button></div><p class="text-xs text-slate-300 whitespace-pre-line">${escapeHtml(qc.steps)}</p></div>`;
+            return `<div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2"><div class="flex justify-between gap-2"><p class="text-sm font-bold text-violet-200">${escapeHtml(qc.symptom)}</p><button type="button" data-copy-text="${escapeAttr(reply)}" onclick="copyReplyFromBtn(this)" class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300 text-xs font-semibold shrink-0">複製</button></div><p class="text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(qc.steps)}</p></div>`;
           }).join("")}</div>
           <div class="bg-slate-900/90 border border-violet-500/30 rounded-2xl p-6 space-y-3"><h2 class="text-lg font-bold text-violet-300">常見問題（FAQ）</h2>${(product.faqs || []).map((f) => {
             const reply = `【${product.model}】問：${f.q}\n答：${f.a}`;
-            return `<div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2"><div class="flex justify-between gap-2"><p class="text-sm font-bold text-white">Q: ${escapeHtml(f.q)}</p><button type="button" data-copy-text="${escapeAttr(reply)}" onclick="copyReplyFromBtn(this)" class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300 text-xs font-semibold shrink-0">複製</button></div><p class="text-xs text-slate-300 whitespace-pre-line">${escapeHtml(f.a)}</p></div>`;
+            return `<div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2"><div class="flex justify-between gap-2"><p class="text-sm font-bold text-white">Q: ${escapeHtml(f.q)}</p><button type="button" data-copy-text="${escapeAttr(reply)}" onclick="copyReplyFromBtn(this)" class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300 text-xs font-semibold shrink-0">複製</button></div><p class="text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(f.a)}</p></div>`;
           }).join("")}</div>
         </div>`;
       } else {
         roleHtml = `<div class="space-y-6">
-          <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 space-y-2"><h2 class="text-lg font-bold text-emerald-300">使用與安裝技術說明</h2><p class="text-sm text-slate-200 whitespace-pre-line">${escapeHtml(product.usageGuide || "")}</p></div>
-          <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 space-y-3"><h2 class="text-lg font-bold text-emerald-300">常見維修狀況</h2>${(product.repairCases || []).map((r, idx) => `
-            <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
-              <p class="text-sm font-bold text-white">故障 ${idx + 1}：${escapeHtml(r.symptom)}</p>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-300">
-  <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
-    <strong class="text-amber-300 block mb-1.5">可能原因</strong>
-    <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.causes || "—")}</p>
-  </div>
-  <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
-    <strong class="text-sky-300 block mb-1.5">排查步驟</strong>
-    <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.steps || "—")}</p>
-  </div>
-  <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
-    <strong class="text-emerald-300 block mb-1.5">維修處理</strong>
-    <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.solution || "—")}</p>
-  </div>
-</div>
-              ${(r.photos && r.photos.length) ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${r.photos.map((src, pIdx) => `<button type="button" onclick="openRepairGalleryLightbox('${escapeAttr(product.id)}',${idx},${pIdx})" class="aspect-video rounded-lg overflow-hidden border border-slate-700"><img src="${escapeAttr(src)}" loading="lazy" decoding="async" class="w-full h-full object-cover" /></button>`).join("")}</div>` : ""}
-            </div>`).join("")}</div>
+          <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 space-y-2">
+            <h2 class="text-lg font-bold text-emerald-300">使用與安裝技術說明</h2>
+            <p class="text-sm text-slate-200 whitespace-pre-line leading-relaxed">${escapeHtml(product.usageGuide || "—")}</p>
+          </div>
+          <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 space-y-3">
+            <h2 class="text-lg font-bold text-emerald-300">常見維修狀況</h2>
+            ${(product.repairCases || []).map((r, idx) => `
+              <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-sm font-bold text-white">故障 ${idx + 1}：${escapeHtml(r.symptom)}</p>
+                  ${state.isAdmin ? `
+                    <button
+                      type="button"
+                      onclick="openCopyRepairModal('${escapeAttr(product.id)}', ${idx})"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition shrink-0"
+                    >
+                      <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i>
+                      <span>複製到其他型號</span>
+                    </button>
+                  ` : ""}
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-300">
+                  <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
+                    <strong class="text-amber-300 block mb-1.5">可能原因</strong>
+                    <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.causes || "—")}</p>
+                  </div>
+                  <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
+                    <strong class="text-sky-300 block mb-1.5">排查步驟</strong>
+                    <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.steps || "—")}</p>
+                  </div>
+                  <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
+                    <strong class="text-emerald-300 block mb-1.5">維修處理</strong>
+                    <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.solution || "—")}</p>
+                  </div>
+                </div>
+                ${(r.photos && r.photos.length) ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${r.photos.map((src, pIdx) => `<button type="button" onclick="openRepairGalleryLightbox('${escapeAttr(product.id)}',${idx},${pIdx})" class="aspect-video rounded-lg overflow-hidden border border-slate-700"><img src="${escapeAttr(src)}" loading="lazy" decoding="async" class="w-full h-full object-cover" /></button>`).join("")}</div>` : ""}
+              </div>`).join("")}
+          </div>
         </div>`;
       }
 
@@ -1355,13 +1437,173 @@
           <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(product.mainCategory)} / ${escapeHtml(product.subCategory)}</span>
           <h1 class="text-2xl sm:text-3xl font-extrabold text-white">${escapeHtml(product.model)}</h1>
           <p class="text-sm text-slate-300">${escapeHtml(product.name)}</p>
-          <p class="text-sm text-slate-200 pt-2 border-t border-slate-800 whitespace-pre-line">${escapeHtml(product.intro || "")}</p>
+          <p class="text-sm text-slate-200 pt-2 border-t border-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(product.intro || "")}</p>
         </div>
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
           <h2 class="text-base font-bold text-white">產品實體照片畫廊（${photos.length} 張）</h2>
           ${galleryHtml}
         </div>
         ${roleHtml}`;
+    }
+
+    // =========================================================================
+    // 複製維修問題到其他型號功能
+    // =========================================================================
+    function openCopyRepairModal(productId, repairIndex) {
+      if (!requireAdmin()) return;
+      const source = state.products.find((p) => p.id === productId);
+      const rc = source?.repairCases?.[repairIndex];
+      if (!source || !rc) return showToast("找不到該筆維修問題", "error");
+
+      state.copyRepairSourceProductId = productId;
+      state.copyRepairData = {
+        symptom: rc.symptom || "",
+        causes: rc.causes || "",
+        steps: rc.steps || "",
+        solution: rc.solution || "",
+        photos: Array.isArray(rc.photos) ? [...rc.photos] : []
+      };
+      state.copyRepairSelectedIds = new Set();
+
+      document.getElementById("copyRepairSourceLabel").textContent = `來源：${source.model}（${source.mainCategory} / ${source.subCategory}）`;
+      document.getElementById("copyRepairPreviewSymptom").textContent = `故障現象：${rc.symptom || "（未填寫標題）"}`;
+      document.getElementById("copyRepairSearchInput").value = "";
+
+      renderCopyRepairTargetList();
+      document.getElementById("copyRepairModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeCopyRepairModal() {
+      document.getElementById("copyRepairModal").classList.add("hidden");
+      state.copyRepairSourceProductId = null;
+      state.copyRepairData = null;
+      state.copyRepairSelectedIds.clear();
+    }
+
+    function toggleCopyRepairTarget(targetId) {
+      if (state.copyRepairSelectedIds.has(targetId)) {
+        state.copyRepairSelectedIds.delete(targetId);
+      } else {
+        state.copyRepairSelectedIds.add(targetId);
+      }
+      updateCopyRepairSelectedCount();
+    }
+
+    function selectSameSubCategoryTargets() {
+      const source = state.products.find((p) => p.id === state.copyRepairSourceProductId);
+      if (!source) return;
+      let added = 0;
+      state.products.forEach((p) => {
+        if (p.id !== source.id && p.subCategory === source.subCategory) {
+          state.copyRepairSelectedIds.add(p.id);
+          added++;
+        }
+      });
+      renderCopyRepairTargetList();
+      showToast(added > 0 ? `已全選同子分類「${source.subCategory}」共 ${added} 個型號` : "目前同子分類沒有其他型號", "info");
+    }
+
+    function clearCopyRepairTargets() {
+      state.copyRepairSelectedIds.clear();
+      renderCopyRepairTargetList();
+    }
+
+    function updateCopyRepairSelectedCount() {
+      const el = document.getElementById("copyRepairSelectedCount");
+      if (el) el.innerHTML = `已勾選 <strong class="text-white">${state.copyRepairSelectedIds.size}</strong> 個型號`;
+    }
+
+    function renderCopyRepairTargetList() {
+      const container = document.getElementById("copyRepairTargetList");
+      const q = (document.getElementById("copyRepairSearchInput")?.value || "").trim().toLowerCase();
+      const sourceId = state.copyRepairSourceProductId;
+
+      const candidates = state.products.filter((p) => {
+        if (p.id === sourceId) return false;
+        if (!q) return true;
+        return [p.model, p.name, p.mainCategory, p.subCategory].some((x) => (x || "").toLowerCase().includes(q));
+      });
+
+      if (!candidates.length) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">找不到其他符合條件的產品型號</p>`;
+        updateCopyRepairSelectedCount();
+        return;
+      }
+
+      container.innerHTML = candidates.map((p) => {
+        const checked = state.copyRepairSelectedIds.has(p.id);
+        return `
+          <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${checked ? "bg-emerald-500/10 border-emerald-500/50" : "bg-slate-950/70 border-slate-800 hover:border-slate-700"}">
+            <input
+              type="checkbox"
+              ${checked ? "checked" : ""}
+              onchange="toggleCopyRepairTarget('${escapeAttr(p.id)}')"
+              class="w-4 h-4 rounded accent-emerald-500 shrink-0"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white truncate">${escapeHtml(p.model)}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300 shrink-0">${escapeHtml(p.mainCategory)} / ${escapeHtml(p.subCategory)}</span>
+              </div>
+              <p class="text-xs text-slate-400 truncate">${escapeHtml(p.name)}</p>
+            </div>
+          </label>
+        `;
+      }).join("");
+      updateCopyRepairSelectedCount();
+    }
+
+    async function executeCopyRepairToTargets() {
+      if (!requireAdmin()) return;
+      const targetIds = Array.from(state.copyRepairSelectedIds);
+      if (!targetIds.length) return showToast("請至少勾選一個目標型號", "error");
+      if (!state.copyRepairData) return;
+
+      const btn = document.getElementById("confirmCopyRepairBtn");
+      btn.disabled = true;
+      btn.textContent = "同步複製中...";
+
+      try {
+        const updatedProducts = [];
+        const batch = state.db && state.user ? writeBatch(state.db) : null;
+
+        targetIds.forEach((id) => {
+          const target = state.products.find((p) => p.id === id);
+          if (!target) return;
+          const nextCases = [
+            ...(Array.isArray(target.repairCases) ? target.repairCases : []),
+            {
+              symptom: state.copyRepairData.symptom,
+              causes: state.copyRepairData.causes,
+              steps: state.copyRepairData.steps,
+              solution: state.copyRepairData.solution,
+              photos: [...state.copyRepairData.photos]
+            }
+          ];
+          const updated = { ...target, repairCases: nextCases, updatedAt: Date.now() };
+          updatedProducts.push(updated);
+          if (batch) {
+            batch.set(doc(state.db, "artifacts", appId, "public", "data", "products", updated.id), updated);
+          }
+        });
+
+        if (batch) await batch.commit();
+
+        const map = new Map(state.products.map((p) => [p.id, p]));
+        updatedProducts.forEach((p) => map.set(p.id, p));
+        state.products = Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        saveLocalFallback();
+
+        closeCopyRepairModal();
+        showToast(`已成功將維修問題複製到 ${updatedProducts.length} 個型號並同步！`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("複製同步失敗，請稍後再試", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "確認複製並同步";
+      }
     }
 
     function openLightboxWithCollection(photos, title, index) {
@@ -1543,9 +1785,9 @@
           <button type="button" onclick="removeEditorRepairRow('${rowKey}')" class="text-slate-400 hover:text-rose-400"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="可能原因" class="rep-causes px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${escapeHtml(causes)}</textarea>
-          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="現場排查步驟" class="rep-steps px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${escapeHtml(steps)}</textarea>
-          <textarea rows="2" oninput="updateDocSizeIndicator()" placeholder="維修處理與零件建議" class="rep-solution px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${escapeHtml(solution)}</textarea>
+          <textarea rows="3" oninput="updateDocSizeIndicator()" placeholder="可能原因（支援換行）" class="rep-causes px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${escapeHtml(causes)}</textarea>
+          <textarea rows="3" oninput="updateDocSizeIndicator()" placeholder="現場排查步驟（支援換行）" class="rep-steps px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${escapeHtml(steps)}</textarea>
+          <textarea rows="3" oninput="updateDocSizeIndicator()" placeholder="維修處理與零件建議（支援換行）" class="rep-solution px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${escapeHtml(solution)}</textarea>
         </div>
         <div class="pt-2 border-t border-slate-800 space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -1675,7 +1917,7 @@
       cloned.querySelector("#pwaManifestLink")?.removeAttribute("href");
       cloned.querySelector("#toastContainer").innerHTML = "";
       cloned.querySelector("#adminToolbar")?.classList.add("hidden");
-      ["adminLoginModal","changePasswordModal","categoryManagerModal","renameMainCategoryModal","productEditorModal","photoLightboxModal","confirmDialogModal"].forEach((id) => cloned.querySelector(`#${id}`)?.classList.add("hidden"));
+      ["adminLoginModal","changePasswordModal","categoryManagerModal","renameMainCategoryModal","productEditorModal","photoLightboxModal","confirmDialogModal","copyRepairModal"].forEach((id) => cloned.querySelector(`#${id}`)?.classList.add("hidden"));
       const blob = new Blob(["<!DOCTYPE html>\n" + cloned.outerHTML], { type: "text/html;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = Object.assign(document.createElement("a"), { href: url, download: `shihlei-kb-source-${new Date().toISOString().slice(0, 10)}.html` });
@@ -1779,7 +2021,9 @@
       closeProductEditor, handleMainCategoryChange, handlePhotoFileSelect, addPhotoFromUrl, setMainEditorPhoto, removeEditorPhoto,
       addEditorQuickCheckItem, addEditorFaqItem, addEditorRepairItem, removeEditorRepairRow, handleRepairPhotoFileSelect,
       removeEditorRepairPhoto, updateDocSizeIndicator, saveProductForm, backupSourceCode, syncMissingSeileiProducts,
-      exportJsonBackup, importJsonBackup, closeConfirmDialog, copyReplyFromBtn
+      exportJsonBackup, importJsonBackup, closeConfirmDialog, copyReplyFromBtn,
+      openCopyRepairModal, closeCopyRepairModal, toggleCopyRepairTarget, selectSameSubCategoryTargets,
+      clearCopyRepairTargets, renderCopyRepairTargetList, executeCopyRepairToTargets
     });
 
     window.addEventListener("DOMContentLoaded", () => { lucide.createIcons(); initCloudSystem(); });
