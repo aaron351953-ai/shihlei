@@ -53,6 +53,21 @@
       background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
+      /* iPhone 瀏海／動態島安全區，避免頂部按鈕點不到 */
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    /* 確保頂部導覽可點擊，不被其他層蓋住 */
+    header.glass-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      pointer-events: auto;
+    }
+    header.glass-header a,
+    header.glass-header button {
+      pointer-events: auto;
+      position: relative;
+      z-index: 1;
     }
     /* iOS 對 font-size < 16px 的 input 會強制放大頁面，統一至少 16px */
     input, textarea, select {
@@ -68,29 +83,30 @@
 <body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
 
 <!-- 頂部導覽列 -->
-  <header class="sticky top-0 z-40 glass-header border-b border-slate-800/90">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-50 glass-header border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[56px] sm:min-h-[64px] py-2 flex items-center justify-between gap-2 sm:gap-3">
       <button
         type="button"
         onclick="goHome()"
-        class="flex items-center gap-3 text-left group focus:outline-none min-w-0"
+        class="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none min-w-0 flex-1 pr-1 active:opacity-80"
+        style="min-height: 44px;"
       >
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0 group-hover:scale-105 transition">
           <i data-lucide="layers" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <span class="font-bold text-base sm:text-lg tracking-tight text-white truncate">世磊實業</span>
-            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
               雲端連線中...
             </span>
           </div>
-          <p class="text-xs text-slate-400 truncate">產品知識庫與維修排查查詢系統</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 truncate hidden xs:block sm:block">產品知識庫與維修排查查詢系統</p>
         </div>
       </button>
 
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <div id="headerRoleIndicator" class="hidden md:flex items-center gap-1 bg-slate-900/95 p-1 rounded-xl border border-slate-800">
           <button type="button" data-role-pill="tech" onclick="selectRole('tech')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">技術</button>
           <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">助理</button>
@@ -101,7 +117,7 @@
           id="headerSopBtn"
           type="button"
           onclick="openSopHubView()"
-          class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/30 min-h-[40px]"
+          class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/30 min-h-[44px]"
         >
           <i data-lucide="book-open" class="w-4 h-4"></i>
           <span>安裝與 SOP</span>
@@ -111,10 +127,10 @@
           id="adminActionBtn"
           type="button"
           onclick="handleAdminClick()"
-          class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-slate-900/90 hover:bg-slate-800 text-slate-300 border-slate-800 min-h-[40px]"
+          class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-slate-900/90 hover:bg-slate-800 text-slate-300 border-slate-800 min-h-[44px] active:bg-slate-800"
         >
           <i data-lucide="shield" class="w-4 h-4"></i>
-          <span id="adminBtnLabel">管理員</span>
+          <span id="adminBtnLabel" class="hidden xs:inline sm:inline">管理員</span>
         </button>
       </div>
     </div>
@@ -180,7 +196,6 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
     <!-- 視圖一：首頁角色選擇 -->
     <section id="roleSelectionView" class="space-y-8">
-      <div class="text-center max-w-2xl mx-auto space-y-3 pt-2">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
         <!-- 技術人員優先（最常用） -->
         <button type="button" onclick="selectRole('tech')" class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-emerald-500/40 hover:border-emerald-400/70 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-emerald-500/10 flex flex-col justify-between min-h-[225px] ring-1 ring-emerald-500/20">
