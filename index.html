@@ -81,8 +81,17 @@
           <button type="button" data-role-pill="sales" onclick="selectRole('sales')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">業務</button>
           <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">助理</button>
           <button type="button" data-role-pill="tech" onclick="selectRole('tech')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">技術</button>
-          <button type="button" data-role-pill="training" onclick="selectRole('training')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">教學SOP</button>
         </div>
+
+        <button
+          id="headerSopBtn"
+          type="button"
+          onclick="openSopHubView()"
+          class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/30 min-h-[40px]"
+        >
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>安裝與 SOP</span>
+        </button>
 
         <button
           id="adminActionBtn"
@@ -158,19 +167,7 @@
     <!-- 視圖一：首頁角色選擇 -->
     <section id="roleSelectionView" class="space-y-8">
       <div class="text-center max-w-2xl mx-auto space-y-3 pt-2">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-300 text-xs font-semibold">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span>雲端即時同步・Cloudinary 圖床・依職能顯示專屬資訊</span>
-        </div>
-        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-          請選擇您的查詢身份
-        </h1>
-        <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
-          進入後可依產品分類或型號搜尋，系統會自動呈現最適合您工作任務的重點內容與實機照片。
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
         <button type="button" onclick="selectRole('sales')" class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/60 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-sky-500/10 flex flex-col justify-between min-h-[225px]">
           <div class="space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center group-hover:scale-105 transition">
@@ -218,19 +215,31 @@
             <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
           </div>
         </button>
+      </div>
 
-        <button type="button" onclick="selectRole('training')" class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/60 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-amber-500/10 flex flex-col justify-between min-h-[225px]">
-          <div class="space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center group-hover:scale-105 transition">
-              <i data-lucide="book-open" class="w-6 h-6"></i>
+      <!-- 獨立區塊：安裝教學與設備操作 SOP 專區 -->
+      <div class="pt-4 border-t border-slate-800/80">
+        <button
+          type="button"
+          onclick="openSopHubView()"
+          class="w-full group text-left bg-gradient-to-r from-amber-950/60 via-slate-900/95 to-slate-900/95 hover:from-amber-900/50 border border-amber-500/40 hover:border-amber-400/70 rounded-2xl p-6 sm:p-7 transition-all duration-200 shadow-lg hover:shadow-amber-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5"
+        >
+          <div class="flex items-start gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+              <i data-lucide="book-open" class="w-7 h-7"></i>
             </div>
-            <div>
-              <h2 class="text-xl font-bold text-white group-hover:text-amber-300 transition">教學與 SOP</h2>
-              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">瀏覽安裝教學圖、設備操作 SOP 與保養清洗步驟，快速完成人員教育訓練與標準化作業。</p>
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-xl font-extrabold text-white group-hover:text-amber-200 transition">安裝教學與設備操作 SOP 專區</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">獨立專區</span>
+              </div>
+              <p class="text-sm text-slate-300 leading-relaxed max-w-2xl">
+                免切換身份！直接彙整所有機型的安裝教學圖、設備操作 SOP 與保養清洗步驟，支援分類篩選與關鍵字快速查詢。
+              </p>
             </div>
           </div>
-          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-amber-400">
-            <span>安裝教學圖・操作 SOP・保養清洗</span>
+          <div class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm shadow shrink-0 group-hover:bg-amber-400 transition">
+            <span>進入專區</span>
             <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
           </div>
         </button>
@@ -258,7 +267,6 @@
           <button type="button" data-role-pill="sales" onclick="selectRole('sales')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">業務</button>
           <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">助理</button>
           <button type="button" data-role-pill="tech" onclick="selectRole('tech')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">技術</button>
-          <button type="button" data-role-pill="training" onclick="selectRole('training')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">教學</button>
         </div>
       </div>
 
@@ -319,6 +327,54 @@
         </div>
       </div>
       <div id="productDetailContent" class="space-y-6"></div>
+    </section>
+
+    <!-- 視圖四：獨立區塊 — 安裝教學與操作 SOP 專區 -->
+    <section id="sopHubView" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-amber-950/60 to-slate-900/95 border border-amber-500/40 rounded-2xl p-5">
+        <div class="flex items-center gap-3.5">
+          <button type="button" onclick="goHome()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition min-h-[40px] shrink-0">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>回首頁</span>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="book-open" class="w-5 h-5 text-amber-400"></i>
+              <h1 class="text-lg sm:text-2xl font-extrabold text-white">安裝教學與設備操作 SOP 專區</h1>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">彙整全產品線的安裝教學、操作 SOP 與保養清洗步驟，不受查詢身份限制。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="relative">
+          <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="sopSearchInput"
+            type="text"
+            oninput="handleSopSearchInput(this.value)"
+            placeholder="搜尋 SOP 標題、型號、步驟或注意事項（例如：RO-80、進排水管、點火、清洗）..."
+            class="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm text-white placeholder-slate-500 outline-none transition"
+          />
+        </div>
+        <div id="sopCategoryFilterBar" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs sm:text-sm text-slate-400 px-1">
+        <span>共顯示 <strong id="sopResultCount" class="text-white font-bold">0</strong> 筆教學與 SOP</span>
+        <button type="button" onclick="resetSopFilters()" class="text-slate-400 hover:text-amber-300 underline underline-offset-4 transition">重設篩選</button>
+      </div>
+
+      <div id="sopHubList" class="space-y-4"></div>
+
+      <div id="emptySopHubState" class="hidden bg-slate-900/70 border border-slate-800 rounded-2xl p-10 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+          <i data-lucide="book-x" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-bold text-white">目前沒有符合條件的教學或 SOP</h3>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">請嘗試切換分類或清除搜尋關鍵字；管理員可於各產品編輯頁面中新增安裝教學與 SOP。</p>
+      </div>
     </section>
   </main>
 
@@ -787,11 +843,6 @@
         label: "技術人員",
         desc: "提供使用與安裝技術說明、常見維修狀況（現象 → 可能原因 → 排查步驟 → 維修處理與零件建議＋實拍圖）。",
         badgeClass: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-      },
-      training: {
-        label: "教學與 SOP",
-        desc: "提供安裝教學圖、設備操作 SOP 與保養清洗步驟，方便新人訓練與標準化現場作業。",
-        badgeClass: "bg-amber-500/15 text-amber-300 border border-amber-500/30"
       }
     };
 
@@ -877,6 +928,8 @@
       selectedMainCat: "ALL",
       selectedSubCat: "ALL",
       searchQuery: "",
+      sopCategoryFilter: "ALL",
+      sopSearchQuery: "",
       selectedProductId: null,
       isAdmin: false,
       adminPassword: DEFAULT_ADMIN_PASSWORD,
@@ -1086,6 +1139,9 @@
           } else if (state.currentView === "detail") {
             renderProductDetail();
             lucide.createIcons();
+          } else if (state.currentView === "sopHub") {
+            renderSopHub();
+            lucide.createIcons();
           }
         }, (err) => handleCloudFallbackError(`產品資料同步受限（${err.code || err.message}）`));
       } catch (err) {
@@ -1164,6 +1220,13 @@
     }
     function goHome() { state.currentView = "home"; state.selectedProductId = null; renderAll(); lucide.createIcons(); }
     function backToCatalog() { state.currentView = "catalog"; state.selectedProductId = null; renderAll(); lucide.createIcons(); }
+    function openSopHubView() {
+      state.currentView = "sopHub";
+      state.selectedProductId = null;
+      renderAll();
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
     function updateRolePills() {
       document.querySelectorAll(".role-pill").forEach((btn) => {
@@ -1178,9 +1241,10 @@
       document.getElementById("roleSelectionView").classList.add("hidden");
       document.getElementById("catalogView").classList.add("hidden");
       document.getElementById("productDetailView").classList.add("hidden");
+      document.getElementById("sopHubView").classList.add("hidden");
       const roleIndicator = document.getElementById("headerRoleIndicator");
-      roleIndicator.classList.toggle("hidden", !state.currentRole);
-      roleIndicator.classList.toggle("md:flex", Boolean(state.currentRole));
+      roleIndicator.classList.toggle("hidden", !state.currentRole || state.currentView === "sopHub");
+      roleIndicator.classList.toggle("md:flex", Boolean(state.currentRole) && state.currentView !== "sopHub");
 
       if (state.currentView === "home") document.getElementById("roleSelectionView").classList.remove("hidden");
       else if (state.currentView === "catalog") {
@@ -1189,7 +1253,131 @@
       } else if (state.currentView === "detail") {
         document.getElementById("productDetailView").classList.remove("hidden");
         renderProductDetail();
+      } else if (state.currentView === "sopHub") {
+        document.getElementById("sopHubView").classList.remove("hidden");
+        renderSopHub();
       }
+    }
+
+    // =========================================================================
+    // 獨立區塊：安裝教學與操作 SOP 專區渲染與篩選
+    // =========================================================================
+    function selectSopCategory(cat) {
+      state.sopCategoryFilter = cat;
+      renderSopHub();
+      lucide.createIcons();
+    }
+
+    function handleSopSearchInput(val) {
+      state.sopSearchQuery = val.trim();
+      renderSopHub();
+      lucide.createIcons();
+    }
+
+    function resetSopFilters() {
+      state.sopCategoryFilter = "ALL";
+      state.sopSearchQuery = "";
+      const input = document.getElementById("sopSearchInput");
+      if (input) input.value = "";
+      renderSopHub();
+      lucide.createIcons();
+    }
+
+    function renderSopHub() {
+      const cats = ["ALL", "安裝教學", "操作 SOP", "保養清洗", "其他"];
+      const filterBar = document.getElementById("sopCategoryFilterBar");
+      if (filterBar) {
+        filterBar.innerHTML = cats.map((c) => {
+          const active = state.sopCategoryFilter === c;
+          const label = c === "ALL" ? "全部類型" : c;
+          const cls = active
+            ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950 border border-amber-400 shadow transition"
+            : "px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition";
+          return `<button type="button" onclick="selectSopCategory('${escapeAttr(c)}')" class="${cls}">${escapeHtml(label)}</button>`;
+        }).join("");
+      }
+
+      const items = [];
+      state.products.forEach((p) => {
+        (p.sopGuides || []).forEach((sg, idx) => {
+          items.push({ product: p, sop: sg, sopIndex: idx });
+        });
+      });
+
+      const q = state.sopSearchQuery.toLowerCase();
+      const filtered = items.filter(({ product, sop }) => {
+        if (state.sopCategoryFilter !== "ALL" && (sop.category || "安裝教學") !== state.sopCategoryFilter) return false;
+        if (!q) return true;
+        return [product.model, product.name, product.mainCategory, product.subCategory, sop.category, sop.title, sop.steps, sop.notes]
+          .some((x) => (x || "").toLowerCase().includes(q));
+      });
+
+      const countEl = document.getElementById("sopResultCount");
+      if (countEl) countEl.textContent = String(filtered.length);
+
+      const listEl = document.getElementById("sopHubList");
+      const emptyEl = document.getElementById("emptySopHubState");
+      if (!filtered.length) {
+        listEl.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      listEl.innerHTML = filtered.map(({ product, sop, sopIndex }) => `
+        <article class="bg-slate-900/90 border border-amber-500/25 hover:border-amber-400/50 rounded-2xl p-5 space-y-4 transition">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(sop.category || "安裝教學")}</span>
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-sky-300">${escapeHtml(product.model)}</span>
+              <span class="text-xs text-slate-400">${escapeHtml(product.mainCategory)} / ${escapeHtml(product.subCategory)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${state.isAdmin ? `
+                <button
+                  type="button"
+                  onclick="openCopySopModal('${escapeAttr(product.id)}', ${sopIndex})"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition"
+                >
+                  <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i>
+                  <span>複製到其他型號</span>
+                </button>
+              ` : ""}
+              <button
+                type="button"
+                onclick="openProductDetail('${escapeAttr(product.id)}')"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
+              >
+                <span>查看型號</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <h2 class="text-base sm:text-lg font-extrabold text-white">${escapeHtml(sop.title || "未命名教學／SOP")}</h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-300">
+            <div class="md:col-span-2 p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80">
+              <strong class="text-amber-300 block mb-1.5">操作／安裝步驟</strong>
+              <p class="whitespace-pre-line leading-relaxed">${escapeHtml(sop.steps || "—")}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80">
+              <strong class="text-rose-300 block mb-1.5">注意事項</strong>
+              <p class="whitespace-pre-line leading-relaxed">${escapeHtml(sop.notes || "—")}</p>
+            </div>
+          </div>
+
+          ${(sop.photos && sop.photos.length) ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              ${sop.photos.map((src, pIdx) => `
+                <button type="button" onclick="openSopGalleryLightbox('${escapeAttr(product.id)}', ${sopIndex}, ${pIdx})" class="aspect-video rounded-lg overflow-hidden border border-slate-700 hover:border-amber-400 transition">
+                  <img src="${escapeAttr(src)}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+                </button>
+              `).join("")}
+            </div>
+          ` : ""}
+        </article>
+      `).join("");
     }
 
     // 管理員與密碼
@@ -1484,7 +1672,7 @@
       }
 
       const sopList = product.sopGuides || [];
-      const sopSectionHtml = (role === "training" || sopList.length > 0)
+      const sopSectionHtml = sopList.length > 0
         ? `<div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 space-y-4">
             <h2 class="text-lg font-bold text-amber-300 flex items-center gap-2">
               <i data-lucide="book-open" class="w-5 h-5"></i>
@@ -2263,7 +2451,8 @@
       openCopyRepairModal, closeCopyRepairModal, toggleCopyRepairTarget, selectSameSubCategoryTargets,
       clearCopyRepairTargets, renderCopyRepairTargetList, executeCopyRepairToTargets,
       openSopGalleryLightbox, openCopySopModal, addEditorSopItem, removeEditorSopRow,
-      handleSopPhotoFileSelect, removeEditorSopPhoto
+      handleSopPhotoFileSelect, removeEditorSopPhoto,
+      openSopHubView, selectSopCategory, handleSopSearchInput, resetSopFilters
     });
 
     window.addEventListener("DOMContentLoaded", () => { lucide.createIcons(); initCloudSystem(); });
