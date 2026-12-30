@@ -17,7 +17,7 @@
   <script>
   (async function () {
     try {
-      const url = "https://res.cloudinary.com/wfjmatip/raw/upload/v1798651716/shihlei/kb/index-full-v2.html";
+      const url = "https://res.cloudinary.com/wfjmatip/raw/upload/v1798651763/shihlei/kb/index-full-v3.html";
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const html = await res.text();
@@ -25,7 +25,7 @@
       document.write(html);
       document.close();
     } catch (e) {
-      document.getElementById("msg").textContent = "載入失敗：" + e.message + "。請強制重新整理或聯繫管理員。";
+      document.getElementById("msg").textContent = "載入失敗：" + e.message + "。請強制重新整理（Cmd+Shift+R）。";
     }
   })();
   </script>
