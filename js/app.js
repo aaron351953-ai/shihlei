@@ -51,8 +51,7 @@ if (typeof __firebase_config !== "undefined" && __firebase_config) {
 // PWA Manifest
 (function setupPwaManifest() {
   try {
-    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0ea5e9"/><text x="96" y="118" font-size="84" font-family="sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">世磊</text></svg>`;
-    const iconDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+    const base = new URL(".", location.href).href;
     const manifest = {
       name: "世磊實業｜產品知識庫與維修排查查詢系統",
       short_name: "世磊知識庫",
@@ -60,7 +59,10 @@ if (typeof __firebase_config !== "undefined" && __firebase_config) {
       display: "standalone",
       background_color: "#080c14",
       theme_color: "#080c14",
-      icons: [{ src: iconDataUrl, sizes: "192x192", type: "image/svg+xml" }]
+      icons: [
+        { src: "https://res.cloudinary.com/wfjmatip/image/upload/v1798652319/shihlei/kb/pwa-shield-black-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
+        { src: "https://res.cloudinary.com/wfjmatip/image/upload/v1798652320/shihlei/kb/pwa-shield-black-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ]
     };
     const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
     const link = document.getElementById("pwaManifestLink");
@@ -288,7 +290,11 @@ async function initCloudSystem() {
 
       const list = [];
       snapshot.forEach((d) => list.push(normalizeProduct({ id: d.id, ...d.data() })));
-      list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      list.sort((a, b) => {
+        const ca = `${a.mainCategory || ""}\0${a.subCategory || ""}\0${a.model || ""}`.toLowerCase();
+        const cb = `${b.mainCategory || ""}\0${b.subCategory || ""}\0${b.model || ""}`.toLowerCase();
+        return ca.localeCompare(cb, "zh-Hant");
+      });
       state.products = list;
       saveLocalFallback();
 
@@ -716,6 +722,51 @@ function renderCategoryFilters() {
 }
 
 /** 將產品可搜尋文字組成一個字串（含維修症狀、FAQ、快查等） */
+// 搜尋同義／相關詞，讓「問題」關鍵字更容易命中
+const SEARCH_SYNONYMS = {
+  // 僅保留語意接近、且長度足夠的詞，避免單字過度擴張
+  "不出水": ["不出水", "無水", "沒水", "出水量小", "流量變小", "不出純水"],
+  "漏水": ["漏水", "滲水", "滴水", "滲漏", "接頭漏水"],
+  "鎖水": ["鎖水", "止水", "關水", "斷水"],
+  "復歸": ["復歸", "重置", "歸零"],
+  "嗶嗶叫": ["嗶嗶叫", "嗶嗶", "蜂鳴", "警報聲", "一直叫"],
+  "不出氣泡": ["不出氣泡", "沒氣泡", "氣泡水不出", "無氣泡", "不出碳酸"],
+  "跳電": ["跳電", "斷電", "跳脫", "不通電"],
+  "紅火": ["紅火", "火焰偏紅", "不完全燃燒", "火色異常"],
+  "點不著": ["點不著", "點不燃", "無法點火", "沒火花", "點火失敗"],
+  "水壓不足": ["水壓不足", "壓力不足", "水壓太低", "壓力太低"],
+  "水壓過高": ["水壓過高", "壓力過高", "水壓太高", "過壓"],
+  "濾芯": ["濾芯", "濾心", "換芯"],
+  "不加熱": ["不加熱", "加熱失敗", "熱不起來", "無法加熱"],
+  "不製冰": ["不製冰", "不冰", "冰水不冷"]
+};
+
+/**
+ * 精準擴充：只有當使用者輸入「等於」某同義詞，或「完整包含」某個 key（且輸入長度>=2）
+ * 才加入該組同義詞。不再用單字模糊包含。
+ */
+function expandSearchTokens(tokens) {
+  const out = new Set();
+  tokens.forEach((raw) => {
+    const t = String(raw || "").trim().toLowerCase();
+    if (!t) return;
+    out.add(t);
+    if (t.length < 2) return; // 單字不擴充
+    Object.entries(SEARCH_SYNONYMS).forEach(([key, syns]) => {
+      const keyL = key.toLowerCase();
+      const all = [keyL, ...syns.map((s) => s.toLowerCase())];
+      // 精準：輸入等於組內任一词，或輸入包含完整 key（且 key 長度>=2）
+      const exactHit = all.some((s) => s === t);
+      const containsKey = t.includes(keyL) && keyL.length >= 2;
+      const keyContainsToken = keyL.includes(t) && t.length >= 2 && (t.length / keyL.length) >= 0.6;
+      if (exactHit || containsKey || keyContainsToken) {
+        all.forEach((s) => { if (s.length >= 2) out.add(s); });
+      }
+    });
+  });
+  return [...out];
+}
+
 function buildProductSearchText(p) {
   const parts = [
     p.model,
@@ -726,36 +777,56 @@ function buildProductSearchText(p) {
     p.usageGuide,
     Array.isArray(p.highlights) ? p.highlights.join(" ") : p.highlights
   ];
-  // 維修案例：症狀、原因、步驟、應備物品
   (p.repairCases || []).forEach((rc) => {
     parts.push(rc.symptom, rc.causes, rc.steps, rc.solution);
   });
-  // FAQ
   (p.faqs || []).forEach((f) => {
     parts.push(f.q, f.a);
   });
-  // 快速自檢
   (p.quickChecks || []).forEach((qc) => {
     parts.push(qc.symptom, qc.steps);
   });
-  // SOP
-  (p.sopSteps || []).forEach((s) => {
+  // 正確使用 sopGuides（舊欄位 sopSteps 一併相容）
+  (p.sopGuides || p.sopSteps || []).forEach((s) => {
     if (typeof s === "string") parts.push(s);
-    else if (s) parts.push(s.title, s.content, s.notes, s.step);
+    else if (s) parts.push(s.category, s.title, s.steps, s.notes, s.content, s.step);
   });
   return parts.filter(Boolean).join(" ").toLowerCase();
 }
 
+/** 將文字中命中的搜尋關鍵字反白（回傳安全 HTML） */
+function highlightMatches(text, tokens) {
+  const raw = String(text ?? "");
+  if (!tokens || !tokens.length || !raw) return escapeHtml(raw);
+  // 只反白長度>=2 的詞，長詞優先，避免單字刷屏
+  const sorted = [...new Set(tokens.map((t) => String(t).trim()).filter((t) => t.length >= 2))]
+    .sort((a, b) => b.length - a.length);
+  if (!sorted.length) return escapeHtml(raw);
+  let html = escapeHtml(raw);
+  sorted.forEach((t) => {
+    const safe = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    try {
+      const re = new RegExp(safe, "gi");
+      html = html.replace(re, (m) => `<mark class="search-hit">${m}</mark>`);
+    } catch (e) { /* ignore */ }
+  });
+  return html;
+}
+
 function getFilteredProducts() {
   const q = (state.searchQuery || "").trim().toLowerCase();
-  // 支援多關鍵字（空白分隔，需全部命中）
+  // 支援多關鍵字（空白分隔）；每個關鍵字可用同義詞命中
   const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
   return state.products.filter((p) => {
     if (state.selectedMainCat !== "ALL" && p.mainCategory !== state.selectedMainCat) return false;
     if (state.selectedSubCat !== "ALL" && p.subCategory !== state.selectedSubCat) return false;
     if (!tokens.length) return true;
     const hay = buildProductSearchText(p);
-    return tokens.every((t) => hay.includes(t));
+    // 每個原始 token：本身或任一同義詞出現即可
+    return tokens.every((t) => {
+      const expanded = expandSearchTokens([t]);
+      return expanded.some((e) => hay.includes(e));
+    });
   });
 }
 
@@ -818,6 +889,13 @@ function renderProductDetail() {
   if (!product) return backToCatalog();
   document.getElementById("detailAdminActions").classList.toggle("hidden", !state.isAdmin);
   const role = state.currentRole || "sales";
+  // 目前搜尋關鍵字（含同義詞），用於內容反白
+  const _sq = (state.searchQuery || "").trim().toLowerCase();
+  const _rawTokens = _sq ? _sq.split(/\s+/).filter(Boolean) : [];
+  const _searchTokens = _rawTokens.length
+    ? [...new Set([..._rawTokens, ...expandSearchTokens(_rawTokens)].filter((x) => x && x.length >= 2))]
+    : [];
+  const H = (t) => highlightMatches(t, _searchTokens);
   const photos = product.photos || [];
   const galleryHtml = photos.length
     ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${photos.map((src, i) => `
@@ -828,30 +906,30 @@ function renderProductDetail() {
 
   let roleHtml = "";
   if (role === "sales") {
-    roleHtml = `<div class="bg-slate-900/90 border border-sky-500/30 rounded-2xl p-6 space-y-3"><h2 class="text-lg font-bold text-sky-300">核心銷售重點</h2><ul class="space-y-2">${(product.highlights || []).map((h) => `<li class="text-sm text-slate-200">• ${escapeHtml(h)}</li>`).join("")}</ul></div>`;
+    roleHtml = `<div class="bg-slate-900/90 border border-sky-500/30 rounded-2xl p-6 space-y-3"><h2 class="text-lg font-bold text-sky-300">核心銷售重點</h2><ul class="space-y-2">${(product.highlights || []).map((h) => `<li class="text-sm text-slate-200">• ${H(h)}</li>`).join("")}</ul></div>`;
   } else if (role === "assistant") {
     roleHtml = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-slate-900/90 border border-violet-500/30 rounded-2xl p-6 space-y-3"><h2 class="text-lg font-bold text-violet-300">簡易線上故障排除</h2>${(product.quickChecks || []).map((qc) => {
         const reply = `【${product.model} 線上排查｜${qc.symptom}】\n${qc.steps}`;
-        return `<div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2"><div class="flex justify-between gap-2"><p class="text-sm font-bold text-violet-200">${escapeHtml(qc.symptom)}</p><button type="button" data-copy-text="${escapeAttr(reply)}" onclick="copyReplyFromBtn(this)" class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300 text-xs font-semibold shrink-0">複製</button></div><p class="text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(qc.steps)}</p></div>`;
+        return `<div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2"><div class="flex justify-between gap-2"><p class="text-sm font-bold text-violet-200">${H(qc.symptom)}</p><button type="button" data-copy-text="${escapeAttr(reply)}" onclick="copyReplyFromBtn(this)" class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300 text-xs font-semibold shrink-0">複製</button></div><p class="text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed">${H(qc.steps)}</p></div>`;
       }).join("")}</div>
       <div class="bg-slate-900/90 border border-violet-500/30 rounded-2xl p-6 space-y-3"><h2 class="text-lg font-bold text-violet-300">常見問題（FAQ）</h2>${(product.faqs || []).map((f) => {
         const reply = `【${product.model}】問：${f.q}\n答：${f.a}`;
-        return `<div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2"><div class="flex justify-between gap-2"><p class="text-sm font-bold text-white">Q: ${escapeHtml(f.q)}</p><button type="button" data-copy-text="${escapeAttr(reply)}" onclick="copyReplyFromBtn(this)" class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300 text-xs font-semibold shrink-0">複製</button></div><p class="text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(f.a)}</p></div>`;
+        return `<div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2"><div class="flex justify-between gap-2"><p class="text-sm font-bold text-white">Q: ${H(f.q)}</p><button type="button" data-copy-text="${escapeAttr(reply)}" onclick="copyReplyFromBtn(this)" class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300 text-xs font-semibold shrink-0">複製</button></div><p class="text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed">${H(f.a)}</p></div>`;
       }).join("")}</div>
     </div>`;
   } else if (role === "tech") {
     roleHtml = `<div class="space-y-6">
       <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 space-y-2">
         <h2 class="text-lg font-bold text-emerald-300">使用與安裝技術說明</h2>
-        <p class="text-sm text-slate-200 whitespace-pre-line leading-relaxed">${escapeHtml(product.usageGuide || "—")}</p>
+        <p class="text-sm text-slate-200 whitespace-pre-line leading-relaxed">${H(product.usageGuide || "—")}</p>
       </div>
       <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 space-y-3">
         <h2 class="text-lg font-bold text-emerald-300">常見維修狀況</h2>
         ${(product.repairCases || []).map((r, idx) => `
           <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="text-sm font-bold text-white">故障 ${idx + 1}：${escapeHtml(r.symptom)}</p>
+              <p class="text-sm font-bold text-white">故障 ${idx + 1}：${H(r.symptom)}</p>
               ${state.isAdmin ? `
                 <button
                   type="button"
@@ -866,15 +944,15 @@ function renderProductDetail() {
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-300">
               <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
                 <strong class="text-amber-300 block mb-1.5">可能原因</strong>
-                <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.causes || "—")}</p>
+                <p class="whitespace-pre-line leading-relaxed">${H(r.causes || "—")}</p>
               </div>
               <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
                 <strong class="text-sky-300 block mb-1.5">排查步驟</strong>
-                <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.steps || "—")}</p>
+                <p class="whitespace-pre-line leading-relaxed">${H(r.steps || "—")}</p>
               </div>
               <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
                 <strong class="text-emerald-300 block mb-1.5">維修處理</strong>
-                <p class="whitespace-pre-line leading-relaxed">${escapeHtml(r.solution || "—")}</p>
+                <p class="whitespace-pre-line leading-relaxed">${H(r.solution || "—")}</p>
               </div>
             </div>
             ${(r.photos && r.photos.length) ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${r.photos.map((src, pIdx) => `<button type="button" onclick="openRepairGalleryLightbox('${escapeAttr(product.id)}',${idx},${pIdx})" class="aspect-video rounded-lg overflow-hidden border border-slate-700"><img src="${escapeAttr(src)}" loading="lazy" decoding="async" class="w-full h-full object-cover" /></button>`).join("")}</div>` : ""}
@@ -895,7 +973,7 @@ function renderProductDetail() {
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(sg.category || "安裝教學")}</span>
-                <p class="text-sm font-bold text-white">${escapeHtml(sg.title || `教學項目 ${idx + 1}`)}</p>
+                <p class="text-sm font-bold text-white">${H(sg.title || `教學項目 ${idx + 1}`)}</p>
               </div>
               ${state.isAdmin ? `
                 <button
@@ -911,11 +989,11 @@ function renderProductDetail() {
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-300">
               <div class="md:col-span-2 p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
                 <strong class="text-amber-300 block mb-1.5">操作／安裝步驟</strong>
-                <p class="whitespace-pre-line leading-relaxed">${escapeHtml(sg.steps || "—")}</p>
+                <p class="whitespace-pre-line leading-relaxed">${H(sg.steps || "—")}</p>
               </div>
               <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800/80">
                 <strong class="text-rose-300 block mb-1.5">注意事項</strong>
-                <p class="whitespace-pre-line leading-relaxed">${escapeHtml(sg.notes || "—")}</p>
+                <p class="whitespace-pre-line leading-relaxed">${H(sg.notes || "—")}</p>
               </div>
             </div>
             ${(sg.photos && sg.photos.length) ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${sg.photos.map((src, pIdx) => `<button type="button" onclick="openSopGalleryLightbox('${escapeAttr(product.id)}',${idx},${pIdx})" class="aspect-video rounded-lg overflow-hidden border border-slate-700"><img src="${escapeAttr(src)}" loading="lazy" decoding="async" class="w-full h-full object-cover" /></button>`).join("")}</div>` : ""}
@@ -929,7 +1007,7 @@ function renderProductDetail() {
       <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(product.mainCategory)} / ${escapeHtml(product.subCategory)}</span>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-white">${escapeHtml(product.model)}</h1>
       <p class="text-sm text-slate-300">${escapeHtml(product.name)}</p>
-      <p class="text-sm text-slate-200 pt-2 border-t border-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(product.intro || "")}</p>
+      <p class="text-sm text-slate-200 pt-2 border-t border-slate-800 whitespace-pre-line leading-relaxed">${H(product.intro || "")}</p>
     </div>
     <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
       <h2 class="text-base font-bold text-white">產品實體照片畫廊（${photos.length} 張）</h2>
@@ -1127,7 +1205,11 @@ async function executeCopyRepairToTargets() {
 
     const map = new Map(state.products.map((p) => [p.id, p]));
     updatedProducts.forEach((p) => map.set(p.id, p));
-    state.products = Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    state.products = Array.from(map.values()).sort((a, b) => {
+      const ca = `${a.mainCategory || ""}\0${a.subCategory || ""}\0${a.model || ""}`.toLowerCase();
+      const cb = `${b.mainCategory || ""}\0${b.subCategory || ""}\0${b.model || ""}`.toLowerCase();
+      return ca.localeCompare(cb, "zh-Hant");
+    });
     saveLocalFallback();
 
     const label = state.copyRepairType === "sop" ? "教學 SOP" : "維修問題";
