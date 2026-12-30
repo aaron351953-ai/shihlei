@@ -5,30 +5,846 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#080c14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <!-- black：不透明狀態列，主畫面 App 模式頂部按鈕才點得到 -->
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="世磊知識庫" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>世磊實業｜產品知識庫與維修排查查詢系統</title>
   <link rel="icon" href="https://res.cloudinary.com/wfjmatip/image/upload/v1798652319/shihlei/kb/pwa-shield-black-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="https://res.cloudinary.com/wfjmatip/image/upload/v1798652319/shihlei/kb/pwa-shield-black-180.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="https://res.cloudinary.com/wfjmatip/image/upload/v1798652319/shihlei/kb/pwa-shield-black-180.png" />
-  <style>html,body{background:#080c14;color:#94a3b8;font-family:system-ui,sans-serif;margin:0;padding:2rem}</style>
-</head>
-<body>
-  <p id="msg">世磊知識庫載入中…</p>
+  <link rel="apple-touch-icon" sizes="192x192" href="https://res.cloudinary.com/wfjmatip/image/upload/v1798652319/shihlei/kb/pwa-shield-black-192.png" />
+
+  <!-- 動態產生 PWA Manifest 支援手機加入主畫面 -->
+  <link id="pwaManifestLink" rel="manifest" />
+
+  <!-- Inter + Noto Sans TC 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
-  (async function () {
-    try {
-      const url = "https://res.cloudinary.com/wfjmatip/raw/upload/v1798652588/shihlei/kb/index-full-v6.html";
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const html = await res.text();
-      document.open();
-      document.write(html);
-      document.close();
-    } catch (e) {
-      document.getElementById("msg").textContent = "載入失敗：" + e.message + "。請強制重新整理（Cmd+Shift+R）。";
-    }
-  })();
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
   </script>
+
+  <!-- Lucide Icons（固定版本，避免 @latest 突然變更） -->
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+
+  <style>
+::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    html {
+      background-color: #080c14;
+      /* 舊版 iOS 用 constant，新版用 env */
+      --sat: constant(safe-area-inset-top);
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: constant(safe-area-inset-bottom);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    html, body {
+      background-color: #080c14;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    /* iOS 加入主畫面（standalone）時強制預留頂部安全區 */
+    body.is-ios-standalone {
+      padding-top: var(--sat);
+    }
+    body.is-ios-standalone header.glass-header {
+      /* standalone 時 body 已 padding，header 不再重複加，避免雙倍空白 */
+      padding-top: 0;
+      top: 0;
+    }
+    .glass-header {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      /* Safari 網頁模式：頂部安全區 */
+      padding-top: var(--sat);
+    }
+    header.glass-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      pointer-events: auto;
+    }
+    header.glass-header a,
+    header.glass-header button {
+      pointer-events: auto;
+      position: relative;
+      z-index: 1;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 底部安全區（Home Indicator） */
+    body {
+      padding-bottom: var(--sab);
+    }
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+    mark.search-hit {
+      background: #fbbf24 !important;
+      color: #1c1917 !important;
+      padding: 1px 3px;
+      border-radius: 3px;
+      font-weight: 700;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    @media (min-width: 640px) {
+      input, textarea, select {
+        font-size: 0.875rem !important;
+      }
+    }
+  </style>
+  <script>
+    // 儘早偵測 iOS 主畫面 App 模式，避免頂部被狀態列遮住
+    (function () {
+      try {
+        var standalone = window.navigator.standalone === true
+          || window.matchMedia('(display-mode: standalone)').matches
+          || window.matchMedia('(display-mode: fullscreen)').matches;
+        if (standalone) document.documentElement.classList.add('is-ios-standalone');
+        if (standalone) document.addEventListener('DOMContentLoaded', function () {
+          document.body.classList.add('is-ios-standalone');
+        });
+        // 若 body 已存在
+        if (standalone && document.body) document.body.classList.add('is-ios-standalone');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+<!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-50 glass-header border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[56px] sm:min-h-[64px] py-2 flex items-center justify-between gap-2 sm:gap-3">
+      <button
+        type="button"
+        onclick="goHome()"
+        class="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none min-w-0 flex-1 pr-1 active:opacity-80"
+        style="min-height: 44px;"
+      >
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0 group-hover:scale-105 transition">
+          <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white truncate">世磊實業</span>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+              雲端連線中...
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 truncate hidden xs:block sm:block">產品知識庫與維修排查查詢系統</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div id="headerRoleIndicator" class="hidden md:flex items-center gap-1 bg-slate-900/95 p-1 rounded-xl border border-slate-800">
+          <button type="button" data-role-pill="tech" onclick="selectRole('tech')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">技術</button>
+          <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">助理</button>
+          <button type="button" data-role-pill="sales" onclick="selectRole('sales')" class="role-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">業務</button>
+        </div>
+
+        <button
+          id="headerSopBtn"
+          type="button"
+          onclick="openSopHubView()"
+          class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/30 min-h-[44px]"
+        >
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>安裝與 SOP</span>
+        </button>
+
+        <button
+          id="adminActionBtn"
+          type="button"
+          onclick="handleAdminClick()"
+          class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-slate-900/90 hover:bg-slate-800 text-slate-300 border-slate-800 min-h-[44px] active:bg-slate-800"
+        >
+          <i data-lucide="shield" class="w-4 h-4"></i>
+          <span id="adminBtnLabel" class="hidden xs:inline sm:inline">管理員</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 管理員專屬工具列 -->
+  <section id="adminToolbar" class="hidden bg-indigo-950/70 border-b border-indigo-500/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-indigo-200">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 shrink-0">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+        </span>
+        <span><strong>管理員編輯模式</strong>：圖片自動轉傳 Cloudinary（<code>wfjmatip</code> / <code>shihlei</code>），支援將維修問題一鍵複製到其他型號。</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openProductEditor(null)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition min-h-[38px]">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>新增產品</span>
+        </button>
+        <button type="button" onclick="openCategoryManagerModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition min-h-[38px]">
+          <i data-lucide="folder-tree" class="w-4 h-4"></i>
+          <span>分類管理</span>
+        </button>
+        <button type="button" onclick="syncMissingSeileiProducts()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-200 text-xs sm:text-sm font-semibold border border-indigo-400/30 transition min-h-[38px]">
+          <i data-lucide="database-zap" class="w-4 h-4"></i>
+          <span>匯入世磊型號</span>
+        </button>
+        <button type="button" onclick="openChangePasswordModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow transition min-h-[38px]">
+          <i data-lucide="key-round" class="w-4 h-4"></i>
+          <span>更改密碼</span>
+        </button>
+        <button type="button" onclick="exportJsonBackup()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition min-h-[38px]">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>匯出資料備份</span>
+        </button>
+        <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition cursor-pointer min-h-[38px]">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>匯入資料備份</span>
+          <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
+        <button type="button" onclick="backupSourceCode()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-500/25 hover:bg-violet-500/40 text-violet-200 text-xs sm:text-sm font-bold border border-violet-400/40 transition min-h-[38px]" title="下載完整單頁 HTML 網頁程式碼留底">
+          <i data-lucide="file-code-2" class="w-4 h-4"></i>
+          <span>備份程式碼 (.html)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 雲端連線異常提醒橫幅 -->
+  <div id="cloudErrorBanner" class="hidden bg-rose-950/75 border-b border-rose-500/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-200">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+        <span id="cloudErrorDetailText">目前與 Firebase 雲端資料庫連線受限，系統已自動切換為本機備援資料。</span>
+      </div>
+      <button type="button" onclick="retryCloudConnection()" class="px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 font-semibold border border-rose-400/30 transition shrink-0">
+        重新連線
+      </button>
+    </div>
+  </div>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- 視圖一：首頁角色選擇 -->
+    <section id="roleSelectionView" class="space-y-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+        <!-- 技術人員優先（最常用） -->
+        <button type="button" onclick="selectRole('tech')" class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-emerald-500/40 hover:border-emerald-400/70 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-emerald-500/10 flex flex-col justify-between min-h-[225px] ring-1 ring-emerald-500/20">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition">
+              <i data-lucide="wrench" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-white group-hover:text-emerald-300 transition">我是技術人員</h2>
+              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">查看使用與安裝技術說明、常見維修狀況與故障部位實拍圖，快速比對排查步驟與維修建議。</p>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-emerald-400">
+            <span>技術安裝說明・維修排查圖文案例</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
+          </div>
+        </button>
+
+        <button type="button" onclick="selectRole('assistant')" class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-violet-500/60 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-violet-500/10 flex flex-col justify-between min-h-[225px]">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-500/30 text-violet-400 flex items-center justify-center group-hover:scale-105 transition">
+              <i data-lucide="headphones" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-white group-hover:text-violet-300 transition">我是助理</h2>
+              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">查詢簡易線上故障排除步驟與產品常見問題（FAQ），支援一鍵複製回覆話術快速服務客戶。</p>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-violet-400">
+            <span>線上自檢排障・FAQ・一鍵複製回覆</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
+          </div>
+        </button>
+
+        <button type="button" onclick="selectRole('sales')" class="group text-left bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/60 rounded-2xl p-6 transition-all duration-200 shadow-lg hover:shadow-sky-500/10 flex flex-col justify-between min-h-[225px]">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center group-hover:scale-105 transition">
+              <i data-lucide="briefcase" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-white group-hover:text-sky-300 transition">我是業務</h2>
+              <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">快速檢視產品實體照片、產品簡介與核心銷售重點，在客戶面前精準介紹機型特色。</p>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-sky-400">
+            <span>實體照片・產品簡介・銷售重點</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
+          </div>
+        </button>
+      </div>
+
+      <!-- 獨立區塊：安裝教學與設備操作 SOP 專區 -->
+      <div class="pt-4 border-t border-slate-800/80">
+        <button
+          type="button"
+          onclick="openSopHubView()"
+          class="w-full group text-left bg-gradient-to-r from-amber-950/60 via-slate-900/95 to-slate-900/95 hover:from-amber-900/50 border border-amber-500/40 hover:border-amber-400/70 rounded-2xl p-6 sm:p-7 transition-all duration-200 shadow-lg hover:shadow-amber-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5"
+        >
+          <div class="flex items-start gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+              <i data-lucide="book-open" class="w-7 h-7"></i>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-xl font-extrabold text-white group-hover:text-amber-200 transition">安裝教學與設備操作 SOP 專區</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">獨立專區</span>
+              </div>
+              <p class="text-sm text-slate-300 leading-relaxed max-w-2xl">
+                免切換身份！直接彙整所有機型的安裝教學圖、設備操作 SOP 與保養清洗步驟，支援分類篩選與關鍵字快速查詢。
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm shadow shrink-0 group-hover:bg-amber-400 transition">
+            <span>進入專區</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 視圖二：產品列表 -->
+    <section id="catalogView" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="goHome()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition min-h-[40px]">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>切換身份</span>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400">目前視角：</span>
+              <span id="currentRoleBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+            </div>
+            <p id="currentRoleDesc" class="text-xs text-slate-400 mt-0.5 hidden sm:block"></p>
+          </div>
+        </div>
+
+        <div class="flex md:hidden items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 w-full sm:w-auto justify-between">
+          <button type="button" data-role-pill="tech" onclick="selectRole('tech')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">技術</button>
+          <button type="button" data-role-pill="assistant" onclick="selectRole('assistant')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">助理</button>
+          <button type="button" data-role-pill="sales" onclick="selectRole('sales')" class="role-pill flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400">業務</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="relative">
+          <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="searchInput"
+            type="text"
+            oninput="handleSearchInput(this.value)"
+            placeholder="搜尋型號、故障症狀或問題（例如：不出水、跳電、紅火、點不著火）..."
+            class="w-full pl-11 pr-10 py-3 rounded-xl bg-slate-950 border border-slate-700/80 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-base sm:text-sm text-white placeholder-slate-500 outline-none transition"
+          />
+          <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1" title="清除搜尋">
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="mainCategoryBar" class="flex flex-wrap items-center gap-2"></div>
+        <div id="subCategoryBar" class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 text-xs sm:text-sm text-slate-400 px-1">
+        <div>
+          共顯示 <strong id="resultCount" class="text-white font-bold">0</strong> 項產品
+          <span id="activeFilterSummary" class="text-sky-400 ml-1"></span>
+        </div>
+        <button type="button" onclick="resetFilters()" class="text-slate-400 hover:text-sky-300 underline underline-offset-4 transition">重設篩選</button>
+      </div>
+
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <div id="emptyCatalogState" class="hidden bg-slate-900/70 border border-slate-800 rounded-2xl p-10 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+          <i data-lucide="package-search" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-bold text-white">目前此分類或關鍵字尚無產品</h3>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">請嘗試切換其他分類、清除搜尋關鍵字，或請管理員新增該分類的產品型號。</p>
+        <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm transition">顯示全部產品</button>
+      </div>
+    </section>
+
+    <!-- 視圖三：產品詳情頁 -->
+    <section id="productDetailView" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="backToCatalog()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-800 transition min-h-[42px]">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>返回產品列表</span>
+        </button>
+        <div id="detailAdminActions" class="hidden flex items-center gap-2">
+          <button type="button" onclick="editCurrentDetailProduct()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition min-h-[40px]">
+            <i data-lucide="edit-3" class="w-4 h-4"></i>
+            <span>編輯產品與照片</span>
+          </button>
+          <button type="button" onclick="deleteCurrentDetailProduct()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-xs sm:text-sm transition min-h-[40px]">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>刪除</span>
+          </button>
+        </div>
+      </div>
+      <div id="productDetailContent" class="space-y-6"></div>
+    </section>
+
+    <!-- 視圖四：獨立區塊 — 安裝教學與操作 SOP 專區 -->
+    <section id="sopHubView" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-amber-950/60 to-slate-900/95 border border-amber-500/40 rounded-2xl p-5">
+        <div class="flex items-center gap-3.5">
+          <button type="button" onclick="goHome()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition min-h-[40px] shrink-0">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>回首頁</span>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="book-open" class="w-5 h-5 text-amber-400"></i>
+              <h1 class="text-lg sm:text-2xl font-extrabold text-white">安裝教學與設備操作 SOP 專區</h1>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">彙整全產品線的安裝教學、操作 SOP 與保養清洗步驟，不受查詢身份限制。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="relative">
+          <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="sopSearchInput"
+            type="text"
+            oninput="handleSopSearchInput(this.value)"
+            placeholder="搜尋 SOP 標題、型號、步驟或注意事項（例如：RO-80、進排水管、點火、清洗）..."
+            class="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm text-white placeholder-slate-500 outline-none transition"
+          />
+        </div>
+        <div id="sopCategoryFilterBar" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs sm:text-sm text-slate-400 px-1">
+        <span>共顯示 <strong id="sopResultCount" class="text-white font-bold">0</strong> 筆教學與 SOP</span>
+        <button type="button" onclick="resetSopFilters()" class="text-slate-400 hover:text-amber-300 underline underline-offset-4 transition">重設篩選</button>
+      </div>
+
+      <div id="sopHubList" class="space-y-4"></div>
+
+      <div id="emptySopHubState" class="hidden bg-slate-900/70 border border-slate-800 rounded-2xl p-10 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+          <i data-lucide="book-x" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-bold text-white">目前沒有符合條件的教學或 SOP</h3>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">請嘗試切換分類或清除搜尋關鍵字；管理員可於各產品編輯頁面中新增安裝教學與 SOP。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-900 bg-slate-950/80 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>世磊實業｜產品知識庫與維修排查查詢系統</span>
+      <span>雲端即時同步・Cloudinary 圖床自動轉傳</span>
+    </div>
+  </footer>
+
+  <!-- 1. 管理員密碼登入 Modal -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center justify-center">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">管理員登入</h3>
+            <p class="text-xs text-slate-400">驗證密碼以啟用編輯、分類管理與照片上傳</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+        <div>
+          <label for="adminPasswordInput" class="block text-xs font-medium text-slate-300 mb-1.5">管理員密碼</label>
+          <input id="adminPasswordInput" type="password" required placeholder="請輸入密碼（初始預設：1234）" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 text-sm text-white outline-none" />
+          <p id="adminLoginError" class="hidden text-xs text-rose-400 mt-1.5">密碼錯誤，請重新輸入。</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs sm:text-sm font-bold shadow">登入管理後台</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. 修改管理員密碼 Modal -->
+  <div id="changePasswordModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">修改管理員密碼</h3>
+            <p class="text-xs text-slate-400">更新後立即同步至雲端，所有裝置生效</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="submitChangePassword(event)" class="space-y-3.5">
+        <div>
+          <label for="oldPasswordInput" class="block text-xs font-medium text-slate-300 mb-1">目前舊密碼 *</label>
+          <input id="oldPasswordInput" type="password" required placeholder="請輸入目前密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label for="newPasswordInput" class="block text-xs font-medium text-slate-300 mb-1">新密碼 *（至少 4 個字元）</label>
+          <input id="newPasswordInput" type="password" required minlength="4" placeholder="請輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label for="confirmNewPasswordInput" class="block text-xs font-medium text-slate-300 mb-1">再次確認新密碼 *</label>
+          <input id="confirmNewPasswordInput" type="password" required minlength="4" placeholder="請再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-sm text-white outline-none" />
+        </div>
+        <p id="changePasswordError" class="hidden text-xs text-rose-400"></p>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium">取消</button>
+          <button type="submit" id="savePasswordBtn" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold shadow">儲存新密碼</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. 大分類與子分類管理 Modal -->
+  <div id="categoryManagerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full mx-auto my-6 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/30 flex items-center justify-center">
+            <i data-lucide="folder-tree" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white">大分類與子分類管理</h3>
+            <p class="text-xs text-slate-400">修改後自動儲存至雲端，所有使用者與產品表單即時更新</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCategoryManagerModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-6">
+        <form onsubmit="handleAddMainCategory(event)" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <label for="newMainCategoryInput" class="block text-xs font-bold text-sky-300">＋ 新增大分類</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="newMainCategoryInput" type="text" placeholder="輸入新大分類名稱（例如：衛浴設備、熱水器、商用設備）" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-sky-500 text-sm text-white outline-none" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition shrink-0">新增大分類</button>
+          </div>
+        </form>
+        <div id="categoryManagerList" class="space-y-4"></div>
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <button type="button" onclick="confirmResetDefaultCategories()" class="text-xs text-slate-400 hover:text-amber-300 underline underline-offset-4 transition">還原為預設分類（淨水器 / 廚房家電）</button>
+          <button type="button" onclick="closeCategoryManagerModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold">完成關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 重新命名大分類 Modal -->
+  <div id="renameMainCategoryModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">重新命名大分類</h3>
+        <button type="button" onclick="closeRenameMainCategoryModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="submitRenameMainCategory(event)" class="space-y-4">
+        <input type="hidden" id="renameOldMainCat" />
+        <div>
+          <label for="renameNewMainCatInput" class="block text-xs text-slate-300 mb-1.5">新大分類名稱（所屬產品將一併自動更新）</label>
+          <input id="renameNewMainCatInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 text-sm text-white outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closeRenameMainCategoryModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm">確定修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. 新增 / 編輯產品 Modal -->
+  <div id="productEditorModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full mx-auto my-4 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="package-plus" class="w-5 h-5 text-emerald-400"></i>
+          <h3 id="editorModalTitle" class="text-lg font-bold text-white">新增產品</h3>
+        </div>
+        <button type="button" onclick="closeProductEditor()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="productEditorForm" onsubmit="saveProductForm(event)" class="p-6 space-y-6">
+        <input type="hidden" id="editProductId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">大分類 *</label>
+            <select id="editMainCategory" onchange="handleMainCategoryChange()" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-sky-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">子分類 *</label>
+            <select id="editSubCategory" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-sky-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">產品型號 *</label>
+            <input id="editModel" type="text" required placeholder="例如：RO-80 或 GH9055" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">產品名稱 *</label>
+            <input id="editName" type="text" required placeholder="例如：直出式 RO 逆滲透淨水設備" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-sky-500" />
+          </div>
+        </div>
+
+        <!-- 產品實體照片區塊（自動轉傳 Cloudinary） -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="camera" class="w-4 h-4 text-sky-400"></i>
+                <span>產品實體照片（最多 5 張・自動轉傳 Cloudinary）</span>
+              </h4>
+              <p id="cloudinaryUploadStatus" class="text-xs text-slate-400 mt-0.5">
+                Cloud: <code class="text-sky-300">wfjmatip</code> / Preset: <code class="text-sky-300">shihlei</code> / Folder: <code class="text-sky-300">shihlei</code>
+              </p>
+            </div>
+            <label class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer transition">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+              <span>上傳 / 拍攝實機照片</span>
+              <input type="file" accept="image/*" multiple onchange="handlePhotoFileSelect(event)" class="hidden" />
+            </label>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="photoUrlInput" type="url" placeholder="或貼上外部圖片網址（https://...）後按加入" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white outline-none focus:border-sky-500" />
+            <button type="button" onclick="addPhotoFromUrl()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition shrink-0">加入網址照片</button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">單筆產品 Firestore 文件容量（使用 Cloudinary 網址後極輕量）</span>
+              <span id="docSizeLabel" class="font-semibold text-emerald-400">0 KB / 950 KB (0%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+              <div id="docSizeBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="editorPhotoList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+        </div>
+
+        <!-- 業務視角欄位 -->
+        <div class="bg-slate-950/50 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <h4 class="text-sm font-bold text-sky-400 flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-4 h-4"></i>
+            <span>業務資訊（產品簡介 & 核心銷售重點）</span>
+          </h4>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">產品簡介（所有角色皆會看到）*</label>
+            <textarea id="editIntro" rows="2" required oninput="updateDocSizeIndicator()" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-sky-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">核心銷售重點（每行一項）</label>
+            <textarea id="editHighlights" rows="3" oninput="updateDocSizeIndicator()" placeholder="每行填寫一項銷售亮點或適用客群" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-sky-500"></textarea>
+          </div>
+        </div>
+
+        <!-- 助理視角欄位 -->
+        <div class="bg-slate-950/50 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <h4 class="text-sm font-bold text-violet-400 flex items-center gap-2">
+            <i data-lucide="headphones" class="w-4 h-4"></i>
+            <span>助理資訊（簡易線上故障排除 & 產品常見問題 FAQ）</span>
+          </h4>
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">簡易線上故障排除（引導客戶遠端自檢）</span>
+              <button type="button" onclick="addEditorQuickCheckItem()" class="text-xs text-violet-300 hover:text-violet-200 flex items-center gap-1 font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增線上排障項目
+              </button>
+            </div>
+            <div id="editorQuickCheckContainer" class="space-y-2.5"></div>
+          </div>
+          <div class="space-y-2.5 pt-2 border-t border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">產品常見問題（FAQ）</span>
+              <button type="button" onclick="addEditorFaqItem()" class="text-xs text-violet-300 hover:text-violet-200 flex items-center gap-1 font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增 FAQ
+              </button>
+            </div>
+            <div id="editorFaqContainer" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- 技術人員視角欄位 -->
+        <div class="bg-slate-950/50 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <h4 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+            <i data-lucide="wrench" class="w-4 h-4"></i>
+            <span>技術人員資訊（使用與安裝技術說明 & 常見維修狀況＋多圖對照）</span>
+          </h4>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">使用與安裝技術說明</label>
+            <textarea id="editUsageGuide" rows="3" oninput="updateDocSizeIndicator()" placeholder="安裝注意事項、水電氣條件、操作重點..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500"></textarea>
+          </div>
+          <div class="space-y-3 pt-2 border-t border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">常見維修狀況排查紀錄（每筆案例可上傳多張照片至 Cloudinary）</span>
+              <button type="button" onclick="addEditorRepairItem()" class="text-xs text-emerald-300 hover:text-emerald-200 flex items-center gap-1 font-semibold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增維修案例
+              </button>
+            </div>
+            <div id="editorRepairContainer" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- 教學與 SOP 專區欄位 -->
+        <div class="bg-slate-950/50 border border-amber-500/30 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+              <span>安裝教學與設備操作 SOP（可上傳教學圖至 Cloudinary）</span>
+            </h4>
+            <button type="button" onclick="addEditorSopItem()" class="text-xs text-amber-300 hover:text-amber-200 flex items-center gap-1 font-semibold shrink-0">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增教學 / SOP
+            </button>
+          </div>
+          <div id="editorSopContainer" class="space-y-4"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+          <button type="button" onclick="closeProductEditor()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium">取消</button>
+          <button type="submit" id="saveProductBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold shadow">儲存並即時同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. 燈箱 Modal -->
+  <div id="photoLightboxModal" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6">
+    <div class="flex items-center justify-between text-white">
+      <div id="lightboxCaption" class="text-xs sm:text-sm font-medium text-slate-300"></div>
+      <button type="button" onclick="closePhotoLightbox()" class="p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div class="flex-1 flex items-center justify-center relative my-4 min-h-0">
+      <button type="button" onclick="stepLightbox(-1)" class="p-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white border border-slate-700 mr-2 sm:mr-6 shrink-0" title="上一張">
+        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+      </button>
+      <img id="lightboxImage" src="" alt="照片放大檢視" class="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl border border-slate-800" />
+      <button type="button" onclick="stepLightbox(1)" class="p-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white border border-slate-700 ml-2 sm:ml-6 shrink-0" title="下一張">
+        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div id="lightboxThumbStrip" class="flex items-center justify-center gap-2 overflow-x-auto pb-1"></div>
+  </div>
+
+  <!-- 7. 自訂確認對話框 Modal -->
+  <div id="confirmDialogModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h3 id="confirmDialogTitle" class="text-base font-bold text-white">請確認操作</h3>
+      <p id="confirmDialogMessage" class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmDialog()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium">取消</button>
+        <button id="confirmDialogOkBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs sm:text-sm font-bold">確定執行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. 複製維修問題到其他型號 Modal -->
+  <div id="copyRepairModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="copy-plus" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-white truncate">複製維修問題到其他型號</h3>
+            <p id="copyRepairSourceLabel" class="text-xs text-slate-400 truncate"></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCopyRepairModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300 space-y-1">
+          <p class="font-bold text-emerald-300" id="copyRepairPreviewSymptom"></p>
+          <p class="text-slate-400">勾選下方要同步套用的產品型號，按下確認後將會把此筆故障（含原因、排查步驟、維修處理與 Cloudinary 照片）一併複製過去。</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="copyRepairSearchInput"
+            type="text"
+            oninput="renderCopyRepairTargetList()"
+            placeholder="搜尋型號、名稱或分類..."
+            class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 text-xs sm:text-sm text-white outline-none"
+          />
+          <button
+            type="button"
+            onclick="selectSameSubCategoryTargets()"
+            class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-bold transition shrink-0"
+          >
+            全選同子分類
+          </button>
+          <button
+            type="button"
+            onclick="clearCopyRepairTargets()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition shrink-0"
+          >
+            清除勾選
+          </button>
+        </div>
+
+        <div id="copyRepairTargetList" class="max-h-64 overflow-y-auto space-y-2 pr-1"></div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <span id="copyRepairSelectedCount" class="text-xs text-slate-400">已勾選 <strong class="text-white">0</strong> 個型號</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeCopyRepairModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium">取消</button>
+            <button type="button" id="confirmCopyRepairBtn" onclick="executeCopyRepairToTargets()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold shadow">確認複製並同步</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 模組化應用程式（config → utils → app） -->
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
