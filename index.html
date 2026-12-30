@@ -15,17 +15,33 @@
 <body>
   <p id="msg">世磊知識庫載入中…</p>
   <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  }
   (async function () {
+    var url = "https://res.cloudinary.com/wfjmatip/raw/upload/v1798673151/shihlei/kb/index-full-v11.html";
     try {
-      const url = "https://res.cloudinary.com/wfjmatip/raw/upload/v1798671252/shihlei/kb/index-full-v10.html";
-      const res = await fetch(url, { cache: "no-store" });
+      var res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const html = await res.text();
+      var html = await res.text();
       document.open();
       document.write(html);
       document.close();
     } catch (e) {
-      document.getElementById("msg").textContent = "載入失敗：" + e.message + "。請強制重新整理（Cmd+Shift+R）。";
+      try {
+        if ('caches' in window) {
+          var cache = await caches.open('shihlei-offline-v2');
+          var cached = await cache.match(url);
+          if (cached) {
+            var html2 = await cached.text();
+            document.open();
+            document.write(html2);
+            document.close();
+            return;
+          }
+        }
+      } catch (e2) {}
+      document.getElementById("msg").textContent = "目前無法連線。若曾開啟過本站，請稍後再試。錯誤：" + e.message;
     }
   })();
   </script>
