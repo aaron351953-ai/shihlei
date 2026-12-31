@@ -1,5 +1,5 @@
 /* 世磊知識庫 Service Worker - 離線可用 */
-const CACHE_VERSION = 'shihlei-offline-v2';
+const CACHE_VERSION = 'shihlei-offline-v3';
 const SHELL = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const SHELL = [
   './js/utils.js'
 ];
 const CDN_PRECACHE = [
-  'https://res.cloudinary.com/wfjmatip/raw/upload/v1798673151/shihlei/kb/index-full-v11.html',
+  'https://res.cloudinary.com/wfjmatip/raw/upload/v1798676873/shihlei/kb/index-full-v15.html',
   'https://res.cloudinary.com/wfjmatip/raw/upload/v1798673144/shihlei/kb/app-bundle-v10.js',
   'https://cdn.tailwindcss.com/',
   'https://unpkg.com/lucide@0.468.0',
