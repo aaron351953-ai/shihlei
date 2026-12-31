@@ -1,5 +1,5 @@
 /* 世磊知識庫 Service Worker - 離線可用 */
-const CACHE_VERSION = 'shihlei-offline-v2';
+const CACHE_VERSION = 'shihlei-offline-v3';
 const SHELL = [
   './',
   './index.html',
